@@ -1,0 +1,350 @@
+/* Overlays: Popover, Tooltip, Dialog, Drawer, ContextMenu, ImageViewer. Anchored layers
+   are portaled and placed by useAnchor (position: fixed, data-side); the
+   modal ones are native <dialog>s in the browser's top layer. */
+
+@layer slant {
+  /* Popover */
+  .sl-popover {
+    z-index: var(--sl-z-dropdown);
+    /* useAnchor keeps 8px from each edge of the viewport. */
+    max-width: min(360px, calc(100vw - 2 * var(--sl-space-sm)));
+    padding: var(--sl-space-md);
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-surface);
+    box-shadow: var(--sl-shadow-md);
+    font-size: var(--sl-font-size-md);
+    animation: sl-in var(--sl-duration-fast) var(--sl-ease-out);
+  }
+
+  /* Tooltip */
+  /* Each tooltip's host is always mounted, so it would sit under a popover
+     opened later at the same z-index; the layer lifts it above. */
+  .sl-portal.sl-tooltip-layer { z-index: var(--sl-z-tooltip); }
+  .sl-tooltip {
+    z-index: var(--sl-z-tooltip);
+    max-width: 280px;
+    padding-block: var(--sl-space-2xs);
+    padding-inline: var(--sl-space-sm);
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-surface-2);
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-sm);
+    line-height: 1.4;
+    overflow-wrap: break-word;
+    box-shadow: var(--sl-shadow-sm);
+    animation: sl-in var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  /* Closed, it stays in the DOM for aria-describedby; a display on its className mustn't show it. */
+  .sl-tooltip[hidden] { display: none !important; }
+
+  /* Dialog */
+  /* A native <dialog> shown with showModal(): the browser lifts it into the
+     top layer, above any z-index. Closed, the browser hides it, so `display`
+     is only set while [open]. */
+  .sl-dialog {
+    width: min(var(--sl-dialog-width, 440px), calc(100vw - 2 * var(--sl-space-lg)));
+    max-width: none;
+    max-height: calc(100dvh - 2 * var(--sl-space-xl));
+    /* The regions pad themselves inline; this keeps the ends even with or without a title or footer. */
+    padding-block: var(--sl-space-md);
+    padding-inline: 0;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-large);
+    background: var(--sl-surface);
+    color: var(--sl-text);
+    box-shadow: var(--sl-shadow-lg);
+  }
+  /* Rises in by its inset, never a transform: a transform would make the dialog the
+     containing block of the fixed menus and popovers opened inside it, and
+     place them off by the dialog's own offset. */
+  .sl-dialog[open] { display: flex; flex-direction: column; animation: sl-dialog-in var(--sl-duration-slow) var(--sl-ease-out); }
+  @keyframes sl-dialog-in { from { opacity: 0; inset-block-start: var(--sl-space-xs); } }
+  /* A literal: ::backdrop inherits no custom properties before Chrome 122. */
+  .sl-dialog::backdrop, .sl-drawer::backdrop { background: rgb(0 0 0 / .5); }
+  /* The panel takes focus itself only when it holds nothing focusable; it is its own cue. */
+  .sl-dialog:focus-visible, .sl-drawer:focus-visible { outline: none; }
+  .sl-dialog-title {
+    flex: none;
+    margin: 0;
+    padding-block: var(--sl-space-sm);
+    padding-inline: var(--sl-space-lg);
+    font-size: var(--sl-font-size-xl);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .sl-dialog-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding-block: var(--sl-space-sm);
+    padding-inline: var(--sl-space-lg);
+    font-size: var(--sl-font-size-md);
+    line-height: 1.6;
+  }
+  /* Focused while it scrolls (it joins the tab order then): the ring goes inside, as the panel would clip it outside. */
+  .sl-dialog-body:focus-visible { outline-offset: calc(-1 * var(--sl-focus-ring-width)); }
+  .sl-dialog-footer {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--sl-space-sm);
+    padding-block: var(--sl-space-md) var(--sl-space-sm);
+    padding-inline: var(--sl-space-lg);
+  }
+  /* An alert's answers share one row of equal columns under the question, as a system alert's do. */
+  .sl-dialog[role="alertdialog"] .sl-dialog-footer, .sl-drawer[role="alertdialog"] .sl-dialog-footer { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; }
+  /* With `acknowledge`, the footer stacks the checkbox's row over the answers'
+     row, which takes the footer's own layout (an alert's equal columns too).
+     :is() lifts it over the alertdialog rule above. */
+  :is(.sl-dialog, .sl-drawer) .sl-dialog-footer[data-acknowledge] { display: flex; flex-direction: column; align-items: stretch; gap: var(--sl-space-md); }
+  .sl-dialog-acknowledge { display: flex; min-width: 0; }
+  .sl-dialog-answers { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sl-space-sm); }
+  .sl-dialog[role="alertdialog"] .sl-dialog-answers, .sl-drawer[role="alertdialog"] .sl-dialog-answers { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; }
+
+  /* Drawer */
+  /* The same modal on a screen edge. `start` and `end` are inline edges, so
+     they swap on a right-to-left page; `bottom` is a bottom sheet. */
+  .sl-drawer {
+    --sl-drawer-inset: 0px;
+    width: min(var(--sl-drawer-size, 360px), calc(100vw - var(--sl-space-2xl)));
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    inset-block: 0;
+    inset-inline: auto 0;
+    padding-block: var(--sl-space-md);
+    padding-inline: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--sl-line-strong);
+    background: var(--sl-surface);
+    color: var(--sl-text);
+    box-shadow: var(--sl-shadow-lg);
+  }
+  .sl-drawer[data-side="start"] { inset-inline: 0 auto; border-inline-start: 0; border-inline-end: 1px solid var(--sl-line-strong); }
+  .sl-drawer[data-side="bottom"] {
+    width: auto;
+    max-height: min(var(--sl-drawer-size, 85dvh), calc(100dvh - var(--sl-space-2xl)));
+    inset-block: auto 0;
+    inset-inline: 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--sl-line-strong);
+    border-start-start-radius: var(--sl-radius-large);
+    border-start-end-radius: var(--sl-radius-large);
+  }
+  /* The bottom sheet's grab bar: a picture, with no gesture of its own. */
+  .sl-drawer[data-side="bottom"]::before {
+    content: '';
+    flex: none;
+    align-self: center;
+    width: 36px;
+    height: 4px;
+    margin-block-end: var(--sl-space-xs);
+    border-radius: var(--sl-radius-full);
+    background: var(--sl-line-strong);
+  }
+  /* floating: PanelUI's Sheet, clear of its edge and rounded all round. */
+  .sl-drawer[data-variant="floating"] {
+    --sl-drawer-inset: var(--sl-space-md);
+    width: min(var(--sl-drawer-size, 360px), calc(100vw - 2 * var(--sl-drawer-inset)));
+    inset-block: var(--sl-drawer-inset);
+    inset-inline: auto var(--sl-drawer-inset);
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-large);
+    /* The drag area: the sheet outside the Body, which scrolls and keeps its own touch-action. */
+    touch-action: none;
+    /* How a drag let go short of dismissing springs back. */
+    transition: transform var(--sl-duration-base) var(--sl-ease-out);
+  }
+  .sl-drawer[data-variant="floating"][data-side="start"] { inset-inline: var(--sl-drawer-inset) auto; }
+  .sl-drawer[data-variant="floating"][data-side="bottom"] {
+    width: auto;
+    max-height: min(var(--sl-drawer-size, 85dvh), calc(100dvh - 2 * var(--sl-drawer-inset)));
+    inset-block: auto var(--sl-drawer-inset);
+    inset-inline: var(--sl-drawer-inset);
+  }
+  .sl-drawer[data-dragging] { transition: none; }
+  @media (min-width: 640px) {
+    .sl-drawer[data-variant="floating"] { --sl-drawer-inset: var(--sl-space-lg); }
+  }
+  .sl-drawer-dismiss { position: absolute; inset-block-start: var(--sl-space-sm); inset-inline-end: var(--sl-space-sm); }
+  /* Room for the close button beside the title. */
+  .sl-drawer[data-variant="floating"] .sl-dialog-title { padding-inline-end: calc(var(--sl-space-lg) + var(--sl-control-sm)); }
+  /* Slides in from its edge by a negative margin on that edge, never a transform, which
+     would misplace fixed layers opened inside (see .sl-dialog[open]). The margins are
+     logical, so a right-to-left page needs nothing more; a percentage is of the
+     viewport's width, which clears any panel. */
+  .sl-drawer[open] { display: flex; flex-direction: column; animation: sl-drawer-from-end var(--sl-duration-slow) var(--sl-ease-out); }
+  .sl-drawer[open][data-side="start"] { animation-name: sl-drawer-from-start; }
+  .sl-drawer[open][data-side="bottom"] { animation-name: sl-drawer-from-bottom; }
+  @keyframes sl-drawer-from-end { from { margin-inline-end: -100%; } }
+  @keyframes sl-drawer-from-start { from { margin-inline-start: -100%; } }
+  @keyframes sl-drawer-from-bottom { from { margin-block-end: -100dvh; } }
+
+  /* ContextMenu */
+  /* The list is Menu's (.sl-menu-list). The region keeps a box of its own,
+     never display: contents: opened by `open`, the list hangs from it. */
+  .sl-context-menu { display: block; }
+  /* The 0×0 point a right-click opens the list at. Its left and top are the
+     pointer's, set by the script, so it takes no inset here. */
+  .sl-context-menu-point { position: fixed; inline-size: 0; block-size: 0; pointer-events: none; }
+
+  /* ImageViewer */
+  /* The gallery: a grid of square thumbnails, each a button cropping its image. */
+  .sl-image-viewer { display: block; }
+  .sl-image-viewer-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--sl-image-viewer-thumb-size, 96px), 1fr));
+    gap: var(--sl-space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sl-image-viewer-item { min-width: 0; margin: 0; padding: 0; }
+  .sl-image-viewer-thumb {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-surface-2);
+    transition: border-color var(--sl-duration-base);
+  }
+  .sl-image-viewer-thumb:hover { border-color: var(--sl-muted); }
+  .sl-image-viewer-thumb-image { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  /* The image in the viewer has left its slot: the empty frame stays behind under the backdrop. */
+  .sl-image-viewer-thumb[data-viewing] .sl-image-viewer-thumb-image { opacity: 0; }
+
+  /* The viewer: Dialog's panel across the viewport less a margin. The image
+     grows out of its thumbnail, outside the panel, so the panel doesn't clip
+     (the browser's :modal style would scroll it). Its surfaces fade in and out
+     around that; never a transform on the dialog (see .sl-dialog[open]). */
+  .sl-image-viewer-dialog {
+    --sl-dialog-width: 100vw;
+    height: calc(100dvh - 2 * var(--sl-space-xl));
+    padding: var(--sl-space-sm);
+    gap: var(--sl-space-sm);
+    overflow: visible;
+  }
+  .sl-image-viewer-dialog[open] { animation-name: sl-image-viewer-in; }
+  .sl-image-viewer-dialog[data-closing] { animation: sl-image-viewer-out var(--sl-duration-base) var(--sl-ease-out) forwards; }
+  /* Darker than Dialog's, as a picture wants; a literal, as ::backdrop inherits no custom properties before Chrome 122. */
+  .sl-image-viewer-dialog::backdrop { background: rgb(0 0 0 / .72); }
+  .sl-image-viewer-dialog[open]::backdrop { animation: sl-image-viewer-show 300ms ease-out; }
+  .sl-image-viewer-dialog[data-closing]::backdrop { animation: sl-image-viewer-hide 200ms ease-out forwards; }
+  @keyframes sl-image-viewer-in { from { border-color: transparent; background-color: transparent; box-shadow: none; } }
+  @keyframes sl-image-viewer-out { to { border-color: transparent; background-color: transparent; box-shadow: none; } }
+  @keyframes sl-image-viewer-show { from { opacity: 0; } }
+  @keyframes sl-image-viewer-hide { to { opacity: 0; } }
+
+  /* The toolbar: stepping and the position at the start, zoom and close at the end. */
+  .sl-image-viewer-bar {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sl-space-xs);
+  }
+  .sl-image-viewer-group { display: flex; align-items: center; gap: var(--sl-space-3xs); }
+  .sl-image-viewer-position {
+    margin: 0;
+    padding-inline: var(--sl-space-xs);
+    color: var(--sl-muted);
+    font-size: var(--sl-font-size-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* Previous points back along the reading direction. */
+  [dir="rtl"] .sl-image-viewer-step svg { transform: scaleX(-1); }
+
+  /* The figure takes focus for the viewer's keys; its ring is drawn on the stage they act on. */
+  .sl-image-viewer-figure {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--sl-space-sm);
+    min-height: 0;
+    margin: 0;
+  }
+  .sl-image-viewer-figure:focus-visible { outline: none; }
+  .sl-image-viewer-figure:focus-visible .sl-image-viewer-stage { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  /* It clips the zoomed image (clip, so it never becomes a scroller), except
+     while the image flies between it and its thumbnail. */
+  .sl-image-viewer-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: clip;
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius);
+    background: var(--sl-bg);
+    cursor: zoom-in;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sl-image-viewer-dialog:is([data-entering], [data-closing]) .sl-image-viewer-stage { overflow: visible; }
+  /* Zoomed, a drag pans it. */
+  .sl-image-viewer-stage[data-zoomed] { cursor: grab; touch-action: none; }
+  .sl-image-viewer-stage[data-panning] { cursor: grabbing; }
+  .sl-image-viewer-image {
+    position: absolute;
+    inset: 0;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    margin: auto;
+    object-fit: contain;
+    -webkit-user-drag: none;
+    transition: transform var(--sl-duration-base) var(--sl-ease-out);
+  }
+  /* A drag, a wheel or a pinch moves it as the hand does. */
+  .sl-image-viewer-stage[data-gesture] .sl-image-viewer-image { transition: none; }
+  .sl-image-viewer-caption {
+    flex: none;
+    margin: 0;
+    padding-inline: var(--sl-space-sm);
+    color: var(--sl-muted);
+    font-size: var(--sl-font-size-md);
+    line-height: 1.5;
+    text-align: center;
+  }
+  .sl-image-viewer-dialog[open] :is(.sl-image-viewer-bar, .sl-image-viewer-caption) { animation: sl-image-viewer-show var(--sl-duration-slow) var(--sl-ease-out); }
+  .sl-image-viewer-dialog[open] .sl-image-viewer-stage { animation: sl-image-viewer-in var(--sl-duration-slow) var(--sl-ease-out); }
+  .sl-image-viewer-dialog[data-closing] :is(.sl-image-viewer-bar, .sl-image-viewer-caption) { animation: sl-image-viewer-hide var(--sl-duration-base) var(--sl-ease-out) forwards; }
+  .sl-image-viewer-dialog[data-closing] .sl-image-viewer-stage { animation: sl-image-viewer-out var(--sl-duration-base) var(--sl-ease-out) forwards; }
+
+  /* HoverCard */
+  /* A bare span trigger: text with more behind it, marked as an abbreviation
+     is. A trigger given with asChild keeps its own look. */
+  .sl-hover-card-trigger {
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+    text-underline-offset: 3px;
+    border-radius: 2px;
+  }
+  /* Popover's surface. It rises in as the popover does; layers opened inside
+     portal into its host, beside it, so the rise never moves them. */
+  .sl-hover-card {
+    z-index: var(--sl-z-dropdown);
+    /* useAnchor keeps 8px from each edge of the viewport. */
+    max-width: min(320px, calc(100vw - 2 * var(--sl-space-sm)));
+    padding: var(--sl-space-md);
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-surface);
+    color: var(--sl-text);
+    box-shadow: var(--sl-shadow-md);
+    font-size: var(--sl-font-size-md);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+    animation: sl-in var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  /* end HoverCard */
+}

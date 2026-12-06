@@ -1,0 +1,102 @@
+/* The theme builder docs page (slant/docs/pages/theme.tsx): the controls
+   beside a live preview, the contrast gate, and the exports. The builder's own
+   chrome reads the docs frame's --sl-* tokens, so the frame's theme switcher
+   restyles it; only the preview root carries the theme being built. Text and
+   state colours sit on --sl-bg here, the pairs the contrast gate covers. */
+
+.tb { container-type: inline-size; display: grid; gap: var(--space-6, var(--sl-space-2xl)); min-width: 0; color: var(--sl-text); }
+.docs-stage > .tb { max-width: none; }
+.tb code { font: 12px var(--sl-font-mono); }
+.tb-error { color: var(--sl-danger); }
+
+.tb-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6, var(--sl-space-2xl)); align-items: start; }
+@container (max-width: 760px) {
+  .tb-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Controls: four groups, each a fieldset with a legend. */
+.tb-controls { display: grid; gap: var(--space-6, var(--sl-space-2xl)); min-width: 0; }
+.tb-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.tb-group > legend { margin-bottom: var(--space-3, var(--sl-space-md)); padding: 0; }
+.tb-group > :not(legend) + :not(legend) { margin-top: var(--space-3, var(--sl-space-md)); }
+.tb-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: var(--space-3, var(--sl-space-md)); }
+.tb-field { display: grid; align-content: start; gap: var(--space-2, var(--sl-space-sm)); min-width: 0; }
+.tb-preset-swatch { flex-shrink: 0; width: 11px; height: 11px; border: 1px solid var(--sl-line-strong); border-radius: 2px; transform: var(--sl-slant); }
+
+/* A colour: its token and role over a picker and a hex field. */
+.tb-colours { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: var(--space-4, var(--sl-space-lg)); }
+.tb-colour { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: var(--space-2, var(--sl-space-sm)); min-width: 0; }
+.tb-colour-name { display: flex; grid-column: 1 / -1; align-items: baseline; gap: var(--space-2, var(--sl-space-sm)); min-width: 0; white-space: nowrap; }
+.tb-colour-name code { color: var(--sl-text); }
+.tb-colour-name span { overflow: clip; font-size: var(--text-label, .8125rem); color: var(--sl-muted); text-overflow: ellipsis; }
+.tb-colour .tb-error { grid-column: 2; }
+.tb-swatch {
+  width: 36px;
+  height: var(--sl-control-md);
+  padding: var(--space-1, var(--sl-space-2xs));
+  border: 1px solid var(--sl-line-strong);
+  border-radius: var(--sl-radius-small);
+  background: var(--sl-bg);
+  cursor: pointer;
+}
+.tb-swatch::-webkit-color-swatch-wrapper { padding: 0; }
+.tb-swatch::-webkit-color-swatch { border: 0; border-radius: max(0px, calc(var(--sl-radius-small) - 3px)); }
+.tb-swatch::-moz-color-swatch { border: 0; border-radius: max(0px, calc(var(--sl-radius-small) - 3px)); }
+.tb-swatch:focus-visible { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+
+/* The preview: the gate's verdict over a nested root in the built theme. */
+.tb-side { display: grid; gap: var(--space-3, var(--sl-space-md)); min-width: 0; }
+.tb-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2, var(--sl-space-sm));
+  padding: var(--space-2, var(--sl-space-sm)) var(--space-3, var(--sl-space-md));
+  border: 1px solid var(--sl-line-strong);
+  border-radius: var(--sl-radius-small);
+  font-size: var(--text-label, .8125rem);
+  line-height: 1.45;
+  color: var(--sl-text);
+}
+.tb-summary > svg { flex-shrink: 0; margin-top: 2px; color: var(--sl-success); }
+.tb-summary[data-failing] { border-color: var(--sl-danger); }
+.tb-summary[data-failing] > svg { color: var(--sl-danger); }
+.tb-preview {
+  padding: var(--space-4, var(--sl-space-lg));
+  border: 1px solid var(--sl-line);
+  border-radius: var(--sl-radius);
+  background: var(--sl-bg);
+  transition: background-color var(--sl-duration-base), border-radius var(--sl-duration-slow);
+}
+.tb-preview-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--space-3, var(--sl-space-md)); }
+
+/* The gate and the exports. */
+.tb-section { display: grid; gap: var(--space-3, var(--sl-space-md)); min-width: 0; }
+.tb-gate { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: var(--space-2, var(--sl-space-sm)); margin: var(--space-1, var(--sl-space-2xs)) 0 0; padding: 0; list-style: none; }
+.tb-gate li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3, var(--sl-space-md));
+  padding: var(--space-2, var(--sl-space-sm)) var(--space-3, var(--sl-space-md));
+  border: 1px solid var(--sl-line);
+  border-radius: var(--sl-radius-small);
+}
+.tb-gate li[data-failing] { border-color: var(--sl-danger); }
+.tb-sample {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--sl-line-strong);
+  border-radius: var(--sl-radius-small);
+  font: 600 13px/1 var(--sl-font-sans);
+}
+.tb-sample[data-edge]::after { content: ""; width: 20px; height: 12px; border: 1px solid currentColor; border-radius: 3px; }
+.tb-pair { display: grid; gap: 2px; min-width: 0; }
+.tb-pair code { line-height: 1.4; color: var(--sl-text); overflow-wrap: anywhere; }
+.tb-pair span { font: var(--text-label, .8125rem)/1.4 var(--sl-font-sans); color: var(--sl-muted); }
+.tb-result { display: inline-flex; align-items: center; gap: var(--space-1, var(--sl-space-2xs)); font-size: var(--text-label, .8125rem); font-weight: 500; color: var(--sl-success); }
+.tb-gate li[data-failing] .tb-result { color: var(--sl-danger); }
+.tb-export-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3, var(--sl-space-md)); }
+.tb-code { overflow: clip; border: 1px solid var(--sl-line); border-radius: var(--sl-radius); }
+.tb-code .code-view pre { max-height: 440px; }

@@ -1,0 +1,62 @@
+{
+  "name": "@tutn/slant-workspace",
+  "private": true,
+  "version": "0.19.1",
+  "description": "Slant, TUTN's slanted-pixel React UI kit: the React package, the MCP server, the docs, the recipes, the SwiftUI twin and the build tooling, in one folder.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "react",
+    "mcp"
+  ],
+  "scripts": {
+    "build": "npm run build:tokens && npm run build:props && npm run build:react && npm run build:registry && npm run build:skills",
+    "build:react": "npm run build -w @tutn/slant",
+    "check": "tsc -p tsconfig.json && npm run check -w @tutn/slant && npm run check:kit && npm run check:tokens && npm run check:props && npm run check:registry && npm run check:skills",
+    "check:kit": "node registry/scripts/check_kit_registry.mjs",
+    "check:tokens": "node registry/scripts/build_kit_tokens.mjs",
+    "check:props": "node registry/scripts/build_slant_props.mjs",
+    "check:registry": "node registry/scripts/build_slant_registry.mjs",
+    "check:skills": "node registry/scripts/build_slant_skills.mjs",
+    "check:swift": "sh registry/scripts/check_swift.sh",
+    "build:tokens": "node registry/scripts/build_kit_tokens.mjs --write",
+    "build:props": "node registry/scripts/build_slant_props.mjs --write",
+    "build:registry": "node registry/scripts/build_slant_registry.mjs --write",
+    "build:skills": "node registry/scripts/build_slant_skills.mjs --write",
+    "build:land": "node registry/scripts/build_land_mask.mjs",
+    "test": "node --test registry/shared/*.test.mjs registry/scripts/*.test.mjs mcp/test/*.test.mjs",
+    "test:mcp": "npm test -w @tutn/slant-mcp",
+    "test:slant": "node registry/scripts/test_slant_themes.mjs",
+    "test:slant:one": "vitest run",
+    "coverage:slant": "node registry/scripts/slant_coverage.mjs",
+    "storybook": "storybook dev -p 6008",
+    "build-storybook": "storybook build -o storybook-static"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@fontsource-variable/inter": "5.3.0",
+    "@storybook/addon-a11y": "10.6.5",
+    "@storybook/addon-docs": "10.6.5",
+    "@storybook/addon-vitest": "10.6.5",
+    "@storybook/react-vite": "10.6.5",
+    "@types/node": "22.20.5",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "5.2.0",
+    "@vitest/browser": "5.0.5",
+    "@vitest/browser-playwright": "5.0.5",
+    "lucide-react": "0.468.0",
+    "playwright": "1.64.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-markdown": "10.1.0",
+    "remark-breaks": "4.0.0",
+    "storybook": "10.6.5",
+    "typescript": "5.6.3",
+    "vite": "7.3.7",
+    "vitest": "5.0.5"
+  }
+}

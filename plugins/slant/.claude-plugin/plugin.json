@@ -1,0 +1,20 @@
+{
+  "name": "slant",
+  "displayName": "Slant",
+  "version": "0.19.1",
+  "description": "Teaches Claude Code Slant (@tutn/slant), TUTN's React UI kit: setup, the themed root, the conventions, the tokens and themes, and a page per component, generated from the registry.",
+  "author": {
+    "name": "Nir Tuttnauer",
+    "url": "https://tutn.io"
+  },
+  "homepage": "https://tutn.io/lab/slant/docs",
+  "repository": "https://github.com/nirtuttnauer/slant",
+  "license": "MIT",
+  "keywords": [
+    "slant",
+    "react",
+    "ui-kit",
+    "design-system",
+    "css-variables"
+  ]
+}

@@ -1,0 +1,20 @@
+@layer slant {
+  .sl-goal-progress { min-inline-size: 0; padding: var(--sl-space-xl); border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-surface); }
+  .sl-goal-progress-heading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sl-space-lg); overflow-wrap: anywhere; }
+  .sl-goal-progress-heading > span { font-size: var(--sl-font-size-xl); font-weight: 500; }
+  .sl-goal-progress-heading strong { flex-shrink: 0; font-family: var(--sl-font-mono); font-size: 42px; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .sl-goal-progress-heading strong span { font-size: var(--sl-font-size-xl); color: var(--sl-muted); }
+  .sl-goal-progress-summary { margin-block-start: var(--sl-space-md); color: var(--sl-muted); font-size: var(--sl-font-size-md); overflow-wrap: anywhere; }
+  .sl-goal-progress-meters { display: grid; gap: var(--sl-space-lg); margin-block-start: var(--sl-space-xl); }
+  .sl-goal-progress-meters > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(40px, 2fr) 4ch; align-items: center; gap: var(--sl-space-md); font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  .sl-goal-progress-meters > div > span:first-child { overflow-wrap: anywhere; }
+  .sl-goal-progress-meters > div > span:last-child { text-align: end; font-family: var(--sl-font-mono); font-variant-numeric: tabular-nums; }
+  .sl-goal-progress-breakdown { margin-block-start: var(--sl-space-xl); padding-block-start: var(--sl-space-xl); border-block-start: 1px solid var(--sl-line); }
+  .sl-goal-progress-strip { display: flex; gap: 2px; block-size: 6px; overflow: hidden; border-radius: 2px; background: var(--sl-surface-2); }
+  .sl-goal-progress-strip > span { flex-basis: 0; min-inline-size: 0; background: var(--sl-tone); }
+  .sl-goal-progress-breakdown ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sl-space-sm) var(--sl-space-xl); list-style: none; margin: var(--sl-space-lg) 0 0; padding: 0; }
+  .sl-goal-progress-breakdown li { display: flex; align-items: center; gap: var(--sl-space-sm); color: var(--sl-muted); font-size: var(--sl-font-size-sm); min-inline-size: 0; }
+  .sl-goal-progress-breakdown li > span:nth-child(2) { overflow-wrap: anywhere; }
+  .sl-goal-progress-breakdown li > span:last-child { min-inline-size: 0; margin-inline-start: auto; overflow-wrap: anywhere; text-align: end; font-family: var(--sl-font-mono); font-variant-numeric: tabular-nums; color: var(--sl-text); }
+  .sl-goal-progress-dot { inline-size: 6px; block-size: 6px; flex-shrink: 0; background: var(--sl-tone); transform: var(--sl-slant); }
+}

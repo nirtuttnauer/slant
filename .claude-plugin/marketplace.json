@@ -1,0 +1,23 @@
+{
+  "name": "tutn",
+  "owner": {
+    "name": "TUTN",
+    "url": "https://tutn.io"
+  },
+  "description": "TUTN's Claude Code plugins: Slant, the React UI kit behind tutn.io.",
+  "plugins": [
+    {
+      "name": "slant",
+      "source": "./plugins/slant",
+      "description": "Teaches Claude Code Slant (@tutn/slant), TUTN's React UI kit: setup, the themed root, the conventions, the tokens and themes, and a page per component, generated from the registry.",
+      "category": "development",
+      "tags": [
+        "react",
+        "ui-kit",
+        "design-system",
+        "components",
+        "skill"
+      ]
+    }
+  ]
+}

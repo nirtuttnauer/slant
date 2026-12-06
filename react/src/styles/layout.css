@@ -1,0 +1,245 @@
+/* Layout: Accordion, Separator, ScrollArea, Splitter, Carousel, PageHeader. */
+
+@layer slant {
+  /* Accordion */
+  .sl-accordion { display: flex; flex-direction: column; min-inline-size: 0; }
+  .sl-accordion-item + .sl-accordion-item { border-block-start: 1px solid var(--sl-line); }
+
+  /* Separator */
+  .sl-separator { flex-shrink: 0; align-self: stretch; margin: 0; background: var(--sl-line); }
+  .sl-separator[data-orientation="horizontal"] { block-size: 1px; }
+  .sl-separator[data-orientation="vertical"] { inline-size: 1px; min-block-size: 1em; }
+  .sl-separator[data-label] { display: flex; align-items: center; gap: var(--sl-space-sm); block-size: auto; inline-size: auto; background: none; }
+  .sl-separator[data-label][data-orientation="vertical"] { flex-direction: column; }
+  .sl-separator[data-label]::before, .sl-separator[data-label]::after { content: ""; flex: 1; background: var(--sl-line); }
+  .sl-separator[data-label][data-orientation="horizontal"]::before, .sl-separator[data-label][data-orientation="horizontal"]::after { block-size: 1px; }
+  .sl-separator[data-label][data-orientation="vertical"]::before, .sl-separator[data-label][data-orientation="vertical"]::after { inline-size: 1px; }
+  .sl-separator-label { flex-shrink: 0; color: var(--sl-muted); font-size: var(--sl-font-size-sm); line-height: 1.4; }
+
+  /* ScrollArea */
+  /* Each edge's fade is 0 until the component marks content hidden past it;
+     the two gradients meet in one mask (source-in is the -webkit- intersect). */
+  .sl-scroll-area {
+    --sl-scroll-fade-top: 0px;
+    --sl-scroll-fade-bottom: 0px;
+    --sl-scroll-fade-start: 0px;
+    --sl-scroll-fade-end: 0px;
+    --sl-scroll-inline: to right;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sl-line-strong) transparent;
+  }
+  [dir="rtl"] .sl-scroll-area { --sl-scroll-inline: to left; }
+  .sl-scroll-area[data-orientation="vertical"] { overflow-x: hidden; }
+  .sl-scroll-area[data-orientation="horizontal"] { overflow-y: hidden; }
+  .sl-scroll-area[data-overflow-top] { --sl-scroll-fade-top: var(--sl-scroll-fade); }
+  .sl-scroll-area[data-overflow-bottom] { --sl-scroll-fade-bottom: var(--sl-scroll-fade); }
+  .sl-scroll-area[data-overflow-start] { --sl-scroll-fade-start: var(--sl-scroll-fade); }
+  .sl-scroll-area[data-overflow-end] { --sl-scroll-fade-end: var(--sl-scroll-fade); }
+  .sl-scroll-area[data-fade] {
+    --sl-scroll-mask:
+      linear-gradient(to bottom, transparent, #000 var(--sl-scroll-fade-top), #000 calc(100% - var(--sl-scroll-fade-bottom)), transparent),
+      linear-gradient(var(--sl-scroll-inline), transparent, #000 var(--sl-scroll-fade-start), #000 calc(100% - var(--sl-scroll-fade-end)), transparent);
+    -webkit-mask-image: var(--sl-scroll-mask);
+    mask-image: var(--sl-scroll-mask);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  /* A mask clips the focus ring drawn outside the box: drop it while focused from the keyboard. */
+  .sl-scroll-area[data-fade]:focus-visible { -webkit-mask-image: none; mask-image: none; }
+
+  /* Splitter */
+  /* The first pane takes --sl-split of the root, the second the rest. Each
+     pane can shrink to nothing and scrolls its own overflow. */
+  .sl-splitter { display: flex; min-inline-size: 0; min-block-size: 0; }
+  .sl-splitter[data-orientation="vertical"] { flex-direction: column; }
+  .sl-splitter-pane { flex: 1 1 0; min-inline-size: 0; min-block-size: 0; overflow: auto; }
+  .sl-splitter-pane:first-child { flex: 0 0 var(--sl-split, 50%); }
+  /* While dragging, the cursor holds across the panes and nothing selects. */
+  .sl-splitter[data-dragging] { cursor: col-resize; -webkit-user-select: none; user-select: none; }
+  .sl-splitter[data-dragging][data-orientation="vertical"] { cursor: row-resize; }
+  /* The handle is a wide, invisible hit area over a hairline: its negative
+     margins leave it 1px of layout, so the panes split the rest. */
+  .sl-splitter-handle {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--sl-space-sm);
+    margin-inline: calc(var(--sl-space-sm) / -2 + 0.5px);
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .sl-splitter-handle[data-orientation="vertical"] {
+    inline-size: auto;
+    block-size: var(--sl-space-sm);
+    margin-inline: 0;
+    margin-block: calc(var(--sl-space-sm) / -2 + 0.5px);
+    cursor: row-resize;
+  }
+  .sl-splitter-handle::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(50% - 0.5px);
+    inline-size: 1px;
+    background: var(--sl-line);
+    transition: background-color var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-splitter-handle[data-orientation="vertical"]::before { inset-block: calc(50% - 0.5px) auto; inset-inline: 0; inline-size: auto; block-size: 1px; }
+  .sl-splitter-grip {
+    position: relative;
+    inline-size: 4px;
+    block-size: var(--sl-space-xl);
+    border-radius: var(--sl-radius-full);
+    background: var(--sl-line-strong);
+    transition: background-color var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-splitter-handle[data-orientation="vertical"] .sl-splitter-grip { inline-size: var(--sl-space-xl); block-size: 4px; }
+  .sl-splitter-handle:hover::before, .sl-splitter-handle:focus-visible::before, .sl-splitter-handle[data-dragging]::before,
+  .sl-splitter-handle:hover .sl-splitter-grip, .sl-splitter-handle:focus-visible .sl-splitter-grip, .sl-splitter-handle[data-dragging] .sl-splitter-grip { background: var(--sl-accent); }
+  /* The ring goes round the grip, not the whole hit area's length. */
+  .sl-splitter-handle:focus-visible { outline: none; }
+  .sl-splitter-handle:focus-visible .sl-splitter-grip { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+
+  /* Carousel */
+  .sl-carousel { --sl-carousel-gap: var(--sl-space-md); display: flex; flex-direction: column; gap: var(--sl-space-sm); min-inline-size: 0; }
+  /* A scroll-snap track: touch and trackpads still scroll it, but no
+     scrollbar shows, and an overscroll never turns into a history swipe.
+     The component scrolls it with an explicit behavior, so none is set here. */
+  .sl-carousel-track {
+    position: relative;
+    display: flex;
+    gap: var(--sl-carousel-gap);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: var(--sl-radius);
+  }
+  .sl-carousel-track::-webkit-scrollbar { display: none; }
+  /* --sl-carousel-per-view slides fill the track, with the gaps between them. */
+  .sl-carousel-slide {
+    flex: 0 0 calc((100% - (var(--sl-carousel-per-view, 1) - 1) * var(--sl-carousel-gap)) / var(--sl-carousel-per-view, 1));
+    min-inline-size: 0;
+    scroll-snap-align: start;
+  }
+  .sl-carousel-controls { display: flex; align-items: center; gap: var(--sl-space-xs); }
+  .sl-carousel-indicators { display: flex; flex: 1; flex-wrap: wrap; align-items: center; min-inline-size: 0; }
+  /* A 24px target around a small slanted pixel; the current one stretches and takes the accent. */
+  .sl-carousel-indicator {
+    display: grid;
+    place-items: center;
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sl-radius-small);
+    background: transparent;
+  }
+  .sl-carousel-indicator::before {
+    content: "";
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 1.5px;
+    background: var(--sl-line-strong);
+    transform: var(--sl-slant);
+    transition: inline-size var(--sl-duration-base) var(--sl-ease-out), background-color var(--sl-duration-fast);
+  }
+  .sl-carousel-indicator:hover::before { background: var(--sl-muted); }
+  .sl-carousel-indicator[aria-current="true"]::before { inline-size: 16px; background: var(--sl-accent); }
+  /* The chevrons point the reading direction's way: under RTL, previous points right. */
+  [dir="rtl"] .sl-carousel-chevron { transform: scaleX(-1); }
+
+  /* Carousel autoplay: the play/pause button comes first in the DOM (the first
+     control in the tab order) and is drawn at the start of the controls row. */
+  .sl-carousel[data-autoplay] { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sl-space-xs); }
+  .sl-carousel[data-autoplay] > .sl-carousel-track { grid-column: 1 / -1; grid-row: 1; }
+  .sl-carousel[data-autoplay] > .sl-carousel-rotation { grid-column: 1; grid-row: 2; align-self: center; }
+  .sl-carousel[data-autoplay] > .sl-carousel-controls { grid-column: 2; grid-row: 2; min-inline-size: 0; }
+  /* end Carousel autoplay */
+
+  /* PageHeader */
+  /* The root is the query container. The title's size follows the level
+     through --sl-page-header-title-size, which an app can set too. */
+  .sl-page-header {
+    --sl-page-header-title-size: var(--sl-font-size-2xl);
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sl-space-md);
+    min-inline-size: 0;
+  }
+  .sl-page-header[data-level="2"] { --sl-page-header-title-size: var(--sl-font-size-xl); }
+  .sl-page-header:is([data-level="3"], [data-level="4"], [data-level="5"], [data-level="6"]) { --sl-page-header-title-size: var(--sl-font-size-lg); }
+  .sl-page-header-breadcrumb, .sl-page-header-extra { min-inline-size: 0; }
+  /* The text in the first column, the actions in the second across both
+     rows, so a description that isn't text (a div after the hgroup) stays
+     under the title. */
+  .sl-page-header-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--sl-space-lg);
+  }
+  .sl-page-header-text {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 1;
+    gap: var(--sl-space-2xs);
+    min-inline-size: 0;
+    margin: 0;
+  }
+  .sl-page-header-eyebrow {
+    margin: 0;
+    font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sl-muted);
+  }
+  .sl-page-header-title {
+    margin: 0;
+    font-size: var(--sl-page-header-title-size);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+    color: var(--sl-text);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .sl-page-header-description {
+    max-inline-size: 70ch;
+    margin: 0;
+    font-size: var(--sl-font-size-lg);
+    line-height: 1.5;
+    color: var(--sl-muted);
+  }
+  .sl-page-header-row > .sl-page-header-description { grid-column: 1; grid-row: 2; margin-block-start: var(--sl-space-2xs); }
+  .sl-page-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-items: center;
+    align-self: center;
+    justify-content: flex-end;
+    gap: var(--sl-space-xs);
+  }
+  /* Narrow: one column, the actions under the text from the inline start. */
+  @container (max-width: 36rem) {
+    .sl-page-header-row { grid-template-columns: minmax(0, 1fr); }
+    .sl-page-header-actions {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: start;
+      justify-content: flex-start;
+      margin-block-start: var(--sl-space-md);
+    }
+  }
+  /* end PageHeader */
+}

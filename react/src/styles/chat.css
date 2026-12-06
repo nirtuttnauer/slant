@@ -1,0 +1,301 @@
+/* Chat and AI: Thread, Message, PromptInput, CodeBlock, Reasoning, Sources,
+   AgentPlan, AgentTask, Marker. Each component keeps to its own section. */
+
+@layer slant {
+  /* Thread (positioned, so the messages' hidden author prefixes scroll and clip with the log) */
+  .sl-thread { position: relative; display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; padding: 12px 0; overscroll-behavior: contain; }
+
+  /* Message (rises in with sl-in from base.css). The root lines the bubble and
+     its actions up by author; the bubble shrinks to its content, up to the root. */
+  .sl-message { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sl-space-2xs); max-width: 85%; margin: 0; animation: sl-in var(--sl-duration-slow) var(--sl-ease-out); }
+  .sl-message[data-author="assistant"] { align-self: flex-start; }
+  .sl-message[data-author="user"] { align-self: flex-end; }
+  .sl-message-bubble { max-width: 100%; padding: 8px 11px; border-radius: var(--sl-radius); font-size: var(--sl-font-size-md); line-height: 1.5; overflow-wrap: break-word; }
+  .sl-message[data-author="assistant"] .sl-message-bubble { border: 1px solid var(--sl-line); background: var(--sl-surface-2); border-end-start-radius: var(--sl-radius-small); }
+  .sl-message[data-author="user"] .sl-message-bubble { background: var(--sl-accent); color: var(--sl-accent-text); border-end-end-radius: var(--sl-radius-small); }
+  .sl-message[data-typing] .sl-message-bubble { display: flex; align-items: center; }
+  .sl-message[data-author="assistant"][data-typing] .sl-message-bubble { color: var(--sl-muted); }
+
+  /* Thread: jump to latest. The frame holds the log and, beside it (never in
+     its live region), the button floating centred over the log's foot. */
+  .sl-thread-frame { position: relative; isolation: isolate; }
+  .sl-thread-jump {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: var(--sl-space-sm);
+    z-index: 1;
+    width: max-content;
+    margin-inline: auto;
+    box-shadow: var(--sl-shadow-md);
+    animation: sl-in var(--sl-duration-base) var(--sl-ease-out);
+  }
+
+  /* Message: actions. Quiet icon buttons under an answer, muted until hovered or pressed. */
+  .sl-message-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-3xs); }
+  .sl-message-action { color: var(--sl-muted); }
+  .sl-message-action:is(:hover, [aria-pressed="true"]) { color: var(--sl-text); }
+
+  /* PromptInput: one surface holding the attachments, a bare field that
+     grows, and a bar under it with the toolbar at the inline start and send
+     at the end. The surface takes the focus ring (:focus-within), so the
+     textarea's own goes. */
+  .sl-prompt {
+    display: grid;
+    gap: var(--sl-space-2xs);
+    margin: 0;
+    padding: var(--sl-space-sm);
+    border: 1px solid var(--sl-line-field);
+    border-radius: var(--sl-radius);
+    background: var(--sl-surface);
+    color: var(--sl-text);
+    transition: border-color var(--sl-duration-base), border-radius var(--sl-duration-slow);
+  }
+  .sl-prompt:focus-within { border-color: var(--sl-accent); outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-prompt-files { margin-block-end: var(--sl-space-2xs); }
+  .sl-prompt-field { padding: var(--sl-space-2xs) var(--sl-space-xs); border: 0; border-radius: 0; background: transparent; }
+  .sl-prompt-field:focus-visible { outline: 0; }
+  .sl-prompt-bar { display: flex; align-items: center; gap: var(--sl-space-xs); min-width: 0; }
+  .sl-prompt-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-3xs); min-width: 0; }
+  .sl-prompt-send { flex-shrink: 0; margin-inline-start: auto; }
+
+  /* CodeBlock: a framed block on the theme's background, a bar (header slot,
+     the language or file name, copy) over a pre that scrolls by itself. The
+     token colours hold 4.5:1 on --sl-bg in every theme. */
+  .sl-code { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-bg); color: var(--sl-text); }
+  .sl-code-bar { display: flex; align-items: center; gap: var(--sl-space-sm); min-block-size: calc(var(--sl-control-sm) + 2 * var(--sl-space-xs)); padding: var(--sl-space-xs); padding-inline-start: var(--sl-space-sm); border-block-end: 1px solid var(--sl-line); }
+  .sl-code-header { display: flex; align-items: center; gap: var(--sl-space-3xs); min-width: 0; }
+  .sl-code-title { flex: 1; min-width: 0; overflow: hidden; font: var(--sl-font-size-xs)/1.4 var(--sl-font-mono); color: var(--sl-muted); text-overflow: ellipsis; white-space: nowrap; }
+  /* Alone at the start, the title lines up with the code under it. */
+  .sl-code-title:first-child { padding-inline-start: calc(var(--sl-space-lg) - var(--sl-space-sm)); }
+  .sl-code-copy { flex-shrink: 0; margin-inline-start: auto; }
+  /* The wrap toggle sits before Copy and takes over the push to the end. */
+  .sl-code-wrap { flex-shrink: 0; margin-inline-start: auto; }
+  .sl-code-wrap + .sl-code-copy { margin-inline-start: 0; }
+  .sl-code-copy[data-copied] .sl-code-copy-icon { color: var(--sl-success); }
+  .sl-code-pre { flex: 1 1 auto; margin: 0; padding: var(--sl-space-md) var(--sl-space-lg); overflow: auto; font: var(--sl-font-size-sm)/1.65 var(--sl-font-mono); color: var(--sl-text); white-space: pre; tab-size: 2; scrollbar-width: thin; scrollbar-color: var(--sl-line-strong) transparent; }
+  .sl-code-pre:focus-visible { outline-offset: calc(-1 * var(--sl-focus-ring-width)); }
+  .sl-code-text { font: inherit; }
+  .sl-code[data-wrap] .sl-code-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Line numbers: a grid of number and line, the numbers muted, right-aligned and left out of a selection. */
+  .sl-code[data-numbered] .sl-code-text { display: grid; grid-template-columns: auto max-content; column-gap: var(--sl-space-md); }
+  .sl-code[data-numbered][data-wrap] .sl-code-text { grid-template-columns: auto minmax(0, 1fr); }
+  .sl-code-number { color: var(--sl-muted); text-align: end; font-variant-numeric: tabular-nums; -webkit-user-select: none; user-select: none; }
+  .sl-code-token[data-token="comment"] { color: var(--sl-muted); font-style: italic; }
+  .sl-code-token[data-token="string"] { color: var(--sl-success); }
+  .sl-code-token[data-token="keyword"] { color: var(--sl-accent); }
+  .sl-code-token[data-token="attribute"] { color: var(--sl-warning); }
+  .sl-code-token[data-token="number"] { color: var(--sl-danger); }
+
+  /* Reasoning: a quiet, inline toggle (muted, the size of body text) whose
+     sparkle lights up while the model thinks, over the reasoning in smaller
+     muted text behind a hairline that drops from the sparkle. */
+  .sl-reasoning { min-inline-size: 0; }
+  .sl-reasoning-toggle { inline-size: fit-content; max-inline-size: 100%; min-block-size: var(--sl-control-sm); justify-content: flex-start; gap: var(--sl-space-xs); color: var(--sl-muted); font-size: var(--sl-font-size-md); transition: color var(--sl-duration-base); }
+  .sl-reasoning-toggle:enabled:not([aria-disabled="true"]):hover { color: var(--sl-text); }
+  .sl-reasoning-icon { flex-shrink: 0; transition: color var(--sl-duration-base); }
+  .sl-reasoning[data-thinking] .sl-reasoning-icon { color: var(--sl-accent); }
+  .sl-reasoning-title { min-inline-size: 0; overflow-wrap: anywhere; }
+  .sl-reasoning-body { margin-inline-start: var(--sl-space-xs); padding-inline-start: var(--sl-space-md); border-inline-start: 1px solid var(--sl-line-strong); font-size: var(--sl-font-size-sm); line-height: 1.6; color: var(--sl-muted); overflow-wrap: anywhere; }
+
+  /* Sources: the same quiet toggle, led by overlapping site initials, over a
+     numbered list: underlined links, the site muted beside each, and an
+     optional muted line under it. */
+  .sl-sources { min-inline-size: 0; }
+  .sl-sources-toggle { inline-size: fit-content; max-inline-size: 100%; min-block-size: var(--sl-control-sm); justify-content: flex-start; gap: var(--sl-space-xs); color: var(--sl-muted); font-size: var(--sl-font-size-md); transition: color var(--sl-duration-base); }
+  .sl-sources-toggle:enabled:not([aria-disabled="true"]):hover { color: var(--sl-text); }
+  .sl-sources-chips { display: inline-flex; flex-shrink: 0; }
+  .sl-sources-chip { display: inline-grid; place-items: center; inline-size: 18px; block-size: 18px; border: 1px solid var(--sl-line-strong); border-radius: var(--sl-radius-full); background: var(--sl-surface-2); color: var(--sl-text); font: 600 10px/1 var(--sl-font-sans); }
+  .sl-sources-chip + .sl-sources-chip { margin-inline-start: -5px; }
+  .sl-sources-title { min-inline-size: 0; overflow-wrap: anywhere; }
+  .sl-sources-list { margin: 0; padding-inline-start: 2em; list-style: decimal; line-height: 1.5; }
+  .sl-sources-item { padding-inline-start: var(--sl-space-3xs); }
+  .sl-sources-item + .sl-sources-item { margin-block-start: var(--sl-space-sm); }
+  .sl-sources-item::marker { color: var(--sl-muted); font-family: var(--sl-font-mono); font-size: var(--sl-font-size-xs); font-variant-numeric: tabular-nums; }
+  /* The link and the site are isolated, so the site follows the link in the
+     inline direction whatever script either is in (English titles under RTL). */
+  .sl-sources-link, .sl-sources-site { unicode-bidi: isolate; }
+  .sl-sources-link { color: var(--sl-text); text-decoration-line: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 2px; overflow-wrap: anywhere; transition: text-decoration-color var(--sl-duration-base); }
+  .sl-sources-link:hover { text-decoration-color: currentColor; }
+  .sl-sources-external { display: inline-block; margin-inline-start: var(--sl-space-3xs); vertical-align: -1px; color: var(--sl-muted); }
+  [dir="rtl"] .sl-sources-external { transform: scaleX(-1); }
+  .sl-sources-site { margin-inline-start: var(--sl-space-xs); font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  .sl-sources-description { margin-block-start: var(--sl-space-3xs); font-size: var(--sl-font-size-sm); color: var(--sl-muted); overflow-wrap: anywhere; }
+
+  /* AgentPlan */
+  .sl-plan { display: flex; flex-direction: column; gap: var(--sl-space-md); padding: var(--sl-space-lg); border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-surface); }
+  .sl-plan-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--sl-space-md); }
+  .sl-plan-title { margin: 0; font-size: var(--sl-font-size-lg); font-weight: 600; line-height: 1.4; color: var(--sl-text); overflow-wrap: anywhere; }
+  .sl-plan-progress { margin: 0; font: var(--sl-font-size-xs)/1.8 var(--sl-font-mono); font-variant-numeric: tabular-nums; color: var(--sl-muted); white-space: nowrap; }
+  .sl-plan-description { flex-basis: 100%; }
+
+  /* AgentTask (the mark takes its colour from data-tone; the output is a Disclosure) */
+  .sl-task { display: flex; flex-direction: column; gap: var(--sl-space-sm); padding: var(--sl-space-md); border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-surface); transition: border-color var(--sl-duration-base); }
+  .sl-task[data-status="running"] { border-color: color-mix(in srgb, var(--sl-accent) 45%, var(--sl-line)); }
+  .sl-task[data-status="failed"] { border-color: color-mix(in srgb, var(--sl-danger) 45%, var(--sl-line)); }
+  .sl-task[data-output] { padding-block-end: var(--sl-space-xs); }
+  .sl-task-head { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--sl-space-sm); align-items: start; }
+  .sl-task-mark { display: grid; place-items: center; inline-size: 16px; block-size: 20px; color: var(--sl-tone, var(--sl-muted)); }
+  .sl-task-text { min-inline-size: 0; }
+  .sl-task-title { margin: 0; font-size: var(--sl-font-size-md); font-weight: 500; line-height: 20px; color: var(--sl-text); overflow-wrap: anywhere; }
+  .sl-task[data-status="pending"] .sl-task-title { color: var(--sl-muted); }
+  .sl-task-detail { overflow-wrap: anywhere; }
+  .sl-task-steps { margin-block-start: 2px; margin-inline-start: calc(16px + var(--sl-space-sm)); }
+  .sl-task-output { margin-inline: calc(var(--sl-space-md) * -1); padding-inline: var(--sl-space-md); border-block-start: 1px solid var(--sl-line); }
+  .sl-task .sl-task-toggle { min-height: var(--sl-control-sm); font-size: var(--sl-font-size-sm); }
+
+  /* Marker: a centred row (mark, text, time) with a hairline out to each side. */
+  .sl-marker {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-sm);
+    margin: 0;
+    padding-block: var(--sl-space-2xs);
+    color: var(--sl-muted);
+    font-size: var(--sl-font-size-sm);
+    line-height: 1.4;
+    animation: sl-in var(--sl-duration-slow) var(--sl-ease-out);
+  }
+  .sl-marker::before, .sl-marker::after { content: ""; flex: 1 1 0; min-width: var(--sl-space-lg); border-block-start: 1px solid var(--sl-line); }
+  .sl-marker-icon { display: inline-flex; flex-shrink: 0; align-items: center; color: var(--sl-tone, var(--sl-accent)); }
+  .sl-marker-text { min-width: 0; text-align: center; overflow-wrap: anywhere; }
+  .sl-marker-time { flex-shrink: 0; font-family: var(--sl-font-mono); font-size: var(--sl-font-size-xs); font-variant-numeric: tabular-nums; }
+
+  /* AgentApproval: a card with a warning strip while it waits (a pulsing
+     slanted pixel and the waiting line, text in --sl-text on the soft tone),
+     the tool in mono over the title and the reason, the request in a region
+     that scrolls past about eight lines, and the answers along the foot.
+     Answered, the strip goes and a status line replaces the answers. */
+  .sl-approval { display: flex; flex-direction: column; min-inline-size: 0; border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-surface); color: var(--sl-text); transition: border-color var(--sl-duration-base); }
+  .sl-approval[data-state="waiting"] { border-color: color-mix(in srgb, var(--sl-warning) 50%, var(--sl-line)); }
+  .sl-approval-strip {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    padding: var(--sl-space-xs) var(--sl-space-md);
+    border-block-end: 1px solid color-mix(in srgb, var(--sl-warning) 30%, var(--sl-line));
+    border-start-start-radius: calc(var(--sl-radius) - 1px);
+    border-start-end-radius: calc(var(--sl-radius) - 1px);
+    background: var(--sl-warning-soft);
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-sm);
+    line-height: 1.4;
+  }
+  .sl-approval-pulse { animation: sl-approval-pulse 1.6s ease-in-out infinite; }
+  @keyframes sl-approval-pulse { 50% { opacity: .3; } }
+  .sl-approval-waiting { min-inline-size: 0; overflow-wrap: anywhere; }
+  .sl-approval-body { display: flex; flex-direction: column; gap: var(--sl-space-2xs); min-inline-size: 0; padding: var(--sl-space-md) var(--sl-space-md) var(--sl-space-xs); }
+  .sl-approval-tool { font: var(--sl-font-size-xs)/1.5 var(--sl-font-mono); color: var(--sl-muted); overflow-wrap: anywhere; }
+  .sl-approval-title { margin: 0; font-size: var(--sl-font-size-md); font-weight: 600; line-height: 1.45; color: var(--sl-text); overflow-wrap: anywhere; }
+  .sl-approval-reason { margin: 0; font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-muted); overflow-wrap: anywhere; }
+  /* The em is the region's own 12px, so the cap is eight 1.65 lines and the padding of a plain-text request. */
+  .sl-approval-detail {
+    max-block-size: calc(8 * 1.65em + 2 * var(--sl-space-sm) + 2px);
+    margin-block-start: var(--sl-space-xs);
+    overflow: auto;
+    border-radius: var(--sl-radius-small);
+    font-size: var(--sl-font-size-sm);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sl-line-strong) transparent;
+  }
+  .sl-approval-text { margin: 0; padding: var(--sl-space-sm) var(--sl-space-md); border: 1px solid var(--sl-line); border-radius: var(--sl-radius-small); background: var(--sl-bg); font: var(--sl-font-size-sm)/1.65 var(--sl-font-mono); color: var(--sl-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sl-approval-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-xs) var(--sl-space-md); padding: var(--sl-space-xs) var(--sl-space-md) var(--sl-space-md); }
+  .sl-approval-keys { flex: 1 1 12em; min-inline-size: 0; font-size: var(--sl-font-size-xs); line-height: 1.4; color: var(--sl-muted); }
+  .sl-approval-buttons { display: flex; flex-wrap: wrap; gap: var(--sl-space-xs); margin-inline-start: auto; }
+  .sl-approval-status { display: flex; align-items: center; gap: var(--sl-space-xs); padding: var(--sl-space-xs) var(--sl-space-md) var(--sl-space-md); font-size: var(--sl-font-size-sm); line-height: 1.4; color: var(--sl-text); }
+  .sl-approval-mark { display: inline-grid; flex-shrink: 0; place-items: center; inline-size: 18px; block-size: 18px; border-radius: var(--sl-radius-small); background: var(--sl-tone-soft); color: var(--sl-tone); transform: var(--sl-slant); }
+  /* Touch screens have no Enter or Escape to hint at. */
+  @media (hover: none) { .sl-approval-keys { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .sl-approval-pulse { animation: none; } }
+  /* end AgentApproval */
+
+  /* AgentQuestions: a card with the title, a fieldset per question (a muted
+     mono number over the question, a muted description, the choices as
+     RadioGroup or CheckboxGroup cards, the Other field under them and the
+     error under all), and the answers along the foot. Sent, it holds each
+     question over its answer behind a hairline, and a status line. */
+  .sl-questions { display: flex; flex-direction: column; gap: var(--sl-space-lg); min-inline-size: 0; margin: 0; padding: var(--sl-space-md); border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-surface); color: var(--sl-text); }
+  .sl-questions[data-submitted] { gap: var(--sl-space-md); }
+  .sl-questions-title { margin: 0; font-size: var(--sl-font-size-md); font-weight: 600; line-height: 1.45; color: var(--sl-text); overflow-wrap: anywhere; }
+  .sl-question { display: flex; flex-direction: column; gap: var(--sl-space-xs); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+  /* The rendered legend sits outside the fieldset's flex layout, so it keeps its own gap. */
+  .sl-question-legend { display: flex; flex-direction: column; gap: var(--sl-space-3xs); margin-block-end: var(--sl-space-xs); padding: 0; }
+  .sl-question-number { font: var(--sl-font-size-xs)/1.5 var(--sl-font-mono); font-variant-numeric: tabular-nums; color: var(--sl-muted); }
+  .sl-question-text { font-size: var(--sl-font-size-md); font-weight: 500; line-height: 1.45; color: var(--sl-text); overflow-wrap: anywhere; }
+  .sl-question-description { margin: calc(var(--sl-space-3xs) - var(--sl-space-xs)) 0 var(--sl-space-3xs); font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-muted); overflow-wrap: anywhere; }
+  .sl-question-choices { min-inline-size: 0; }
+  .sl-question-badge { margin-inline-start: var(--sl-space-2xs); padding: 0 var(--sl-space-xs); font-size: var(--sl-font-size-xs); vertical-align: 1px; }
+  /* A chosen card has the badge's own soft fill, so a hairline keeps it apart. */
+  .sl-question-choices [data-checked] .sl-question-badge { border-color: color-mix(in srgb, var(--sl-accent) 45%, transparent); }
+  .sl-question-other { margin-block-start: var(--sl-space-3xs); }
+  .sl-question-other[data-alone] { margin-block-start: 0; }
+  .sl-question-error { display: flex; align-items: baseline; gap: var(--sl-space-xs); margin: 0; font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-danger); }
+  .sl-question-error-mark { flex-shrink: 0; inline-size: 6px; block-size: 6px; border-radius: 1.5px; background: currentColor; transform: var(--sl-slant) translateY(-1px); }
+  .sl-questions-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sl-space-xs); }
+  .sl-questions-summary { display: flex; flex-direction: column; gap: var(--sl-space-md); min-inline-size: 0; border-radius: var(--sl-radius-small); }
+  .sl-questions-answers { display: grid; gap: var(--sl-space-sm); margin: 0; }
+  .sl-questions-answer { display: grid; gap: var(--sl-space-3xs); min-inline-size: 0; padding-inline-start: var(--sl-space-sm); border-inline-start: 2px solid var(--sl-line-strong); }
+  .sl-questions-question { font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-muted); overflow-wrap: anywhere; }
+  .sl-questions-reply { margin: 0; font-size: var(--sl-font-size-md); line-height: 1.5; color: var(--sl-text); overflow-wrap: anywhere; }
+  .sl-questions-reply[data-empty] { color: var(--sl-muted); }
+  .sl-questions-replies { display: flex; flex-wrap: wrap; gap: var(--sl-space-2xs); margin: 0; padding: 0; list-style: none; }
+  .sl-questions-reply-item { min-inline-size: 0; padding: 0 var(--sl-space-xs); border: 1px solid var(--sl-line); border-radius: var(--sl-radius-small); background: var(--sl-surface-2); }
+  .sl-questions-status { display: flex; align-items: center; gap: var(--sl-space-xs); margin: 0; font-size: var(--sl-font-size-sm); line-height: 1.4; color: var(--sl-text); }
+  .sl-questions-mark { display: inline-grid; flex-shrink: 0; place-items: center; inline-size: 18px; block-size: 18px; border-radius: var(--sl-radius-small); background: var(--sl-success-soft); color: var(--sl-success); transform: var(--sl-slant); }
+  /* end AgentQuestions */
+
+  /* AgentTask subtasks: a Disclosure like the output's, holding a nested list.
+     Each level below the first steps in under a hairline guide that runs down
+     its inline start, centred under the parent's mark, so RTL mirrors it. */
+  .sl-task[data-subtasks] { padding-block-end: var(--sl-space-xs); }
+  .sl-task-subtasks { margin-inline: calc(var(--sl-space-md) * -1); padding-inline: var(--sl-space-md); border-block-start: 1px solid var(--sl-line); }
+  .sl-task-subtasks + .sl-task-output { margin-block-start: calc(var(--sl-space-sm) * -1); }
+  .sl-task-tree { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .sl-task-tree .sl-task-tree { margin-block-start: 2px; margin-inline-start: 5px; padding-inline-start: 9px; border-inline-start: 1px solid var(--sl-line-strong); }
+  .sl-task-subtask { min-inline-size: 0; }
+  .sl-task-subtask-row { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: var(--sl-space-xs); align-items: start; }
+  .sl-task-subtask-mark { display: grid; place-items: center; inline-size: 12px; block-size: 20px; color: var(--sl-tone, var(--sl-muted)); }
+  .sl-task-subtask-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sl-space-sm); min-inline-size: 0; line-height: 20px; }
+  .sl-task-subtask-title { min-inline-size: 0; font-size: var(--sl-font-size-md); color: var(--sl-text); overflow-wrap: anywhere; }
+  .sl-task-subtask[data-status="pending"] > .sl-task-subtask-row .sl-task-subtask-title { color: var(--sl-muted); }
+  .sl-task-subtask-detail { min-inline-size: 0; font-size: var(--sl-font-size-sm); color: var(--sl-muted); overflow-wrap: anywhere; }
+  /* end AgentTask subtasks */
+
+  /* PromptInput triggers and chips. The field sits over a mirror of its text
+     that marks each chip: the mirror copies the field's font (.sl-textarea's),
+     padding (.sl-prompt-field's) and wrapping, scrolls with it, and keeps its
+     own text transparent, so the field's text on top is what reads, in
+     --sl-text over the chip's soft fill in every theme. The chip's spread
+     shadow pads it without moving a letter. */
+  .sl-prompt-editor { position: relative; display: grid; min-width: 0; }
+  .sl-prompt-editor > .sl-prompt-field { position: relative; }
+  .sl-prompt-mirror {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    margin: 0;
+    padding: var(--sl-space-2xs) var(--sl-space-xs);
+    border: 0;
+    color: transparent;
+    font: var(--sl-font-size-lg)/1.5 var(--sl-font-sans);
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-align: start;
+    text-indent: 0;
+    text-transform: none;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    pointer-events: none;
+    user-select: none;
+  }
+  .sl-prompt[data-disabled] .sl-prompt-mirror { opacity: var(--sl-disabled-opacity); }
+  .sl-prompt-chip {
+    border-radius: calc(var(--sl-radius-small) - 2px);
+    background: var(--sl-accent-soft);
+    box-shadow: 0 0 0 2px var(--sl-accent-soft);
+    color: transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* end PromptInput triggers and chips */
+}

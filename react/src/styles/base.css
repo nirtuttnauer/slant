@@ -1,0 +1,52 @@
+/* The root, the tone variables and the resets Slant's own elements rely on,
+   so the kit looks the same with or without a host stylesheet. Everything is
+   in @layer slant: any unlayered host rule wins, so a host keeps its element
+   resets in a layer declared before slant (`@layer base, slant;`). Rules reach
+   only Slant's root and elements with an sl-* class, never bare elements or
+   content passed in. */
+
+@layer slant {
+  .slant {
+    color: var(--sl-text);
+    font-family: var(--sl-font-sans);
+    transition: color var(--sl-duration-slow);
+  }
+
+  /* Slant's own elements: border-box sizing, and form controls that start
+     from the root's font and colour. */
+  :where(.slant) :where([class^="sl-"], [class*=" sl-"]),
+  :where(.slant) :where([class^="sl-"], [class*=" sl-"])::before,
+  :where(.slant) :where([class^="sl-"], [class*=" sl-"])::after { box-sizing: border-box; }
+  :where(.slant) :where(button, input, select, textarea):where([class^="sl-"], [class*=" sl-"]) { margin: 0; font: inherit; color: inherit; }
+  :where(.slant) :where(button):where([class^="sl-"], [class*=" sl-"]) { cursor: pointer; }
+  :where(.slant) :where(button):where([class^="sl-"], [class*=" sl-"]):disabled { cursor: default; }
+  :where(.slant) :where([class^="sl-"], [class*=" sl-"]):focus-visible { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+
+  /* One tone, three variables: --sl-tone colours text, marks and fills,
+     --sl-tone-soft tints a background, --sl-tone-text is text on a solid fill.
+     Components read these instead of a rule per tone. */
+  .slant [data-tone="neutral"], .slant[data-tone="neutral"] { --sl-tone: var(--sl-muted); --sl-tone-soft: var(--sl-surface-2); --sl-tone-text: var(--sl-bg); }
+  .slant [data-tone="accent"], .slant[data-tone="accent"] { --sl-tone: var(--sl-accent); --sl-tone-soft: var(--sl-accent-soft); --sl-tone-text: var(--sl-accent-text); }
+  .slant [data-tone="success"], .slant[data-tone="success"] { --sl-tone: var(--sl-success); --sl-tone-soft: var(--sl-success-soft); --sl-tone-text: var(--sl-accent-text); }
+  .slant [data-tone="warning"], .slant[data-tone="warning"] { --sl-tone: var(--sl-warning); --sl-tone-soft: var(--sl-warning-soft); --sl-tone-text: var(--sl-accent-text); }
+  .slant [data-tone="danger"], .slant[data-tone="danger"] { --sl-tone: var(--sl-danger); --sl-tone-soft: var(--sl-danger-soft); --sl-tone-text: var(--sl-accent-text); }
+
+  /* Screen-reader-only text. */
+  .sl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* A portal's host: a Slant root at the end of the body that lays nothing out itself. */
+  .sl-portal { position: relative; z-index: var(--sl-z-dropdown); }
+
+  /* Shared entrances. The tab panel, the menu list and chat messages rise in;
+     avatars and timeline nodes pop, from their resting transform
+     (--sl-pop-transform, e.g. the slant) scaled down. */
+  @keyframes sl-in { from { opacity: 0; transform: translateY(3px); } }
+  @keyframes sl-pop { from { opacity: 0; transform: var(--sl-pop-transform, none) scale(.6); } }
+
+  /* Loaders and transitions rest at their designed frame when motion is reduced. */
+  @media (prefers-reduced-motion: reduce) {
+    :where(.slant) :where([class^="sl-"], [class*=" sl-"]),
+    :where(.slant) :where([class^="sl-"], [class*=" sl-"])::before,
+    :where(.slant) :where([class^="sl-"], [class*=" sl-"])::after { animation: none !important; transition: none !important; }
+  }
+}

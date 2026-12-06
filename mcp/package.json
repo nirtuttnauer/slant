@@ -1,0 +1,45 @@
+{
+  "name": "@tutn/slant-mcp",
+  "version": "0.19.1",
+  "private": false,
+  "description": "An MCP server for Slant, TUTN's slanted-pixel React UI kit: components, props, usage, conventions, tokens, themes and recipes for coding agents.",
+  "license": "MIT",
+  "author": "Nir Tuttnauer",
+  "homepage": "https://tutn.io/lab/slant/docs/mcp",
+  "bugs": "https://github.com/nirtuttnauer/slant/issues",
+  "type": "module",
+  "bin": {
+    "slant-mcp": "./bin/slant-mcp.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "data",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nirtuttnauer/slant.git",
+    "directory": "mcp"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "slant",
+    "react",
+    "ui-kit"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

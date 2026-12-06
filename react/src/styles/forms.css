@@ -1,0 +1,934 @@
+/* Forms: Field, Label, Textarea, Checkbox, RadioGroup, InputGroup,
+   NumberInput, SearchField, Rating, ThemeSelector, FileDrop, the shared
+   listbox, Select, Combobox, TagInput, DatePicker, TimeField, SecretInput,
+   Repeater, KeyValueEditor, ShortcutRecorder, DateTimePicker. */
+
+@layer slant {
+  /* Label */
+  .sl-label { display: inline-flex; align-items: baseline; gap: var(--sl-space-3xs); font-size: var(--sl-font-size-md); font-weight: 500; line-height: 1.4; color: var(--sl-text); }
+  .sl-label[data-disabled] { opacity: var(--sl-disabled-opacity); }
+  .sl-label-required { color: var(--sl-danger); }
+  .sl-label-hint { margin-inline-start: var(--sl-space-2xs); font-size: var(--sl-font-size-sm); font-weight: 400; color: var(--sl-muted); }
+  /* With an action: the label at the inline start, the action at the end of its line. */
+  .sl-label-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sl-space-3xs) var(--sl-space-md); min-width: 0; }
+  .sl-label-action { font-size: var(--sl-font-size-sm); line-height: 1.4; }
+
+  /* Field: the label over the control, then the description and the error.
+     Horizontal puts the label and the control on one row. */
+  .sl-field { display: grid; gap: var(--sl-space-xs); min-width: 0; }
+  .sl-field[data-orientation="horizontal"] { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--sl-space-md); }
+  .sl-field[data-orientation="horizontal"] > .sl-field-description,
+  .sl-field[data-orientation="horizontal"] > .sl-field-error { grid-column: 1 / -1; }
+  .sl-field-description { margin: 0; font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-muted); }
+  .sl-field-error { display: flex; align-items: baseline; gap: var(--sl-space-xs); margin: 0; font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-danger); }
+  .sl-field-error-mark { flex-shrink: 0; width: 6px; height: 6px; border-radius: 1.5px; background: currentColor; transform: var(--sl-slant) translateY(-1px); }
+  /* The label hugs its text, so a click beside it doesn't reach the control. */
+  .sl-field-label { justify-self: start; }
+
+  /* Textarea: Input's field, padded on every side, with a vertical resize
+     handle; autosize sets the height itself and drops the handle. */
+  .sl-textarea {
+    display: block;
+    width: 100%;
+    padding: var(--sl-space-xs) var(--sl-space-md);
+    border: 1px solid var(--sl-line-field);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-text);
+    font: var(--sl-font-size-lg)/1.5 var(--sl-font-sans);
+    resize: vertical;
+    transition: border-color var(--sl-duration-base), border-radius var(--sl-duration-slow);
+  }
+  .sl-textarea::placeholder { color: var(--sl-muted); }
+  .sl-textarea:focus { border-color: var(--sl-accent); }
+  .sl-textarea[aria-invalid="true"] { border-color: var(--sl-danger); }
+  .sl-textarea[data-mono] { font-family: var(--sl-font-mono); }
+  .sl-textarea[data-autosize] { resize: none; overflow-y: hidden; }
+  .sl-textarea:disabled { opacity: var(--sl-disabled-opacity); cursor: default; }
+  .sl-textarea:read-only:not(:disabled) { background: var(--sl-surface-2); }
+
+  /* Checkbox: the native input hidden inside its label and drawn as the
+     slanted square, the label and description beside it. The card variant is
+     a bordered row that is one click target. A group is a column, or a
+     wrapping row; cards share a row in equal columns. */
+  .sl-checkbox-group { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sl-space-sm); min-width: 0; }
+  .sl-checkbox-group[data-orientation="horizontal"] { flex-direction: row; flex-wrap: wrap; column-gap: var(--sl-space-lg); }
+  .sl-checkbox-group[data-variant="card"] { align-items: stretch; gap: var(--sl-space-xs); }
+  .sl-checkbox-group[data-variant="card"][data-orientation="horizontal"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sl-checkbox-card-min, 10rem)), 1fr)); }
+  .sl-checkbox {
+    --sl-checkbox-box: 16px;
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: var(--sl-checkbox-box);
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--sl-space-sm);
+    min-width: 0;
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-md);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .sl-checkbox[data-size="sm"] { --sl-checkbox-box: 14px; font-size: var(--sl-font-size-sm); }
+  .sl-checkbox[data-disabled] { opacity: var(--sl-disabled-opacity); cursor: default; }
+  .sl-checkbox-input { position: absolute; opacity: 0; pointer-events: none; }
+  .sl-checkbox-box {
+    display: grid;
+    place-items: center;
+    width: var(--sl-checkbox-box);
+    height: var(--sl-checkbox-box);
+    /* Centred on the first line of the label. */
+    margin-block-start: calc((1.4em - var(--sl-checkbox-box)) / 2);
+    border: 1.5px solid var(--sl-line-strong);
+    border-radius: calc(var(--sl-radius-small) / 2);
+    background: var(--sl-bg);
+    color: var(--sl-accent-text);
+    transform: var(--sl-slant);
+    transition: background var(--sl-duration-base), border-color var(--sl-duration-base);
+  }
+  .sl-checkbox:not([data-disabled], [data-checked], [data-indeterminate], [data-invalid]):hover .sl-checkbox-box { border-color: var(--sl-muted); }
+  .sl-checkbox[data-invalid] .sl-checkbox-box { border-color: var(--sl-danger); }
+  .sl-checkbox[data-checked] .sl-checkbox-box,
+  .sl-checkbox[data-indeterminate] .sl-checkbox-box { border-color: var(--sl-accent); background: var(--sl-accent); }
+  .sl-checkbox:has(.sl-checkbox-input:focus-visible) .sl-checkbox-box { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-checkbox-check { width: 80%; height: 80%; stroke-width: 3; }
+  .sl-checkbox-dash { width: 55%; height: 2px; border-radius: 1px; background: currentColor; }
+  .sl-checkbox-body { display: grid; grid-column: 2; gap: var(--sl-space-3xs); min-width: 0; }
+  .sl-checkbox-description { font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-muted); }
+  .sl-checkbox[data-size="sm"] .sl-checkbox-description { font-size: var(--sl-font-size-xs); }
+  .sl-checkbox[data-variant="card"] {
+    display: grid;
+    column-gap: var(--sl-space-md);
+    padding: var(--sl-space-md);
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius-small);
+    transition: border-color var(--sl-duration-base), background var(--sl-duration-base);
+  }
+  .sl-checkbox[data-variant="card"]:not([data-disabled], [data-checked], [data-indeterminate], [data-invalid]):hover { border-color: var(--sl-line-strong); }
+  .sl-checkbox[data-variant="card"][data-invalid] { border-color: var(--sl-danger); }
+  .sl-checkbox[data-variant="card"][data-checked],
+  .sl-checkbox[data-variant="card"][data-indeterminate] { border-color: var(--sl-accent); background: var(--sl-accent-soft); }
+  .sl-checkbox[data-variant="card"]:has(.sl-checkbox-input:focus-visible) { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-checkbox[data-variant="card"]:has(.sl-checkbox-input:focus-visible) .sl-checkbox-box { outline: 0; }
+  .sl-checkbox[data-variant="card"] .sl-checkbox-label { font-weight: 600; }
+
+  /* RadioGroup: native radios hidden inside their labels, each drawn as a
+     slanted-pixel mark that fills with the accent (and a pixel in the middle)
+     when chosen. Cards are bordered rows, the PlanPicker look: the chosen one
+     fills with the soft accent and its mark carries a check. Media cards put
+     the picture on top, the mark in its corner and the text beneath. */
+  .sl-radio-group { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sl-space-sm); min-width: 0; }
+  .sl-radio-group[data-orientation="horizontal"] { flex-direction: row; flex-wrap: wrap; column-gap: var(--sl-space-lg); }
+  .sl-radio-group[data-variant="card"] { align-items: stretch; gap: var(--sl-space-xs); }
+  .sl-radio-group[data-variant="card"][data-orientation="horizontal"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sl-radio-card-min, 10rem)), 1fr)); }
+  .sl-radio {
+    --sl-radio-mark: 14px;
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: var(--sl-radio-mark);
+    grid-auto-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--sl-space-sm);
+    min-width: 0;
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-md);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .sl-radio[data-size="sm"] { --sl-radio-mark: 12px; font-size: var(--sl-font-size-sm); }
+  .sl-radio[data-disabled] { opacity: var(--sl-disabled-opacity); cursor: default; }
+  .sl-radio-input { position: absolute; opacity: 0; pointer-events: none; }
+  .sl-radio-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--sl-radio-mark);
+    height: var(--sl-radio-mark);
+    /* Centred on the first line of the label. */
+    margin-block-start: calc((1.4em - var(--sl-radio-mark)) / 2);
+    border: 1.5px solid var(--sl-line-strong);
+    border-radius: calc(var(--sl-radius-small) / 2);
+    background: var(--sl-bg);
+    color: var(--sl-accent-text);
+    transform: var(--sl-slant);
+    transition: background var(--sl-duration-base), border-color var(--sl-duration-base);
+  }
+  /* The chosen mark's inner pixel; cards show the check instead. */
+  .sl-radio-mark::after {
+    content: "";
+    position: absolute;
+    inset: 28%;
+    border-radius: 1px;
+    background: currentColor;
+    transform: scale(0);
+    transition: transform var(--sl-duration-base) var(--sl-ease-out);
+  }
+  .sl-radio:not([data-disabled], [data-checked]):hover .sl-radio-mark { border-color: var(--sl-muted); }
+  .sl-radio-group[aria-invalid="true"] .sl-radio:not([data-checked]) .sl-radio-mark { border-color: var(--sl-danger); }
+  .sl-radio[data-checked] .sl-radio-mark { border-color: var(--sl-accent); background: var(--sl-accent); }
+  .sl-radio[data-checked] .sl-radio-mark::after { transform: none; }
+  .sl-radio:has(.sl-radio-input:focus-visible) .sl-radio-mark { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-radio-check { width: 80%; height: 80%; stroke-width: 3; }
+  .sl-radio-body { display: grid; grid-column: 2; gap: var(--sl-space-3xs); min-width: 0; }
+  .sl-radio-description { font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-muted); }
+  .sl-radio[data-size="sm"] .sl-radio-description { font-size: var(--sl-font-size-xs); }
+  .sl-radio-aside { grid-row: 1; grid-column: 3; align-self: center; text-align: end; }
+  .sl-radio[data-variant="card"] {
+    --sl-radio-mark: 16px;
+    display: grid;
+    align-items: center;
+    column-gap: var(--sl-space-md);
+    padding: var(--sl-space-md);
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius-small);
+    transition: border-color var(--sl-duration-base), background var(--sl-duration-base);
+  }
+  .sl-radio[data-variant="card"][data-size="sm"] { --sl-radio-mark: 14px; padding: var(--sl-space-sm) var(--sl-space-md); }
+  .sl-radio[data-variant="card"] .sl-radio-mark { margin: 0; }
+  .sl-radio[data-variant="card"] .sl-radio-mark::after { content: none; }
+  .sl-radio[data-variant="card"] .sl-radio-label { font-weight: 600; }
+  .sl-radio[data-variant="card"]:not([data-disabled], [data-checked]):hover { border-color: var(--sl-line-strong); }
+  .sl-radio-group[aria-invalid="true"] .sl-radio[data-variant="card"]:not([data-checked]) { border-color: var(--sl-danger); }
+  .sl-radio[data-variant="card"][data-checked] { border-color: var(--sl-accent); background: var(--sl-accent-soft); }
+  .sl-radio[data-variant="card"]:has(.sl-radio-input:focus-visible) { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-radio[data-variant="card"]:has(.sl-radio-input:focus-visible) .sl-radio-mark { outline: 0; }
+  .sl-radio[data-media] { grid-template-columns: minmax(0, 1fr) auto; align-items: start; row-gap: var(--sl-space-sm); }
+  .sl-radio-media { display: grid; grid-row: 1; grid-column: 1 / -1; overflow: hidden; border-radius: calc(var(--sl-radius-small) / 2); background: var(--sl-surface-2); }
+  .sl-radio[data-media] .sl-radio-mark {
+    position: absolute;
+    inset-block-start: calc(var(--sl-space-md) + var(--sl-space-xs));
+    inset-inline-end: calc(var(--sl-space-md) + var(--sl-space-xs));
+    z-index: 1;
+  }
+  .sl-radio[data-media] .sl-radio-body { grid-row: 2; grid-column: 1; }
+  .sl-radio[data-media] .sl-radio-aside { grid-row: 2; grid-column: 2; align-self: start; }
+
+  /* InputGroup: one field drawn around a control and its addons. The group
+     takes Input's border, background, focus, invalid and disabled looks, and
+     the Input inside goes bare. --sl-input-group-pad is the field's inset (a
+     lone Input's padding); --sl-input-group-hug the tighter one of an addon
+     holding a control, as close at the side as above and below. */
+  .sl-input-group {
+    --sl-input-group-height: var(--sl-control-md);
+    --sl-input-group-pad: 12px;
+    --sl-input-group-hug: max(var(--sl-space-3xs), calc((var(--sl-input-group-height) - 2px - var(--sl-control-sm)) / 2));
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    min-height: var(--sl-input-group-height);
+    border: 1px solid var(--sl-line-field);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-text);
+    cursor: text;
+    transition: border-color var(--sl-duration-base), border-radius var(--sl-duration-slow);
+  }
+  .sl-input-group[data-size="sm"] { --sl-input-group-height: var(--sl-control-sm); --sl-input-group-pad: 10px; }
+  .sl-input-group[data-size="lg"] { --sl-input-group-height: var(--sl-control-lg); --sl-input-group-pad: 14px; }
+  /* With no addon on a side, the inset that lines the text up with a lone
+     Input's (the bare input keeps --sl-space-xs of its own). */
+  .sl-input-group:not(:has(> .sl-input-group-addon[data-side="start"])) { padding-inline-start: calc(var(--sl-input-group-pad) - var(--sl-space-xs)); }
+  .sl-input-group:not(:has(> .sl-input-group-addon[data-side="end"])) { padding-inline-end: calc(var(--sl-input-group-pad) - var(--sl-space-xs)); }
+  .sl-input-group:focus-within { border-color: var(--sl-accent); }
+  .sl-input-group:has(> :focus-visible) { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-input-group:has([aria-invalid="true"]) { border-color: var(--sl-danger); }
+  .sl-input-group:has(> [readonly]:not(:disabled)) { background: var(--sl-surface-2); }
+  .sl-input-group:has(> :disabled) { opacity: var(--sl-disabled-opacity); cursor: default; }
+  .sl-input-group-addon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    color: var(--sl-muted);
+    font-size: var(--sl-font-size-md);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .sl-input-group-addon[data-side="start"] { padding-inline-start: calc(var(--sl-input-group-pad) - 2px); }
+  .sl-input-group-addon[data-side="end"] { padding-inline-end: calc(var(--sl-input-group-pad) - 2px); }
+  /* An addon holding a control (a small Button, the stepper pair) hugs the
+     edge. :enabled and :disabled match any form control without naming an
+     element or another component's class. */
+  .sl-input-group-addon[data-side="start"]:has(:is(:enabled, :disabled)) { padding-inline-start: var(--sl-input-group-hug); }
+  .sl-input-group-addon[data-side="end"]:has(:is(:enabled, :disabled)) { padding-inline-end: var(--sl-input-group-hug); }
+
+  /* NumberInput: tabular digits, and the stepper pair stacked in the
+     trailing addon as two small ghost buttons, sized to the group's inner
+     height so their icons never make it taller. */
+  .sl-number-input-field { font-variant-numeric: tabular-nums; }
+  .sl-number-input-steppers {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    height: calc(var(--sl-input-group-height) - 2px);
+    padding-block: var(--sl-input-group-hug);
+  }
+  .sl-number-input-step {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: max(1px, calc(var(--sl-radius-small) - 3px));
+    background: transparent;
+    color: var(--sl-muted);
+    transition: background var(--sl-duration-base), color var(--sl-duration-base), opacity var(--sl-duration-base);
+  }
+  .sl-number-input-step:hover:not(:disabled) { background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-number-input-step:disabled { opacity: var(--sl-disabled-opacity); }
+  /* A disabled field is dimmed whole; its steppers aren't dimmed twice. */
+  .sl-number-input:has(> :disabled) .sl-number-input-step:disabled { opacity: 1; }
+
+  /* SearchField: the browser's own clear button and search styling give way
+     to the field's; the clear button is a small ghost × sized to the group. */
+  .sl-search-field-input { appearance: none; }
+  .sl-search-field-input::-webkit-search-cancel-button,
+  .sl-search-field-input::-webkit-search-decoration { appearance: none; }
+  .sl-search-field-icon { flex-shrink: 0; }
+  .sl-search-field-clear {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: min(var(--sl-control-sm), calc(var(--sl-input-group-height) - 6px));
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: max(1px, calc(var(--sl-radius-small) - 2px));
+    background: transparent;
+    color: var(--sl-muted);
+    transition: background var(--sl-duration-base), color var(--sl-duration-base);
+  }
+  .sl-search-field-clear:hover:not(:disabled) { background: var(--sl-surface-2); color: var(--sl-text); }
+
+  /* Rating: a row of slanted pixels. The marks up to the rating, or up to the
+     hovered one while the pointer previews, fill with the accent. */
+  .sl-rating { --sl-rating-mark: 14px; --sl-rating-item: var(--sl-control-sm); display: inline-flex; align-items: center; }
+  .sl-rating[data-size="sm"] { --sl-rating-mark: 10px; --sl-rating-item: calc(var(--sl-control-sm) - 6px); }
+  .sl-rating[data-size="lg"] { --sl-rating-mark: 18px; --sl-rating-item: var(--sl-control-md); }
+  .sl-rating[data-readonly] { gap: calc(var(--sl-rating-mark) / 2); padding-inline: 2px; }
+  .sl-rating[data-disabled] { opacity: var(--sl-disabled-opacity); }
+  .sl-rating-item {
+    display: inline-grid;
+    place-items: center;
+    width: calc(var(--sl-rating-mark) + 10px);
+    height: var(--sl-rating-item);
+    padding: 0;
+    border: 0;
+    border-radius: var(--sl-radius-small);
+    background: transparent;
+  }
+  .sl-rating-mark {
+    display: block;
+    width: var(--sl-rating-mark);
+    height: var(--sl-rating-mark);
+    border: 1.5px solid var(--sl-muted);
+    border-radius: calc(var(--sl-rating-mark) / 4);
+    transform: var(--sl-slant);
+    transition: background var(--sl-duration-fast), border-color var(--sl-duration-fast), transform var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-rating-mark[data-filled] { border-color: var(--sl-accent); background: var(--sl-accent); }
+  .sl-rating-item:enabled:active .sl-rating-mark { transform: var(--sl-slant) scale(.85); }
+
+  /* ThemeSelector: each swatch is a nested .slant[data-theme], so inside it the
+     --sl-* tokens are its own theme's. The chosen ring and the focus ring are
+     the selector's theme, captured on the root while the tokens are still the
+     outer ones (a custom property inherits its resolved value). */
+  .sl-theme-selector {
+    --sl-theme-selector-ring: var(--sl-accent);
+    --sl-theme-selector-focus: var(--sl-focus-ring);
+    --sl-theme-selector-tile: 44px;
+    display: grid;
+    grid-template-columns: repeat(var(--sl-theme-selector-count, 4), minmax(0, 1fr));
+    gap: var(--sl-space-sm);
+    min-width: 0;
+  }
+  /* md fills its row, one column per theme; sm hugs its tiles, as Segmented's sizes do. */
+  .sl-theme-selector[data-size="sm"] { --sl-theme-selector-tile: 32px; gap: var(--sl-space-xs); max-inline-size: calc(var(--sl-theme-selector-count, 4) * 88px); }
+  .sl-theme-option { position: relative; display: grid; gap: var(--sl-space-xs); min-width: 0; cursor: pointer; }
+  .sl-theme-input { position: absolute; opacity: 0; pointer-events: none; }
+  .sl-theme-swatch {
+    position: relative;
+    display: block;
+    height: var(--sl-theme-selector-tile);
+    overflow: hidden;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    transition: border-color var(--sl-duration-fast), box-shadow var(--sl-duration-fast);
+  }
+  .sl-theme-swatch-pixel { position: absolute; inset-inline-start: 8px; inset-block-end: 8px; width: 12px; height: 12px; border-radius: 3px; background: var(--sl-accent); transform: var(--sl-slant); }
+  .sl-theme-swatch-bar { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; width: 18px; height: 10px; border: 1px solid var(--sl-line); border-radius: 3px; background: var(--sl-surface); }
+  .sl-theme-selector[data-size="sm"] .sl-theme-swatch-pixel { inset-inline-start: 6px; inset-block-end: 6px; width: 9px; height: 9px; border-radius: 2px; }
+  .sl-theme-selector[data-size="sm"] .sl-theme-swatch-bar { inset-block-start: 6px; inset-inline-end: 6px; width: 14px; height: 8px; border-radius: 2px; }
+  .sl-theme-option[data-checked] .sl-theme-swatch { border-color: var(--sl-theme-selector-ring); box-shadow: 0 0 0 1px var(--sl-theme-selector-ring); }
+  .sl-theme-option:has(.sl-theme-input:focus-visible) .sl-theme-swatch { outline: var(--sl-theme-selector-focus); outline-offset: calc(var(--sl-focus-ring-offset) + 1px); }
+  .sl-theme-name { overflow: hidden; font-size: var(--sl-font-size-sm); line-height: 1.4; text-align: center; text-overflow: ellipsis; white-space: nowrap; color: var(--sl-muted); }
+  .sl-theme-option[data-checked] .sl-theme-name { color: var(--sl-text); }
+  .sl-theme-option[data-disabled] { cursor: default; opacity: var(--sl-disabled-opacity); }
+
+  /* FileDrop: a dashed zone over a hidden file input; the focus ring is the zone's. */
+  .sl-file-drop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sl-space-sm);
+    min-width: 0;
+    padding: var(--sl-space-xl) var(--sl-space-lg);
+    border: 1px dashed var(--sl-line-strong);
+    border-radius: var(--sl-radius);
+    background: var(--sl-bg);
+    color: var(--sl-muted);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--sl-duration-base), background var(--sl-duration-base), color var(--sl-duration-base);
+  }
+  .sl-file-drop[data-size="sm"] { flex-direction: row; justify-content: flex-start; gap: var(--sl-space-md); padding: var(--sl-space-sm) var(--sl-space-md); text-align: start; }
+  .sl-file-drop:hover { border-color: var(--sl-accent); }
+  .sl-file-drop:has(.sl-file-drop-input:focus-visible) { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-file-drop[data-dragging] { border-style: solid; border-color: var(--sl-accent); background: var(--sl-accent-soft); color: var(--sl-text); }
+  .sl-file-drop[data-invalid] { border-color: var(--sl-danger); }
+  .sl-file-drop[data-disabled] { border-color: var(--sl-line-strong); cursor: default; opacity: var(--sl-disabled-opacity); }
+  .sl-file-drop-input { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .sl-file-drop-icon { flex-shrink: 0; color: var(--sl-muted); }
+  .sl-file-drop[data-dragging] .sl-file-drop-icon { color: var(--sl-accent); }
+  .sl-file-drop-body { display: grid; justify-items: center; gap: var(--sl-space-2xs); min-width: 0; }
+  .sl-file-drop[data-size="sm"] .sl-file-drop-body { justify-items: start; }
+  .sl-file-drop-prompt { font-size: var(--sl-font-size-md); line-height: 1.5; }
+  .sl-file-drop-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--sl-control-sm);
+    margin-inline-end: var(--sl-space-2xs);
+    padding: 0 10px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-surface-2);
+    color: var(--sl-text);
+    font-weight: 500;
+  }
+  .sl-file-drop[data-size="sm"] .sl-file-drop-button { min-height: calc(var(--sl-control-sm) - 4px); padding: 0 8px; }
+  .sl-file-drop-hint { font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-muted); }
+  .sl-file-drop[data-dragging] .sl-file-drop-hint { color: var(--sl-text); }
+  /* scope="window": while files are dragged over the page, a tint across the
+     viewport, an inset dashed frame, and the prompt on a panel of its own. The
+     overlay alone takes the drag (its contents let the pointer through), so a
+     drag leaving it has left the window. It fades in, by opacity only; under
+     reduced motion base.css drops the fade. */
+  .sl-portal.sl-file-drop-layer { z-index: var(--sl-z-overlay); }
+  .sl-file-drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--sl-z-overlay);
+    display: flex;
+    padding: var(--sl-space-lg);
+    background: color-mix(in srgb, var(--sl-bg) 72%, transparent);
+    animation: sl-file-drop-overlay-in var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  @keyframes sl-file-drop-overlay-in { from { opacity: 0; } }
+  .sl-file-drop-overlay-frame {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    border: 2px dashed var(--sl-accent);
+    border-radius: var(--sl-radius-large);
+    background: color-mix(in srgb, var(--sl-accent) 8%, transparent);
+    pointer-events: none;
+  }
+  .sl-file-drop-overlay-body {
+    display: grid;
+    justify-items: center;
+    gap: var(--sl-space-xs);
+    max-width: min(420px, 100%);
+    padding: var(--sl-space-lg) var(--sl-space-xl);
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius);
+    background: var(--sl-surface);
+    box-shadow: var(--sl-shadow-md);
+    color: var(--sl-text);
+    text-align: center;
+  }
+  .sl-file-drop-overlay-icon { color: var(--sl-accent); }
+  .sl-file-drop-overlay-prompt { font-size: var(--sl-font-size-lg); font-weight: 600; line-height: 1.4; }
+  .sl-file-drop-overlay-hint { font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-muted); }
+
+  /* Listbox: the list Select opens and Combobox and TagInput filter
+     (internal/listbox.tsx). Drawn like Menu's list; the options are never
+     focused, so the active one is lit by data-active, not :focus. */
+  .sl-listbox-popup {
+    z-index: var(--sl-z-dropdown);
+    max-width: min(420px, calc(100vw - 16px));
+    padding: 4px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-surface);
+    box-shadow: var(--sl-shadow-md);
+    animation: sl-in var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-listbox { max-height: min(296px, 45vh); margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; outline: none; }
+  .sl-listbox-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding-block: 4px;
+    padding-inline: 6px 10px;
+    border-radius: calc(var(--sl-radius-small) - 2px);
+    font-size: var(--sl-font-size-md);
+    line-height: 1.35;
+    color: var(--sl-text);
+    cursor: pointer;
+  }
+  .sl-listbox-option[data-active] { background: var(--sl-surface-2); }
+  .sl-listbox-option[aria-disabled="true"] { opacity: var(--sl-disabled-opacity); cursor: default; }
+  .sl-listbox-check { display: grid; flex-shrink: 0; place-items: center; width: 16px; color: var(--sl-accent); }
+  .sl-listbox-text { display: grid; min-width: 0; }
+  .sl-listbox-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sl-listbox-description { font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  /* A disabled option that says why: the check, label and description dim as
+     usual, and the reason under them stays at full strength, so the line the
+     reader needs is the one they can read. */
+  .sl-listbox-option[data-reason] { opacity: 1; }
+  .sl-listbox-option[data-reason] :is(.sl-listbox-check, .sl-listbox-label, .sl-listbox-description) { opacity: var(--sl-disabled-opacity); }
+  .sl-listbox-reason { font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  /* What the popup shows instead of a list: no matches, or still loading. */
+  .sl-listbox-empty { margin: 0; padding: 6px 10px; font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+
+  /* Select: a button drawn like .sl-input at each size, showing the chosen
+     option (or the muted placeholder) at the start, cut short with an
+     ellipsis, and a muted chevron at the inline end that turns while open.
+     Focused or open, the border takes the accent; invalid, the danger colour,
+     which wins. The list it opens is the shared listbox above. */
+  .sl-select {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    width: 100%;
+    min-height: var(--sl-control-md);
+    padding-block: 0;
+    padding-inline: 12px 10px;
+    border: 1px solid var(--sl-line-field);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-lg);
+    text-align: start;
+    vertical-align: middle;
+    transition: border-color var(--sl-duration-base);
+  }
+  .sl-select:hover:where(:enabled:not([aria-readonly="true"])) { border-color: var(--sl-muted); }
+  .sl-select:is(:focus, [aria-expanded="true"]) { border-color: var(--sl-accent); }
+  .sl-select:focus-visible { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-select[aria-invalid="true"] { border-color: var(--sl-danger); }
+  .sl-select[data-size="sm"] { min-height: var(--sl-control-sm); padding-inline: 10px 8px; font-size: var(--sl-font-size-md); }
+  .sl-select[data-size="lg"] { min-height: var(--sl-control-lg); padding-inline: 14px 12px; }
+  .sl-select:disabled { opacity: var(--sl-disabled-opacity); cursor: default; }
+  .sl-select[aria-readonly="true"]:not(:disabled) { background: var(--sl-surface-2); cursor: default; }
+  .sl-select-value { flex: 1 1 auto; min-width: 0; overflow: hidden; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+  .sl-select-value[data-placeholder] { color: var(--sl-muted); }
+  .sl-select-chevron { flex-shrink: 0; color: var(--sl-muted); transition: transform var(--sl-duration-fast) var(--sl-ease-out); }
+  .sl-select[aria-expanded="true"] .sl-select-chevron { transform: rotate(180deg); }
+
+  /* Combobox: an InputGroup whose trailing addon is a small ghost chevron
+     button, sized to the group like SearchField's clear button. The field
+     keeps the accent border while its list is open, unless it is invalid,
+     and the chevron turns to point at the open list. */
+  .sl-combobox[data-open]:not(:has([aria-invalid="true"])) { border-color: var(--sl-accent); }
+  .sl-combobox-toggle {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: min(var(--sl-control-sm), calc(var(--sl-input-group-height) - 6px));
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: max(1px, calc(var(--sl-radius-small) - 2px));
+    background: transparent;
+    color: var(--sl-muted);
+    cursor: default;
+    transition: background var(--sl-duration-base), color var(--sl-duration-base);
+  }
+  .sl-combobox-toggle:hover:not(:disabled) { background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-combobox-chevron { transition: transform var(--sl-duration-base) var(--sl-ease-out); }
+  .sl-combobox[data-open] .sl-combobox-chevron { transform: rotate(180deg); }
+
+  /* TagInput: Input's field, wrapping its tags onto as many lines as they
+     need, with the input taking the rest of the last line (or one of its
+     own). One line is a control height: the tags are the field's inner
+     height. Each tag is a hairline token on the second surface with a small
+     ghost ×, which the arrow keys reach from the input. */
+  .sl-tag-input {
+    --sl-tag-input-height: var(--sl-control-md);
+    --sl-tag-input-pad: 12px;
+    --sl-tag-input-tag: calc(var(--sl-tag-input-height) - 2px - 2 * var(--sl-space-2xs));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sl-space-2xs);
+    min-width: 0;
+    min-height: var(--sl-tag-input-height);
+    padding: var(--sl-space-2xs);
+    border: 1px solid var(--sl-line-field);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-text);
+    cursor: text;
+    transition: border-color var(--sl-duration-base), border-radius var(--sl-duration-slow);
+  }
+  .sl-tag-input[data-size="sm"] { --sl-tag-input-height: var(--sl-control-sm); --sl-tag-input-pad: 10px; }
+  .sl-tag-input[data-size="lg"] { --sl-tag-input-height: var(--sl-control-lg); --sl-tag-input-pad: 14px; }
+  .sl-tag-input:focus-within { border-color: var(--sl-accent); }
+  .sl-tag-input:has(> .sl-tag-input-field:focus-visible) { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-tag-input[data-invalid] { border-color: var(--sl-danger); }
+  .sl-tag-input[data-readonly] { background: var(--sl-surface-2); }
+  /* Disabled, the border and the input dim but the tags keep their contrast:
+     their text sits in no disabled control, so it isn't exempt from it. */
+  .sl-tag-input[data-disabled] { border-color: var(--sl-line); cursor: default; }
+  .sl-tag-input[data-disabled] .sl-tag-input-field { opacity: var(--sl-disabled-opacity); }
+  .sl-tag-input[data-disabled] .sl-tag-input-tag { background: transparent; }
+  .sl-tag-input-tags { display: flex; flex-wrap: wrap; gap: var(--sl-space-2xs); min-width: 0; margin: 0; padding: 0; list-style: none; }
+  .sl-tag-input-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sl-space-3xs);
+    min-width: 0;
+    max-width: 100%;
+    height: var(--sl-tag-input-tag);
+    padding-inline: var(--sl-space-sm) var(--sl-space-3xs);
+    border: 1px solid var(--sl-line);
+    border-radius: max(1px, calc(var(--sl-radius-small) - 2px));
+    background: var(--sl-surface-2);
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-sm);
+    font-weight: 500;
+    line-height: 1;
+    cursor: default;
+  }
+  /* Read-only or disabled there is no ×, and the text sits evenly inside. */
+  .sl-tag-input-tag:not(:has(> .sl-tag-input-tag-remove)) { padding-inline-end: var(--sl-space-sm); }
+  .sl-tag-input-tag-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sl-tag-input-tag-remove {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: calc(var(--sl-tag-input-tag) - 6px);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: max(1px, calc(var(--sl-radius-small) - 3px));
+    background: transparent;
+    color: var(--sl-muted);
+    transition: background var(--sl-duration-base), color var(--sl-duration-base);
+  }
+  .sl-tag-input-tag-remove:hover { background: var(--sl-line); color: var(--sl-text); }
+  /* The bare input; its text lines up with a lone Input's when there are no tags. */
+  .sl-tag-input-field {
+    flex: 1 1 6rem;
+    min-width: 6rem;
+    height: var(--sl-tag-input-tag);
+    padding: 0 calc(var(--sl-tag-input-pad) - var(--sl-space-2xs));
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: var(--sl-font-size-lg)/1 var(--sl-font-sans);
+  }
+  .sl-tag-input[data-size="sm"] .sl-tag-input-field { font-size: var(--sl-font-size-md); }
+  .sl-tag-input-tags + .sl-tag-input-field { padding-inline-start: var(--sl-space-2xs); }
+  .sl-tag-input-field::placeholder { color: var(--sl-muted); }
+  .sl-tag-input-field:focus-visible { outline: 0; }
+  .sl-tag-input-field:disabled { cursor: default; }
+
+  /* DatePicker: an InputGroup with tabular digits and a small ghost calendar
+     button sized to the group; the accent border stays while the calendar is
+     open, and the calendar opens in a panel drawn like Popover's. */
+  .sl-date-picker-input { font-variant-numeric: tabular-nums; }
+  .sl-date-picker[data-open] { border-color: var(--sl-accent); }
+  .sl-date-picker-button[data-icon][data-size] {
+    width: min(var(--sl-control-sm), calc(var(--sl-input-group-height) - 6px));
+    min-height: 0;
+    aspect-ratio: 1;
+    color: var(--sl-muted);
+  }
+  .sl-date-picker-button[data-icon][data-size]:hover:not(:disabled) { color: var(--sl-text); }
+  .sl-date-picker-popup {
+    z-index: var(--sl-z-dropdown);
+    /* useAnchor keeps 8px from each edge of the viewport. */
+    width: min(296px, calc(100vw - 2 * var(--sl-space-sm)));
+    padding: var(--sl-space-md);
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-surface);
+    box-shadow: var(--sl-shadow-md);
+    animation: sl-in var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-date-picker-popup:focus-visible { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+
+  /* TimeField: Input's field around a row of spinbutton segments. The row
+     keeps the time's own order under RTL (the field itself still sits at the
+     inline start); the focused segment fills with the accent, and the field
+     takes the focus ring while the keyboard is in it. --sl-time-field-pad
+     lines the digits up with a lone Input's text, less the segment's own inset. */
+  .sl-time-field {
+    --sl-time-field-pad: 12px;
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--sl-control-md);
+    padding-inline: calc(var(--sl-time-field-pad) - var(--sl-space-3xs));
+    border: 1px solid var(--sl-line-field);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-text);
+    font: var(--sl-font-size-lg)/1 var(--sl-font-sans);
+    cursor: text;
+    transition: border-color var(--sl-duration-base), border-radius var(--sl-duration-slow);
+  }
+  .sl-time-field[data-size="sm"] { --sl-time-field-pad: 10px; min-block-size: var(--sl-control-sm); font-size: var(--sl-font-size-md); }
+  .sl-time-field[data-size="lg"] { --sl-time-field-pad: 14px; min-block-size: var(--sl-control-lg); }
+  .sl-time-field:focus-within { border-color: var(--sl-accent); }
+  .sl-time-field:has(:focus-visible) { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-time-field[data-invalid] { border-color: var(--sl-danger); }
+  .sl-time-field[data-readonly]:not([data-disabled]) { background: var(--sl-surface-2); }
+  .sl-time-field[data-disabled] { opacity: var(--sl-disabled-opacity); cursor: default; }
+  .sl-time-field-segments {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sl-time-field-segment {
+    min-inline-size: 2ch;
+    padding: var(--sl-space-3xs);
+    border-radius: max(1px, calc(var(--sl-radius-small) - 3px));
+    text-align: center;
+    user-select: none;
+    transition: background var(--sl-duration-fast), color var(--sl-duration-fast);
+  }
+  .sl-time-field-segment[data-placeholder] { color: var(--sl-muted); }
+  .sl-time-field-segment:focus { outline: 0; background: var(--sl-accent); color: var(--sl-accent-text); }
+  .sl-time-field-literal { white-space: pre; }
+
+  /* SecretInput: an InputGroup around a monospace input, with a small ghost
+     reveal toggle and, when copyable, a copy button in the trailing addon,
+     each sized to the group like DatePicker's calendar button. The toggle
+     keeps the text colour while the value shows. */
+  .sl-secret-input-field { font-variant-ligatures: none; }
+  .sl-secret-input-action[data-icon][data-size] {
+    width: min(var(--sl-control-sm), calc(var(--sl-input-group-height) - 6px));
+    min-height: 0;
+    aspect-ratio: 1;
+    color: var(--sl-muted);
+  }
+  .sl-secret-input-action[data-icon][data-size]:hover:not(:disabled, [aria-disabled="true"]),
+  .sl-secret-input-reveal[aria-pressed="true"][data-icon][data-size] { color: var(--sl-text); }
+  /* A disabled field is dimmed whole; its buttons aren't dimmed twice. */
+  .sl-secret-input:has(> :disabled) .sl-secret-input-action:disabled { opacity: 1; }
+  /* end SecretInput */
+
+  /* Repeater */
+  /* The rows sit in one hairline box on the surface, divided by hairlines.
+     Each row is a grip, the caller's fields and its buttons at the inline
+     end, which wrap under the fields when the row is narrow. The dragged row
+     lifts with an accent edge. The child combinators keep a list nested in a
+     row to its own rules. */
+  .sl-repeater { --sl-repeater-control: var(--sl-control-md); --sl-repeater-pad: var(--sl-space-sm); display: grid; gap: var(--sl-space-sm); min-inline-size: 0; }
+  .sl-repeater[data-size="sm"] { --sl-repeater-control: var(--sl-control-sm); --sl-repeater-pad: var(--sl-space-xs); }
+  .sl-repeater[data-dragging] { cursor: grabbing; user-select: none; }
+  .sl-repeater-list { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--sl-line); border-radius: var(--sl-radius-small); background: var(--sl-surface); }
+  .sl-repeater[data-invalid] > .sl-repeater-list { border-color: var(--sl-danger); }
+  .sl-repeater-row { position: relative; container-type: inline-size; }
+  .sl-repeater-row + .sl-repeater-row { border-block-start: 1px solid var(--sl-line); }
+  .sl-repeater-row[data-dragging] { z-index: 1; border-radius: var(--sl-radius-small); background: var(--sl-surface); box-shadow: 0 0 0 1px var(--sl-accent), var(--sl-shadow-md); }
+  .sl-repeater-item { display: flex; align-items: flex-start; gap: var(--sl-space-xs) var(--sl-space-sm); padding: var(--sl-repeater-pad); }
+  /* The grip: six slanted pixels, muted until the row is hovered. */
+  .sl-repeater-handle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 12px;
+    block-size: var(--sl-repeater-control);
+    color: var(--sl-muted);
+    opacity: .5;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: opacity var(--sl-duration-fast), color var(--sl-duration-fast);
+  }
+  .sl-repeater-handle::before { content: ""; inline-size: 6px; block-size: 14px; background: conic-gradient(from 270deg at 2px 2px, currentColor 25%, transparent 0) 0 0 / 4px 6px; transform: var(--sl-slant); }
+  .sl-repeater-row:hover > .sl-repeater-item > .sl-repeater-handle { opacity: 1; }
+  .sl-repeater-handle:hover { color: var(--sl-text); }
+  .sl-repeater-row[data-dragging] > .sl-repeater-item > .sl-repeater-handle { opacity: 1; color: var(--sl-accent); cursor: grabbing; }
+  .sl-repeater[data-disabled] > .sl-repeater-list > .sl-repeater-row > .sl-repeater-item > .sl-repeater-handle { opacity: var(--sl-disabled-opacity); color: var(--sl-muted); cursor: default; }
+  .sl-repeater-content { flex: 1 1 0; min-inline-size: 0; }
+  .sl-repeater-actions { display: flex; flex: none; align-items: center; gap: var(--sl-space-3xs); min-block-size: var(--sl-repeater-control); }
+  .sl-repeater-empty { margin: 0; padding: var(--sl-space-sm) var(--sl-space-md); border: 1px dashed var(--sl-line-strong); border-radius: var(--sl-radius-small); color: var(--sl-muted); font-size: var(--sl-font-size-md); line-height: 1.5; }
+  .sl-repeater-add { justify-self: start; }
+  @container (max-width: 28rem) {
+    .sl-repeater-item { flex-wrap: wrap; }
+    .sl-repeater-actions { flex-basis: 100%; justify-content: flex-end; min-block-size: 0; }
+  }
+  /* end Repeater */
+
+  /* KeyValueEditor */
+  /* Repeater's rows, each a grid of cells: the key, the type (with several
+     types) and the value. The column heads over them share the grid, inset
+     like a row (the list's border, the row's padding) with room for the grip
+     and the row's three buttons, which they drop when the buttons wrap. */
+  .sl-key-value-editor { --sl-key-value-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .sl-key-value-editor[data-typed] { --sl-key-value-columns: minmax(0, 1fr) minmax(6.5rem, .7fr) minmax(0, 1.5fr); }
+  .sl-key-value-head {
+    display: flex;
+    container-type: inline-size;
+    align-items: end;
+    gap: var(--sl-space-sm);
+    margin-inline: 1px;
+    margin-block-end: calc(var(--sl-space-3xs) - var(--sl-space-sm));
+    padding-inline: var(--sl-repeater-pad);
+    color: var(--sl-muted);
+    font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .sl-key-value-head-grip { flex: none; inline-size: 12px; }
+  .sl-key-value-head-columns, .sl-key-value-row { display: grid; grid-template-columns: var(--sl-key-value-columns); gap: var(--sl-space-xs) var(--sl-space-sm); }
+  .sl-key-value-head-columns { flex: 1 1 0; min-inline-size: 0; }
+  .sl-key-value-head-cell { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sl-key-value-head-actions { display: flex; flex: none; gap: var(--sl-space-3xs); }
+  .sl-key-value-head-action { inline-size: var(--sl-repeater-control); }
+  @container (max-width: 28rem) {
+    .sl-key-value-head-actions { display: none; }
+  }
+  .sl-key-value-row { align-items: start; }
+  .sl-key-value-cell { display: grid; gap: var(--sl-space-3xs); min-inline-size: 0; }
+  .sl-key-value-cell[data-type="boolean"] { align-content: start; justify-items: start; }
+  .sl-key-value-switch { margin-block: calc((var(--sl-repeater-control) - 22px) / 2); }
+  .sl-key-value-switch[data-size="sm"] { margin-block: calc((var(--sl-repeater-control) - 18px) / 2); }
+  .sl-key-value-json { min-block-size: var(--sl-repeater-control); }
+  .sl-key-value-editor[data-size="sm"] .sl-key-value-json { padding-block: 3px; padding-inline: 10px; font-size: var(--sl-font-size-md); }
+  .sl-key-value-error { display: flex; align-items: baseline; gap: var(--sl-space-xs); margin: 0; font-size: var(--sl-font-size-sm); line-height: 1.4; color: var(--sl-danger); }
+  .sl-key-value-error-mark { flex-shrink: 0; inline-size: 6px; block-size: 6px; border-radius: 1.5px; background: currentColor; transform: var(--sl-slant) translateY(-1px); }
+  /* end KeyValueEditor */
+
+  /* ShortcutRecorder */
+  /* Input's field around the record button, which fills it, and a small
+     ghost × at the inline end while there is a shortcut to clear. The
+     shortcut shows as key caps in their own left-to-right order, as one is
+     written in any script, or as the muted placeholder. Recording, the
+     border takes the accent and a slanted accent pixel pulses before the
+     modifiers held so far and the muted prompt; a refusal turns the border
+     to danger and gives its reason on a line under the field. */
+  .sl-shortcut-recorder {
+    --sl-shortcut-recorder-height: var(--sl-control-md);
+    --sl-shortcut-recorder-pad: 12px;
+    --sl-shortcut-recorder-clear: min(var(--sl-control-sm), calc(var(--sl-shortcut-recorder-height) - 6px));
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: var(--sl-shortcut-recorder-height);
+    border: 1px solid var(--sl-line-field);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-text);
+    transition: border-color var(--sl-duration-base), border-radius var(--sl-duration-slow);
+  }
+  .sl-shortcut-recorder[data-size="sm"] { --sl-shortcut-recorder-height: var(--sl-control-sm); --sl-shortcut-recorder-pad: 10px; }
+  .sl-shortcut-recorder[data-size="lg"] { --sl-shortcut-recorder-height: var(--sl-control-lg); --sl-shortcut-recorder-pad: 14px; }
+  .sl-shortcut-recorder:hover:not([data-disabled], [data-readonly]) { border-color: var(--sl-muted); }
+  .sl-shortcut-recorder:is(:focus-within, [data-recording]) { border-color: var(--sl-accent); }
+  .sl-shortcut-recorder:has(> .sl-shortcut-recorder-button:focus-visible) { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-shortcut-recorder[data-invalid] { border-color: var(--sl-danger); }
+  .sl-shortcut-recorder[data-readonly]:not([data-disabled]) { background: var(--sl-surface-2); }
+  .sl-shortcut-recorder[data-disabled] { opacity: var(--sl-disabled-opacity); }
+  .sl-shortcut-recorder-button {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--sl-space-xs);
+    min-inline-size: 0;
+    padding-block: 0;
+    padding-inline: var(--sl-shortcut-recorder-pad);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: var(--sl-font-size-lg)/1 var(--sl-font-sans);
+    text-align: start;
+  }
+  .sl-shortcut-recorder[data-size="sm"] .sl-shortcut-recorder-button { font-size: var(--sl-font-size-md); }
+  .sl-shortcut-recorder-button:focus-visible { outline: 0; }
+  .sl-shortcut-recorder-button:disabled { cursor: default; }
+  .sl-shortcut-recorder:has(> .sl-shortcut-recorder-clear) .sl-shortcut-recorder-button { padding-inline-end: var(--sl-space-xs); }
+  .sl-shortcut-recorder-value { display: flex; flex: 1 1 auto; align-items: center; gap: var(--sl-space-xs); min-inline-size: 0; overflow: hidden; line-height: 1.4; white-space: nowrap; }
+  .sl-shortcut-recorder-value[data-placeholder] { color: var(--sl-muted); }
+  .sl-shortcut-recorder-keys { display: inline-flex; align-items: center; gap: var(--sl-space-3xs); min-inline-size: 0; direction: ltr; unicode-bidi: isolate; }
+  .sl-shortcut-recorder-key { color: var(--sl-text); font-size: var(--sl-font-size-sm); }
+  .sl-shortcut-recorder[data-size="sm"] .sl-shortcut-recorder-key { font-size: var(--sl-font-size-xs); }
+  .sl-shortcut-recorder-prompt { min-inline-size: 0; overflow: hidden; color: var(--sl-muted); text-overflow: ellipsis; }
+  .sl-shortcut-recorder-mark {
+    flex: none;
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 1.5px;
+    background: var(--sl-accent);
+    transform: var(--sl-slant);
+    animation: sl-shortcut-recorder-pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes sl-shortcut-recorder-pulse { 50% { opacity: .35; } }
+  .sl-shortcut-recorder-clear[data-icon][data-size] {
+    flex: none;
+    width: var(--sl-shortcut-recorder-clear);
+    min-height: 0;
+    aspect-ratio: 1;
+    margin-inline-end: calc((var(--sl-shortcut-recorder-height) - 2px - var(--sl-shortcut-recorder-clear)) / 2);
+    color: var(--sl-muted);
+  }
+  .sl-shortcut-recorder-clear[data-icon][data-size]:hover { color: var(--sl-text); }
+  .sl-shortcut-recorder-error { display: flex; align-items: baseline; gap: var(--sl-space-xs); margin: 0; font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-danger); }
+  .sl-shortcut-recorder-error-mark { flex-shrink: 0; width: 6px; height: 6px; border-radius: 1.5px; background: currentColor; transform: var(--sl-slant) translateY(-1px); }
+  /* end ShortcutRecorder */
+
+  /* DateTimePicker: a DatePicker and a TimeField side by side, each drawn
+     as its own field, wrapping under each other when the group is narrow.
+     Under them, the time-zone line, whose box is kept while it waits for
+     the browser's zone so nothing moves when it fills, then the range error,
+     drawn as Field's error is. */
+  .sl-date-time-picker { display: grid; gap: var(--sl-space-xs); min-inline-size: 0; }
+  .sl-date-time-picker-controls { display: flex; flex-wrap: wrap; gap: var(--sl-space-xs); min-inline-size: 0; }
+  .sl-date-time-picker-date { flex: 3 1 10.5rem; min-inline-size: 0; }
+  .sl-date-time-picker-time { flex: 2 1 7.5rem; }
+  .sl-date-time-picker-zone {
+    min-block-size: calc(var(--sl-font-size-sm) * 1.5);
+    margin: 0;
+    font-size: var(--sl-font-size-sm);
+    line-height: 1.5;
+    color: var(--sl-muted);
+  }
+  .sl-date-time-picker-error {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sl-space-xs);
+    margin: 0;
+    font-size: var(--sl-font-size-sm);
+    line-height: 1.5;
+    color: var(--sl-danger);
+  }
+  .sl-date-time-picker-error-mark {
+    flex-shrink: 0;
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 1.5px;
+    background: currentColor;
+    transform: var(--sl-slant) translateY(-1px);
+  }
+  /* end DateTimePicker */
+}

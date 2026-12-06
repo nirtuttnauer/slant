@@ -1,0 +1,71 @@
+/* The docs pages' own demos, kept out of docs.css and the entry stylesheet:
+   the foundation pages' helpers (theming, tokens, loaders, icons), and the
+   agents and styling pages (slant/docs/pages/mcp.tsx, skills.tsx and
+   style.tsx). KitDocsView imports it, so every docs page has it. */
+
+/* The foundation pages' demos, inside the stage, in the kit's tokens. */
+.docs-stage > :is(.docs-grid, .docs-tokens, .docs-loaders, .docs-icons-demo, .docs-style-grid) { max-width: none; }
+.docs-grid, .docs-style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--space-3, var(--sl-space-md)); }
+.docs-grid > .slant { padding: var(--space-4, var(--sl-space-lg)); border-radius: var(--sl-radius); background: var(--sl-bg); }
+.docs-tokens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: var(--space-3, var(--sl-space-md)) var(--space-4, var(--sl-space-lg)); }
+.docs-token { display: flex; align-items: center; gap: var(--space-3, var(--sl-space-md)); font: 12px var(--sl-font-mono); color: var(--sl-text); }
+.docs-token-swatch { flex-shrink: 0; width: 24px; height: 24px; border: 1px solid var(--sl-line-strong); border-radius: var(--sl-radius-small); transform: var(--sl-slant); }
+.docs-loaders { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--space-3, var(--sl-space-md)); }
+.docs-loader { overflow: clip; border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-bg); }
+.docs-loader-stage { height: 180px; }
+.docs-loader p { margin: 0; padding: var(--space-2, var(--sl-space-sm)) var(--space-3, var(--sl-space-md)); border-top: 1px solid var(--sl-line); font: 12px var(--sl-font-mono); color: var(--sl-muted); }
+
+/* Icons: a grid of copy buttons, and the React and SwiftUI names below. */
+.docs-icons-filter { flex: 1 1 200px; max-width: 320px; }
+.docs-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 112px), 1fr)); gap: var(--space-2, var(--sl-space-sm)); margin: 0; padding: 0; list-style: none; }
+.docs-icons button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3, var(--sl-space-md));
+  width: 100%;
+  min-height: 88px;
+  padding: var(--space-4, var(--sl-space-lg)) var(--space-2, var(--sl-space-sm)) var(--space-3, var(--sl-space-md));
+  border: 1px solid var(--sl-line);
+  border-radius: var(--sl-radius-small);
+  background: var(--sl-bg);
+  color: var(--sl-text);
+  font: 12px var(--sl-font-mono);
+  transition: background-color var(--duration-fast, var(--sl-duration-fast)), border-color var(--duration-fast, var(--sl-duration-fast));
+}
+.docs-icon-name { max-width: 100%; overflow: clip; color: var(--sl-muted); text-overflow: ellipsis; white-space: nowrap; }
+.docs-icons button:hover { border-color: var(--sl-line-strong); background: var(--sl-surface-2); }
+.docs-icons button:active { transform: translateY(1px); }
+.docs-icons button:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
+.docs-icons button[data-copied] { border-color: var(--sl-accent); background: var(--sl-accent-soft); }
+.docs-icons [data-copied] .docs-icon-name { color: var(--sl-text); }
+.docs-icon-twins { max-height: 420px; overflow-y: auto; }
+.docs-icon-twins th { position: sticky; top: 0; background: var(--bg, var(--sl-bg)); }
+
+/* Code blocks in the agents pages' notes: long commands and JSON wrap rather
+   than push the page wider. */
+.docs-agents-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* The Style page's demo: three frames, each showing one way to restyle
+   Slant. Like any host stylesheet these rules are unlayered, so each one wins
+   over @layer slant without !important. */
+.docs-style-frame { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3, var(--sl-space-md)); padding: var(--space-4, var(--sl-space-lg)); border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-surface); }
+
+/* 1. A nested root with its own accent and corners. They are set on the
+   .slant element itself, so the soft tint and the focus ring are mixed from
+   the new accent. Paper is light, so it gets a darker accent. */
+.docs-style-brand { --sl-accent: var(--sample-brand, #c3a6ff); --sl-radius: 18px; --sl-radius-small: 12px; }
+.slant[data-theme="paper"] .docs-style-brand { --sl-accent: var(--sample-brand-paper, #6a46b8); }
+
+/* 2. A class on one part, and a data-attribute selector for a variant. */
+.docs-style-pill { border-radius: var(--sl-radius-full); padding-inline: var(--sl-space-xl); }
+.docs-style-frame .sl-btn[data-variant="ghost"] { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 3. Your own element: data-tone gives it --sl-tone and --sl-tone-soft. */
+.docs-style-tones { display: flex; flex-wrap: wrap; gap: var(--space-2, var(--sl-space-sm)); margin: 0; padding: 0; list-style: none; }
+.docs-style-tones li { display: inline-flex; align-items: center; gap: var(--space-2, var(--sl-space-sm)); padding: 0 var(--space-2, var(--sl-space-sm)); border-radius: var(--sl-radius-small); background: var(--sl-tone-soft); color: var(--sl-text); font: var(--sl-font-size-sm)/1.75 var(--sl-font-mono); }
+.docs-style-tones li::before { content: ""; width: 7px; height: 7px; border-radius: 1.5px; background: var(--sl-tone); transform: var(--sl-slant); }
+
+/* The page's variable tables: lists of names wrap rather than run wide. */
+.docs-style-vars td:first-child { width: 45%; white-space: normal; }

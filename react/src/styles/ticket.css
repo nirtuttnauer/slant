@@ -1,0 +1,74 @@
+/* Ticket: the panels are masked, so the notches reveal any surface behind them. */
+@layer slant {
+  .sl-ticket {
+    container-type: inline-size;
+    min-inline-size: 0;
+    inline-size: 100%;
+    color: var(--sl-text);
+  }
+  .sl-ticket-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .sl-ticket[data-media] > .sl-ticket-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .sl-ticket-media, .sl-ticket-body {
+    min-inline-size: 0;
+    border: 1px solid var(--sl-line-strong);
+    background: var(--sl-surface);
+  }
+  .sl-ticket-media {
+    display: grid;
+    min-block-size: 13rem;
+    overflow: hidden;
+    border-inline-end: 0;
+    border-start-start-radius: var(--sl-radius-large);
+    border-end-start-radius: var(--sl-radius-large);
+    background: var(--sl-surface-2);
+    -webkit-mask-image:
+      radial-gradient(circle at var(--sl-ticket-media-edge, right) top, transparent 12px, #000 12.5px),
+      radial-gradient(circle at var(--sl-ticket-media-edge, right) bottom, transparent 12px, #000 12.5px);
+    mask-image:
+      radial-gradient(circle at var(--sl-ticket-media-edge, right) top, transparent 12px, #000 12.5px),
+      radial-gradient(circle at var(--sl-ticket-media-edge, right) bottom, transparent 12px, #000 12.5px);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  .sl-ticket-media > :is(img, video) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .sl-ticket-body { display: flex; flex-direction: column; border-radius: var(--sl-radius-large); overflow-wrap: anywhere; }
+  .sl-ticket[data-media] .sl-ticket-body {
+    border-inline-start-style: dashed;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    -webkit-mask-image:
+      radial-gradient(circle at var(--sl-ticket-body-edge, left) top, transparent 12px, #000 12.5px),
+      radial-gradient(circle at var(--sl-ticket-body-edge, left) bottom, transparent 12px, #000 12.5px);
+    mask-image:
+      radial-gradient(circle at var(--sl-ticket-body-edge, left) top, transparent 12px, #000 12.5px),
+      radial-gradient(circle at var(--sl-ticket-body-edge, left) bottom, transparent 12px, #000 12.5px);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  .sl-ticket:dir(rtl) { --sl-ticket-media-edge: left; --sl-ticket-body-edge: right; }
+  .sl-ticket-content { flex: 1; min-inline-size: 0; padding: 24px; }
+  .sl-ticket-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-inline: 24px; padding-block: 16px; border-block-start: 1px solid var(--sl-line); }
+
+  @container (max-width: 480px) {
+    .sl-ticket[data-media] > .sl-ticket-layout { grid-template-columns: minmax(0, 1fr); }
+    .sl-ticket-media {
+      min-block-size: 10rem;
+      border-inline-end: 1px solid var(--sl-line-strong);
+      border-block-end: 0;
+      border-start-end-radius: var(--sl-radius-large);
+      border-end-start-radius: 0;
+      -webkit-mask-image: radial-gradient(circle at left bottom, transparent 12px, #000 12.5px), radial-gradient(circle at right bottom, transparent 12px, #000 12.5px);
+      mask-image: radial-gradient(circle at left bottom, transparent 12px, #000 12.5px), radial-gradient(circle at right bottom, transparent 12px, #000 12.5px);
+    }
+    .sl-ticket[data-media] .sl-ticket-body {
+      border-inline-start-style: solid;
+      border-block-start-style: dashed;
+      border-start-end-radius: 0;
+      border-end-start-radius: var(--sl-radius-large);
+      -webkit-mask-image: radial-gradient(circle at left top, transparent 12px, #000 12.5px), radial-gradient(circle at right top, transparent 12px, #000 12.5px);
+      mask-image: radial-gradient(circle at left top, transparent 12px, #000 12.5px), radial-gradient(circle at right top, transparent 12px, #000 12.5px);
+    }
+    .sl-ticket-content { padding: 20px; }
+    .sl-ticket-footer { margin-inline: 20px; }
+  }
+}

@@ -1,0 +1,239 @@
+/* Primitives: the pieces everything else is built from. Modifiers are data
+   attributes so nothing generic leaks into a host page. */
+
+@layer slant {
+  /* Button */
+  .sl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--sl-control-md);
+    padding: 0 14px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    /* A Button rendered as a link (asChild) keeps the button look, without the underline. */
+    text-decoration: none;
+    background: var(--sl-surface-2);
+    color: var(--sl-text);
+    font: 500 var(--sl-font-size-md)/1 var(--sl-font-sans);
+    white-space: nowrap;
+    transition: transform var(--sl-duration-fast), background var(--sl-duration-base), border-color var(--sl-duration-base), border-radius var(--sl-duration-slow), opacity var(--sl-duration-base);
+  }
+  .sl-btn:hover { border-color: var(--sl-muted); }
+  .sl-btn:active { transform: scale(.97); }
+  /* Disabled, or loading: aria-disabled keeps the button focusable. */
+  .sl-btn:disabled, .sl-btn[aria-disabled="true"] { opacity: var(--sl-disabled-opacity); transform: none; }
+  .sl-btn[aria-disabled="true"] { cursor: default; }
+  /* Primary fills with the tone (accent unless told otherwise; the fallbacks
+     cover markup that borrows the class without a data-tone). */
+  .sl-btn[data-variant="primary"] {
+    border-color: var(--sl-tone, var(--sl-accent));
+    background: var(--sl-tone, var(--sl-accent));
+    color: var(--sl-tone-text, var(--sl-accent-text));
+  }
+  .sl-btn[data-variant="ghost"] { border-color: transparent; background: transparent; }
+  .sl-btn[data-variant="ghost"]:hover { background: var(--sl-surface-2); }
+  /* Secondary and ghost in a status tone: the tone's colour as text, mixed a
+     fifth of the way to the text colour so it holds 4.5:1 on Paper's surfaces
+     as well as the dark themes'; secondary gets a tinted border, ghost a
+     tinted hover. Accent and neutral keep the plain look above. */
+  .sl-btn:is([data-tone="success"], [data-tone="warning"], [data-tone="danger"]):not([data-variant="primary"]) {
+    color: color-mix(in srgb, var(--sl-tone) 80%, var(--sl-text));
+  }
+  .sl-btn:is([data-tone="success"], [data-tone="warning"], [data-tone="danger"])[data-variant="secondary"] {
+    border-color: color-mix(in srgb, var(--sl-tone) 45%, var(--sl-line-strong));
+  }
+  .sl-btn:is([data-tone="success"], [data-tone="warning"], [data-tone="danger"])[data-variant="secondary"]:hover { border-color: var(--sl-tone); }
+  .sl-btn:is([data-tone="success"], [data-tone="warning"], [data-tone="danger"])[data-variant="ghost"]:hover { background: var(--sl-tone-soft); }
+  .sl-btn[data-size="sm"] { min-height: var(--sl-control-sm); padding: 0 10px; font-size: var(--sl-font-size-sm); }
+  .sl-btn[data-size="lg"] { min-height: var(--sl-control-lg); padding: 0 var(--sl-space-lg); font-size: var(--sl-font-size-lg); }
+  .sl-btn[data-icon] { width: var(--sl-control-md); padding: 0; }
+  .sl-btn[data-size="sm"][data-icon] { width: var(--sl-control-sm); }
+  .sl-btn[data-size="lg"][data-icon] { width: var(--sl-control-lg); }
+  .sl-btn[data-full] { width: 100%; }
+  .sl-btn svg { flex-shrink: 0; }
+  /* In an attached ButtonGroup (data-attached holds its orientation): the
+     buttons share their borders, and only the bar's outer corners are round.
+     The hovered or focused button rises so its whole border shows. */
+  .sl-btn[data-attached] { position: relative; }
+  .sl-btn[data-attached]:is(:hover, :focus-visible) { z-index: 1; }
+  .sl-btn[data-attached="horizontal"]:not(:first-child) { margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
+  .sl-btn[data-attached="horizontal"]:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .sl-btn[data-attached="vertical"]:not(:first-child) { margin-block-start: -1px; border-start-start-radius: 0; border-start-end-radius: 0; }
+  .sl-btn[data-attached="vertical"]:not(:last-child) { border-end-start-radius: 0; border-end-end-radius: 0; }
+
+  /* Badge */
+  .sl-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    font: 500 var(--sl-font-size-sm)/1.5 var(--sl-font-sans);
+    color: var(--sl-muted);
+    white-space: nowrap;
+  }
+  .sl-badge:not([data-tone="neutral"]) { color: var(--sl-tone); }
+  .sl-badge[data-tone="accent"] { border-color: transparent; background: var(--sl-tone-soft); }
+  .sl-badge[data-mono] { font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono); }
+
+  /* Pixel */
+  .sl-pixel {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--sl-tone, var(--sl-accent));
+    transform: var(--sl-slant);
+  }
+  .sl-pixel[data-tone="current"] { background: currentColor; }
+
+  /* Card */
+  .sl-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius);
+    background: var(--sl-surface);
+    transition: background var(--sl-duration-slow), border-color var(--sl-duration-slow), border-radius var(--sl-duration-slow), box-shadow var(--sl-duration-slow);
+  }
+  .sl-card[data-elevation="1"] { box-shadow: var(--sl-shadow-sm); }
+  .sl-card[data-elevation="2"] { box-shadow: var(--sl-shadow-md); }
+  .sl-card[data-elevation="3"] { box-shadow: var(--sl-shadow-lg); }
+  /* Regions: header row, body, footer, each after the first under a hairline. */
+  .sl-card-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-sm) var(--sl-space-md); padding: 14px 18px; }
+  .sl-card-title { flex: 1 1 auto; min-inline-size: 0; font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--sl-muted); }
+  .sl-card-body { flex: 1 1 auto; padding: 18px; }
+  .sl-card[data-padding="none"] > .sl-card-body { padding: 0; }
+  .sl-card-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sl-space-sm); padding: 12px 18px; }
+  .sl-card-body:not(:first-child), .sl-card-footer:not(:first-child) { border-block-start: 1px solid var(--sl-line); }
+  /* A plain card, a title at most with no header or footer slot, keeps one padded
+     box with the title over the content and no hairline, as before 0.4. */
+  .sl-card:not([data-regions]) > .sl-card-header { padding: 18px 18px 0; }
+  .sl-card:not([data-regions]) > .sl-card-header + .sl-card-body { padding-block-start: 14px; border-block-start: 0; }
+
+  /* Input. Its edge, like every text field's, is --sl-line-field: a hairline
+     that holds 3:1 on bg, surface and surface-2 (WCAG 1.4.11). */
+  .sl-input {
+    width: 100%;
+    min-height: var(--sl-control-md);
+    padding: 0 12px;
+    border: 1px solid var(--sl-line-field);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-text);
+    font: var(--sl-font-size-lg)/1 var(--sl-font-sans);
+    transition: border-color var(--sl-duration-base), border-radius var(--sl-duration-slow);
+  }
+  .sl-input::placeholder { color: var(--sl-muted); }
+  .sl-input:focus { border-color: var(--sl-accent); }
+  .sl-input[aria-invalid="true"] { border-color: var(--sl-danger); }
+  .sl-input[data-mono] { font-family: var(--sl-font-mono); }
+  .sl-input[data-size="sm"] { min-height: var(--sl-control-sm); padding: 0 10px; font-size: var(--sl-font-size-md); }
+  .sl-input[data-size="lg"] { min-height: var(--sl-control-lg); padding: 0 14px; font-size: var(--sl-font-size-lg); }
+  .sl-input:disabled { opacity: var(--sl-disabled-opacity); cursor: default; }
+  .sl-input:read-only:not(:disabled) { background: var(--sl-surface-2); }
+  /* Inside an InputGroup the group draws the border, the focus and the invalid
+     state, so the input is a bare field filling the space between the addons. */
+  .sl-input[data-grouped] { flex: 1 1 auto; min-width: 0; min-height: 0; height: 100%; padding-inline: var(--sl-space-xs); border: 0; border-radius: 0; background: transparent; }
+  .sl-input[data-grouped]:focus-visible { outline: 0; }
+  .sl-input[data-grouped]:disabled { opacity: 1; }
+  /* In an attached ButtonGroup (data-attached holds its orientation), as
+     Button's: shared borders, only the bar's outer corners round, and the
+     focused or invalid input rises so its whole border shows. In a row it
+     takes the room the buttons leave. */
+  .sl-input[data-attached] { position: relative; }
+  .sl-input[data-attached]:is(:focus, [aria-invalid="true"]) { z-index: 1; }
+  .sl-input[data-attached="horizontal"] { flex: 1 1 auto; width: auto; min-width: 0; }
+  .sl-input[data-attached="horizontal"]:not(:first-child) { margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
+  .sl-input[data-attached="horizontal"]:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .sl-input[data-attached="vertical"]:not(:first-child) { margin-block-start: -1px; border-start-start-radius: 0; border-start-end-radius: 0; }
+  .sl-input[data-attached="vertical"]:not(:last-child) { border-end-start-radius: 0; border-end-end-radius: 0; }
+
+  /* Stack and Row */
+  .sl-stack { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .sl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .sl-row[data-wrap="nowrap"] { flex-wrap: nowrap; }
+  .sl-row[data-align="start"] { align-items: flex-start; }
+  .sl-row[data-align="end"] { align-items: flex-end; }
+  .sl-row[data-align="stretch"] { align-items: stretch; }
+  .sl-row[data-justify="center"] { justify-content: center; }
+  .sl-row[data-justify="between"] { justify-content: space-between; }
+  .sl-row[data-justify="end"] { justify-content: flex-end; }
+
+  /* Text */
+  .sl-text { margin: 0; }
+  .sl-text[data-variant="body"] { font-size: var(--sl-font-size-md); line-height: 1.5; }
+  .sl-text[data-variant="title"] { font-size: var(--sl-font-size-lg); font-weight: 600; line-height: 1.4; color: var(--sl-text); }
+  .sl-text[data-variant="hint"] { font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-muted); }
+  .sl-text[data-variant="label"] { font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--sl-muted); }
+  .sl-text[data-variant="mono"] { font-family: var(--sl-font-mono); font-size: var(--sl-font-size-sm); }
+  .sl-text[data-muted] { color: var(--sl-muted); }
+  .sl-text[data-variant="title"] + .sl-text { margin-block-start: 2px; }
+
+  /* List */
+  .sl-list { display: grid; margin: 0; padding: 0; list-style: none; }
+  .sl-list-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-block-start: 1px solid var(--sl-line); }
+  .sl-list-item:first-child { padding-block-start: 0; border-block-start: 0; }
+  .sl-list-item[data-align="start"] { align-items: flex-start; }
+  .sl-list-item[data-size="sm"] { min-height: var(--sl-control-md); padding: 0; font-size: var(--sl-font-size-md); }
+  .sl-list[data-divided="none"] .sl-list-item { padding: 4px 0; border-block-start: 0; }
+  /* Slots: media and actions keep their size; the content between them takes
+     the rest and truncates. A slotted item may shrink below its text, or the
+     list's grid track would grow to fit it. The content's padding, taken back
+     by the margin, leaves room for a focus ring that the overflow would clip. */
+  .sl-list-item[data-slotted] { min-inline-size: 0; }
+  .sl-list-item-media, .sl-list-item-actions { display: flex; flex: none; align-items: center; gap: var(--sl-space-xs); }
+  .sl-list-item-content {
+    flex: 1 1 0%;
+    min-inline-size: 0;
+    margin: calc(-1 * var(--sl-space-2xs));
+    padding: var(--sl-space-2xs);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sl-list-item[data-align="start"] .sl-list-item-content { white-space: normal; overflow-wrap: anywhere; }
+  /* stack: the item is the query container, and its two ends (the body's
+     children, or the content column's with slots) sit apart like a plain
+     row's until the row is narrower than 20rem, then one under the other. */
+  .sl-list-item[data-stack] { container-type: inline-size; }
+  .sl-list-item-body, .sl-list-item[data-stack] > .sl-list-item-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+  .sl-list-item-body { flex: 1 1 auto; }
+  .sl-list-item[data-stack] > .sl-list-item-content { white-space: normal; overflow-wrap: anywhere; }
+  .sl-list-item[data-align="start"] > :is(.sl-list-item-body, .sl-list-item-content) { align-items: flex-start; }
+  @container (max-width: 20rem) {
+    .sl-list-item-body, .sl-list-item[data-stack] > .sl-list-item-content {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: var(--sl-space-2xs);
+    }
+  }
+
+  /* Kbd */
+  .sl-kbd {
+    flex-shrink: 0;
+    padding: 1px 6px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: 4px;
+    font: var(--sl-font-size-xs)/1.5 var(--sl-font-mono);
+    color: var(--sl-muted);
+  }
+
+  /* Typing dots */
+  .sl-dots { display: inline-flex; gap: 3px; }
+  .sl-dot { width: 5px; height: 5px; border-radius: 1.5px; background: currentColor; transform: var(--sl-slant); animation: sl-dot 1s ease-in-out infinite; }
+  .sl-dot:nth-child(2) { animation-delay: .15s; }
+  .sl-dot:nth-child(3) { animation-delay: .3s; }
+  @keyframes sl-dot { 0%, 100% { opacity: .3; transform: var(--sl-slant) translateY(0); } 50% { opacity: 1; transform: var(--sl-slant) translateY(-2px); } }
+}

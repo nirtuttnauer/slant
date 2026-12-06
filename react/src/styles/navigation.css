@@ -1,0 +1,795 @@
+/* Navigation: Tabs, Menu, Toast, Stepper, Breadcrumb, Pagination, Tree, TableOfContents, Sidebar, DocumentTabs, KeyHints, ShortcutSheet. */
+
+@layer slant {
+  /* Tabs */
+  .sl-tabs[data-orientation="vertical"] { display: flex; align-items: flex-start; gap: var(--sl-space-lg); }
+  .sl-tablist { position: relative; display: flex; gap: var(--sl-space-3xs); border-block-end: 1px solid var(--sl-line); }
+  .sl-tablist[data-orientation="vertical"] { flex: none; flex-direction: column; border-block-end: 0; border-inline-start: 1px solid var(--sl-line); }
+  .sl-tab {
+    min-height: 36px;
+    padding-block: 0;
+    padding-inline: var(--sl-space-md);
+    border: 0;
+    background: transparent;
+    color: var(--sl-muted);
+    font-size: var(--sl-font-size-md);
+    font-weight: 500;
+    transition: color var(--sl-duration-base);
+  }
+  .sl-tab[data-orientation="vertical"] { text-align: start; }
+  .sl-tab:hover:not(:disabled), .sl-tab[aria-selected="true"] { color: var(--sl-text); }
+  .sl-tab:disabled { opacity: var(--sl-disabled-opacity); }
+  .sl-tab-indicator {
+    position: absolute;
+    inset-block-end: -1px;
+    /* Measured with offsetLeft/offsetTop, which are physical, so these stay physical too. */
+    left: 0;
+    width: var(--w);
+    height: 2px;
+    border-radius: 1px;
+    background: var(--sl-accent);
+    transform: translateX(var(--x));
+  }
+  /* Vertical: a bar on the inline-start edge, over the list's border. */
+  .sl-tablist[data-orientation="vertical"] > .sl-tab-indicator {
+    inset-block-end: auto;
+    top: 0;
+    left: auto;
+    inset-inline-start: -1px;
+    width: 2px;
+    height: var(--h);
+    transform: translateY(var(--y));
+  }
+  /* Slides only once it has a first position, so it doesn't sweep in on mount. */
+  .sl-tab-indicator[data-ready] {
+    transition: transform var(--sl-duration-slow) var(--sl-ease-out), width var(--sl-duration-slow) var(--sl-ease-out), height var(--sl-duration-slow) var(--sl-ease-out);
+  }
+  .sl-tabpanel { padding-block-start: var(--sl-space-md); outline-offset: 4px; animation: sl-in var(--sl-duration-slow) var(--sl-ease-out); }
+  .sl-tabpanel[data-orientation="vertical"] { flex: 1; min-width: 0; padding-block-start: 0; }
+  /* Unselected panels stay mounted; a display set on the panel's own className mustn't reveal them. */
+  .sl-tabpanel[hidden] { display: none !important; }
+
+  /* Menu */
+  /* The list is portaled to the body and placed by useAnchor (position: fixed, data-side). */
+  .sl-menu { display: inline-flex; width: fit-content; }
+  .sl-menu-list {
+    z-index: var(--sl-z-dropdown);
+    min-width: 200px;
+    padding: 4px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-surface);
+    box-shadow: var(--sl-shadow-md);
+    animation: sl-in var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding-block: 0;
+    padding-inline: 6px 10px;
+    border-radius: calc(var(--sl-radius-small) - 2px);
+    font-size: var(--sl-font-size-md);
+    cursor: pointer;
+    outline: none;
+  }
+  .sl-menu-item[data-active] { background: var(--sl-surface-2); }
+  .sl-menu-item[aria-disabled="true"] { opacity: .5; cursor: default; }
+  .sl-menu-check { display: grid; place-items: center; width: 16px; color: var(--sl-accent); }
+  .sl-menu-box { display: grid; place-items: center; width: 14px; height: 14px; margin: 0 1px; border: 1px solid var(--sl-line-strong); border-radius: 3px; }
+  .sl-menu-item[aria-checked="true"] .sl-menu-box { border-color: var(--sl-accent); background: var(--sl-accent); color: var(--sl-accent-text); }
+  .sl-menu-separator { height: 1px; margin: 4px; background: var(--sl-line); }
+  /* A submenu's parent item stays lit while its list is open and focus is in there. */
+  .sl-menu-item[aria-expanded="true"] { background: var(--sl-surface-2); }
+  /* Shortcut hints and the submenu chevron sit at the item's inline end. */
+  .sl-menu-shortcut {
+    margin-inline-start: auto;
+    padding-inline-start: var(--sl-space-lg);
+    font: var(--sl-font-size-xs)/1.5 var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-muted);
+  }
+  .sl-menu-chevron { flex-shrink: 0; margin-inline-start: auto; color: var(--sl-muted); }
+  [dir="rtl"] .sl-menu-chevron { transform: scaleX(-1); }
+  /* A capped list (maxHeight) scrolls, and so does one holding a sticky group,
+     which otherwise stops at the viewport's height less useAnchor's 8px each side. */
+  .sl-menu-list:is([data-scroll], :has(> .sl-menu-group[data-sticky])) { overflow-y: auto; overscroll-behavior: contain; }
+  .sl-menu-list:has(> .sl-menu-group[data-sticky]) { max-block-size: calc(100dvh - 16px); }
+  /* A sticky group's heading stays at the top of the scrolling list while its
+     items pass under it, until the group's end pushes it out. It sits over the
+     list's 4px top padding, on the surface's own background with a hairline. */
+  .sl-menu-group-label {
+    position: sticky;
+    inset-block-start: -4px;
+    z-index: 1;
+    padding-block: 6px 4px;
+    padding-inline: 6px 10px;
+    border-block-end: 1px solid var(--sl-line);
+    background: var(--sl-surface);
+    color: var(--sl-muted);
+    font: 500 var(--sl-font-size-xs)/16px var(--sl-font-mono);
+  }
+  /* An item the arrows reach scrolls clear of the heading pinned above it (27px tall). */
+  .sl-menu-group[data-sticky] > .sl-menu-item { scroll-margin-block-start: 28px; }
+
+  /* Toast */
+  .sl-toasts { display: grid; gap: 8px; min-height: 64px; }
+  .sl-toasts[data-position="fixed"] { position: fixed; z-index: var(--sl-z-toast); width: min(360px, calc(100vw - 2 * var(--sl-space-lg))); min-height: 0; }
+  /* A fixed Toaster's corner, in logical terms, so `end` is the left of a right-to-left page. */
+  .sl-toasts[data-placement^="top-"] { inset-block-start: var(--sl-space-lg); }
+  .sl-toasts[data-placement^="bottom-"] { inset-block-end: var(--sl-space-lg); }
+  .sl-toasts[data-placement$="-start"] { inset-inline-start: var(--sl-space-lg); }
+  .sl-toasts[data-placement$="-end"] { inset-inline-end: var(--sl-space-lg); }
+  .sl-toast {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px;
+    overflow: hidden;
+    padding-block: 10px 12px;
+    padding-inline: 12px 10px;
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    animation: sl-toast-in var(--sl-duration-slow) var(--sl-ease-out);
+  }
+  .sl-toast-pixel { margin-block-start: 5px; }
+  /* With an action, each part after the body takes the next column at its own
+     width, so the action sits between the body and the dismiss button, and
+     ends the row when there is none. */
+  .sl-toast[data-action] { grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; }
+  /* The timer bar drains towards the inline start. transform-origin has no
+     logical keywords, so right-to-left flips it by hand. */
+  .sl-toast-timer {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--sl-line-strong);
+    transform-origin: left;
+    animation: sl-toast-timer var(--sl-toast-life, 4s) linear forwards;
+  }
+  [dir="rtl"] .sl-toast-timer { transform-origin: right; }
+  /* Held while the pointer is over the Toaster or focus is inside it. */
+  .sl-toast[data-paused] .sl-toast-timer { animation-play-state: paused; }
+  @keyframes sl-toast-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+  @keyframes sl-toast-timer { to { transform: scaleX(0); } }
+
+  /* Stepper */
+  .sl-steps { display: grid; margin: 0; padding: 0; list-style: none; }
+  .sl-step { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding-block-end: 14px; }
+  .sl-step:not(:last-child)::before { content: ''; position: absolute; inset-block: 24px 2px; inset-inline-start: 10px; width: 1px; background: var(--sl-line); }
+  .sl-step[data-state="complete"]:not(:last-child)::before { background: var(--sl-accent); }
+  .sl-step-mark {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-accent-text);
+    transition: background var(--sl-duration-base), border-color var(--sl-duration-base);
+  }
+  .sl-step[data-state="complete"] .sl-step-mark { border-color: var(--sl-accent); background: var(--sl-accent); }
+  .sl-step[data-state="current"] .sl-step-mark { border-color: var(--sl-accent); }
+  /* A failed step's mark fills in danger as a complete one fills in accent; its name stays --sl-text. */
+  .sl-step[data-state="failed"] .sl-step-mark { border-color: var(--sl-danger); background: var(--sl-danger); }
+  .sl-step[data-state="skipped"] .sl-step-mark { color: var(--sl-muted); }
+  .sl-step-name { margin: 2px 0 0; font-size: var(--sl-font-size-lg); font-weight: 500; }
+  .sl-step-detail { margin-block-start: 2px; }
+  .sl-step:is([data-state="upcoming"], [data-state="skipped"]) .sl-step-name { color: var(--sl-muted); }
+  .sl-step-content { margin-block-start: var(--sl-space-xs); }
+  .sl-step-action { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-xs); margin-block-start: var(--sl-space-sm); }
+
+  /* Breadcrumb */
+  .sl-breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sl-space-2xs) var(--sl-space-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--sl-font-size-md);
+    line-height: 1.4;
+  }
+  .sl-breadcrumb-item { display: inline-flex; align-items: center; gap: var(--sl-space-xs); min-width: 0; }
+  /* The separator: a short slash in the muted colour that leans the reading
+     direction's way. Drawn rather than written, so it's never read or focused. */
+  .sl-breadcrumb-item + .sl-breadcrumb-item::before {
+    content: '';
+    flex: none;
+    width: 1px;
+    height: .9em;
+    background: var(--sl-muted);
+    transform: rotate(20deg);
+  }
+  [dir="rtl"] .sl-breadcrumb-item + .sl-breadcrumb-item::before { transform: rotate(-20deg); }
+  /* Crumbs on the way truncate; the current one keeps its full text. */
+  .sl-breadcrumb-link, .sl-breadcrumb-text {
+    display: block;
+    max-width: var(--sl-breadcrumb-max, 14em);
+    overflow: hidden;
+    color: var(--sl-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sl-breadcrumb-link {
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    text-align: start;
+    text-decoration: none;
+    transition: color var(--sl-duration-base);
+  }
+  .sl-breadcrumb-link:hover { color: var(--sl-text); text-decoration: underline; text-underline-offset: 2px; }
+  .sl-breadcrumb-current, .sl-breadcrumb-link[aria-current="page"] {
+    max-width: none;
+    color: var(--sl-text);
+    font-weight: 500;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* The "…" button: its hover background reaches past the dots without
+     pushing them further from the separators than any other crumb. */
+  .sl-breadcrumb-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline: calc(-1 * var(--sl-space-2xs));
+    padding-block: 0;
+    padding-inline: var(--sl-space-2xs);
+    border: 0;
+    border-radius: var(--sl-radius-small);
+    background: transparent;
+    color: var(--sl-muted);
+    line-height: 1.4;
+    transition: background var(--sl-duration-base), color var(--sl-duration-base);
+  }
+  .sl-breadcrumb-more:hover { background: var(--sl-surface-2); color: var(--sl-text); }
+  /* The status after the last crumb. With one, the nav lays the list and it
+     in a wrapping row, crumb-spaced; without one the nav is untouched. It
+     shrinks by wrapping, never by an ellipsis, and an empty one (kept as a
+     live region) draws no slash. */
+  .sl-breadcrumb:has(> .sl-breadcrumb-status) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sl-space-2xs) var(--sl-space-xs);
+  }
+  .sl-breadcrumb:has(> .sl-breadcrumb-status) > .sl-breadcrumb-list { min-inline-size: 0; }
+  .sl-breadcrumb-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    max-inline-size: 100%;
+    color: var(--sl-muted);
+    font-size: var(--sl-font-size-md);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .sl-breadcrumb-status::before {
+    content: '';
+    flex: none;
+    width: 1px;
+    height: .9em;
+    background: var(--sl-muted);
+    transform: rotate(20deg);
+  }
+  [dir="rtl"] .sl-breadcrumb-status::before { transform: rotate(-20deg); }
+  .sl-breadcrumb-status:empty::before { content: none; }
+
+  /* Pagination */
+  .sl-pagination-list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-2xs); margin: 0; padding: 0; list-style: none; }
+  .sl-pagination-item { display: flex; }
+  /* Every slot (page, arrow, gap) has the same minimum width, so the row holds
+     still as the current page moves. */
+  .sl-pagination-page, .sl-pagination-arrow, .sl-pagination-gap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--sl-control-md);
+    height: var(--sl-control-md);
+    padding-block: 0;
+    padding-inline: var(--sl-space-xs);
+    font-size: var(--sl-font-size-md);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .sl-pagination-page, .sl-pagination-arrow {
+    border: 1px solid transparent;
+    border-radius: var(--sl-radius-small);
+    background: transparent;
+    color: var(--sl-muted);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background var(--sl-duration-base), border-color var(--sl-duration-base), color var(--sl-duration-base);
+  }
+  .sl-pagination-page:hover, .sl-pagination-arrow:hover:not(:disabled, [aria-disabled="true"]) { background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-pagination-page[aria-current="page"] { border-color: var(--sl-accent); background: var(--sl-accent); color: var(--sl-accent-text); }
+  .sl-pagination-arrow:disabled, .sl-pagination-arrow[aria-disabled="true"] { opacity: var(--sl-disabled-opacity); cursor: default; }
+  .sl-pagination-gap { padding-inline: 0; color: var(--sl-muted); }
+  .sl-pagination-status { padding-inline: var(--sl-space-sm); font-size: var(--sl-font-size-md); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sl-pagination[data-size="sm"] :is(.sl-pagination-page, .sl-pagination-arrow, .sl-pagination-gap) {
+    min-width: var(--sl-control-sm);
+    height: var(--sl-control-sm);
+    font-size: var(--sl-font-size-sm);
+  }
+  .sl-pagination[data-size="sm"] .sl-pagination-status { font-size: var(--sl-font-size-sm); }
+  /* The chevrons point the reading direction's way. */
+  [dir="rtl"] .sl-pagination-chevron { transform: scaleX(-1); }
+
+  /* Tree */
+  /* Each row indents by its level (--sl-tree-level, set on the row) with
+     logical padding, so the tree mirrors under RTL. Hover, selection and the
+     focus ring paint the row, never the item, whose box also holds its open
+     children. */
+  .sl-tree, .sl-tree-group { margin: 0; padding: 0; list-style: none; }
+  .sl-tree { --sl-tree-indent: 16px; font-size: var(--sl-font-size-md); }
+  .sl-tree[data-size="md"] { font-size: var(--sl-font-size-lg); }
+  .sl-tree-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-2xs);
+    min-height: var(--sl-control-sm);
+    padding-block: 0;
+    padding-inline: calc(var(--sl-space-2xs) + var(--sl-tree-level, 0) * var(--sl-tree-indent)) var(--sl-space-sm);
+    border-radius: calc(var(--sl-radius-small) - 2px);
+    color: var(--sl-text);
+    cursor: default;
+    user-select: none;
+  }
+  .sl-tree[data-size="md"] .sl-tree-row { min-height: var(--sl-control-md); }
+  .sl-tree-row:hover { background: var(--sl-surface-2); }
+  .sl-tree-item[data-selected] > .sl-tree-row { background: var(--sl-accent-soft); color: var(--sl-text); }
+  .sl-tree-item[data-disabled] > .sl-tree-row { background: transparent; opacity: var(--sl-disabled-opacity); }
+  .sl-tree-item:focus-visible { outline: none; }
+  .sl-tree-item:focus-visible > .sl-tree-row { outline: var(--sl-focus-ring); outline-offset: calc(-1 * var(--sl-focus-ring-width)); }
+  .sl-tree-twisty { display: grid; flex: none; place-items: center; width: 16px; height: 16px; color: var(--sl-muted); cursor: pointer; }
+  .sl-tree-twisty:empty { cursor: inherit; }
+  .sl-tree-item[data-disabled] > .sl-tree-row .sl-tree-twisty { cursor: inherit; }
+  /* The chevron points to the inline end, and down while open. */
+  .sl-tree-chevron { transition: transform var(--sl-duration-fast) var(--sl-ease-out); }
+  .sl-tree-item[data-open] > .sl-tree-row .sl-tree-chevron { transform: rotate(90deg); }
+  [dir="rtl"] .sl-tree-chevron { transform: scaleX(-1); }
+  [dir="rtl"] .sl-tree-item[data-open] > .sl-tree-row .sl-tree-chevron { transform: scaleX(-1) rotate(90deg); }
+  .sl-tree-icon { display: inline-flex; flex: none; color: var(--sl-muted); }
+  .sl-tree-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* A status after the label, part of the name, then the actions at the
+     inline end. The actions keep their place while hidden, so showing them
+     on hover or focus never moves the row's text. */
+  .sl-tree-status { display: inline-flex; flex: none; align-items: center; gap: var(--sl-space-2xs); font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  .sl-tree-item[data-selected] > .sl-tree-row .sl-tree-status { color: var(--sl-text); }
+  .sl-tree-actions { display: inline-flex; flex: none; align-items: center; gap: var(--sl-space-3xs); visibility: hidden; }
+  .sl-tree-row:hover > .sl-tree-actions,
+  .sl-tree-item:focus > .sl-tree-row > .sl-tree-actions,
+  .sl-tree-actions:focus-within { visibility: visible; }
+  /* Children on their way: a busy line where they will appear, one level in. */
+  .sl-tree-loading {
+    display: flex;
+    align-items: center;
+    min-height: var(--sl-control-sm);
+    padding-inline: calc(var(--sl-space-2xs) + var(--sl-tree-level, 0) * var(--sl-tree-indent)) var(--sl-space-sm);
+    color: var(--sl-muted);
+  }
+  .sl-tree[data-size="md"] .sl-tree-loading { min-height: var(--sl-control-md); }
+  .sl-tree-loading-mark { display: grid; flex: none; place-items: center; width: 16px; height: 16px; }
+  /* The row standing in for children that failed to load: the failure, then
+     the way out. The whole row retries. */
+  .sl-tree-item[data-status="error"] > .sl-tree-row { cursor: pointer; }
+  .sl-tree-error { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sl-danger); }
+  .sl-tree-retry { flex: none; color: var(--sl-text); text-decoration: underline; text-underline-offset: 2px; }
+
+  /* Table of contents */
+  /* A column of links on a rail along the inline-start edge. The marker slides
+     along the rail to the current link (and jumps under reduced motion, where
+     base.css turns transitions off). It's measured with offsetTop, so the nav
+     is its offset parent. */
+  .sl-toc { position: relative; font-size: var(--sl-font-size-md); }
+  .sl-toc-label {
+    margin-block: 0 var(--sl-space-sm);
+    margin-inline: 0;
+    font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sl-muted);
+  }
+  .sl-toc-list { margin: 0; padding: 0; border-inline-start: 1px solid var(--sl-line); list-style: none; }
+  .sl-toc-link {
+    display: block;
+    padding-block: var(--sl-space-2xs);
+    padding-inline: var(--sl-space-md) 0;
+    border-radius: var(--sl-radius-small);
+    color: var(--sl-muted);
+    line-height: 1.45;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color var(--sl-duration-base);
+  }
+  .sl-toc-link[data-level="2"] { padding-inline-start: calc(var(--sl-space-md) * 2); font-size: var(--sl-font-size-sm); }
+  .sl-toc-link[data-level="3"] { padding-inline-start: calc(var(--sl-space-md) * 3); font-size: var(--sl-font-size-sm); }
+  .sl-toc-link:hover, .sl-toc-link[aria-current="location"] { color: var(--sl-text); }
+  /* Inside the link, so a scrolling column doesn't clip the ring. */
+  .sl-toc-link:focus-visible { outline-offset: calc(var(--sl-focus-ring-width) * -1); }
+  .sl-toc-marker {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 2px;
+    height: var(--sl-toc-h, 0);
+    transform: translateY(var(--sl-toc-y, 0));
+    pointer-events: none;
+  }
+  /* A short bar: the link's height, less a little at each end. */
+  .sl-toc-marker::before { content: ''; position: absolute; inset-block: var(--sl-space-2xs); inset-inline: 0; border-radius: 1px; background: var(--sl-accent); }
+  .sl-toc-marker[data-ready] { transition: transform var(--sl-duration-slow) var(--sl-ease-out), height var(--sl-duration-slow) var(--sl-ease-out); }
+
+  /* Sidebar */
+  /* An app's navigation column: the Header's content, the nav's body (which
+     scrolls on its own) and the Footer's. Open it is --sl-sidebar-width wide,
+     as a rail of icons --sl-sidebar-rail; hidden it's gone. Below the collapse
+     breakpoint the CSS hides it and shows the trigger, so the page is right
+     before hydration, and the trigger opens the same content in a Drawer. */
+  .sl-sidebar { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; }
+  .sl-sidebar-column {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-self: stretch;
+    inline-size: var(--sl-sidebar-width, 240px);
+    min-height: 0;
+    overflow: clip;
+    border-inline-end: 1px solid var(--sl-line);
+    background: var(--sl-surface);
+    transition: inline-size var(--sl-duration-base) var(--sl-ease-out);
+  }
+  .sl-sidebar-column[hidden] { display: none; }
+  .sl-sidebar-header { flex: none; padding-block: var(--sl-space-md) var(--sl-space-2xs); padding-inline: var(--sl-space-md); }
+  .sl-sidebar-nav { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+  .sl-sidebar-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: var(--sl-space-sm);
+    /* The margin a current item scrolled into view keeps from the body's edges. */
+    scroll-padding-block: var(--sl-space-sm);
+  }
+  .sl-sidebar-footer { flex: none; padding-block: var(--sl-space-sm); padding-inline: var(--sl-space-md); border-block-start: 1px solid var(--sl-line); }
+  .sl-sidebar-section + .sl-sidebar-section { margin-block-start: var(--sl-space-lg); }
+  .sl-sidebar-section-label {
+    padding-block: var(--sl-space-2xs);
+    padding-inline: var(--sl-space-lg) var(--sl-space-sm);
+    overflow: hidden;
+    font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono);
+    letter-spacing: .12em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--sl-muted);
+  }
+  .sl-sidebar-list { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
+  .sl-sidebar-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-sm);
+    inline-size: 100%;
+    min-height: var(--sl-control-md);
+    padding-block: var(--sl-space-2xs);
+    padding-inline: var(--sl-space-lg) var(--sl-space-sm);
+    border: 0;
+    border-radius: var(--sl-radius-small);
+    background: transparent;
+    color: var(--sl-muted);
+    font-size: var(--sl-font-size-md);
+    line-height: 1.35;
+    text-align: start;
+    text-decoration: none;
+    transition: color var(--sl-duration-fast), background var(--sl-duration-fast);
+  }
+  /* The slanted pixel at the inline start marks the current page, and shows faintly on hover. */
+  .sl-sidebar-item::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--sl-space-xs);
+    inline-size: 6px;
+    block-size: 6px;
+    margin-block-start: -3px;
+    border-radius: 1.5px;
+    background: currentColor;
+    opacity: 0;
+    transform: var(--sl-slant) scale(.4);
+    transition: opacity var(--sl-duration-fast), transform var(--sl-duration-fast);
+  }
+  .sl-sidebar-item:hover { background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-sidebar-item:hover::before { opacity: .45; transform: var(--sl-slant); }
+  .sl-sidebar-item[aria-current="page"] { background: var(--sl-accent-soft); color: var(--sl-text); font-weight: 500; }
+  .sl-sidebar-item[aria-current="page"]::before { background: var(--sl-accent); opacity: 1; transform: var(--sl-slant); }
+  /* Inside the item, so the scrolling body doesn't clip the ring. */
+  .sl-sidebar-item:focus-visible { outline-offset: calc(-1 * var(--sl-focus-ring-width)); }
+  .sl-sidebar-item:is([aria-disabled="true"], :disabled) { background: transparent; color: var(--sl-muted); cursor: default; opacity: var(--sl-disabled-opacity); }
+  .sl-sidebar-item:is([aria-disabled="true"], :disabled)::before { opacity: 0; }
+  .sl-sidebar-icon { position: relative; display: inline-flex; flex: none; }
+  .sl-sidebar-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sl-sidebar-count { flex: none; font: var(--sl-font-size-xs)/1 var(--sl-font-mono); font-variant-numeric: tabular-nums; color: var(--sl-muted); }
+  .sl-sidebar-item[aria-current="page"] .sl-sidebar-count { color: var(--sl-text); }
+
+  /* The drawer: the Header's content, the nav in the Drawer's scrolling Body,
+     then the Footer's, with items tall enough for a finger. */
+  .sl-sidebar-drawer .sl-sidebar-drawer-body { padding-inline: var(--sl-space-sm); }
+  .sl-sidebar-drawer :is(.sl-sidebar-header, .sl-sidebar-footer) { padding-inline: var(--sl-space-lg); }
+  .sl-sidebar-drawer .sl-sidebar-body { overflow: visible; padding: 0; }
+  .sl-sidebar-drawer .sl-sidebar-item { min-height: var(--sl-control-lg); }
+
+  /* Icons: a rail of square items. Labels, counts and section labels are
+     visually hidden but still name things; a count becomes a pixel on the
+     icon's corner, the marker a slanted bar at the rail's edge, and a
+     hairline separates the sections. Scoped to the column, so the drawer
+     always shows everything. */
+  .sl-sidebar[data-mode="icons"] > .sl-sidebar-column { inline-size: var(--sl-sidebar-rail, calc(var(--sl-control-md) + 2 * var(--sl-space-sm))); }
+  .sl-sidebar[data-mode="icons"] > .sl-sidebar-column :is(.sl-sidebar-header, .sl-sidebar-footer) { padding-inline: var(--sl-space-sm); }
+  .sl-sidebar[data-mode="icons"] > .sl-sidebar-column .sl-sidebar-item { justify-content: center; padding-inline: 0; }
+  .sl-sidebar[data-mode="icons"] > .sl-sidebar-column :is(.sl-sidebar-label, .sl-sidebar-count, .sl-sidebar-section-label) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sl-sidebar[data-mode="icons"] > .sl-sidebar-column .sl-sidebar-item::before {
+    inset-inline-start: calc(-1 * var(--sl-space-sm));
+    inline-size: 3px;
+    block-size: 16px;
+    margin-block-start: -8px;
+    border-radius: 1px;
+  }
+  .sl-sidebar[data-mode="icons"] > .sl-sidebar-column .sl-sidebar-item[data-count] .sl-sidebar-icon::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -3px;
+    inset-inline-end: -4px;
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 1.5px;
+    background: var(--sl-accent);
+    box-shadow: 0 0 0 2px var(--sl-surface);
+    transform: var(--sl-slant);
+  }
+  .sl-sidebar[data-mode="icons"] > .sl-sidebar-column .sl-sidebar-section + .sl-sidebar-section {
+    margin-block-start: var(--sl-space-sm);
+    padding-block-start: var(--sl-space-sm);
+    border-block-start: 1px solid var(--sl-line);
+  }
+
+  /* Collapse: below the breakpoint the column hides and the trigger shows;
+     above it, the reverse. The same widths as the media query in Sidebar.tsx. */
+  .sl-sidebar > .sl-sidebar-trigger { align-self: flex-start; }
+  .sl-sidebar[data-collapse="always"] > .sl-sidebar-column { display: none; }
+  @media (width <= 640px) { .sl-sidebar[data-collapse="sm"] > .sl-sidebar-column { display: none; } }
+  @media (width > 640px) { .sl-sidebar[data-collapse="sm"] > .sl-sidebar-trigger { display: none; } }
+  @media (width <= 900px) { .sl-sidebar[data-collapse="md"] > .sl-sidebar-column { display: none; } }
+  @media (width > 900px) { .sl-sidebar[data-collapse="md"] > .sl-sidebar-trigger { display: none; } }
+  @media (width <= 1200px) { .sl-sidebar[data-collapse="lg"] > .sl-sidebar-column { display: none; } }
+  @media (width > 1200px) { .sl-sidebar[data-collapse="lg"] > .sl-sidebar-trigger { display: none; } }
+  /* end Sidebar */
+
+  /* DocumentTabs */
+  /* A bar over the work area. The tabs scroll sideways without a scrollbar
+     (the open-tabs menu reaches every tab). The bar's hairline is an inset
+     shadow, so the selected tab, on the page background with a hairline frame
+     open at the bottom and an accent line along its top, covers it and joins
+     the panel below. */
+  .sl-document-tabs { display: flex; flex-direction: column; min-inline-size: 0; }
+  .sl-document-tabs-bar {
+    display: flex;
+    align-items: stretch;
+    gap: var(--sl-space-3xs);
+    min-inline-size: 0;
+    padding-block: var(--sl-space-2xs) 0;
+    padding-inline: var(--sl-space-2xs);
+    background: var(--sl-surface);
+    box-shadow: inset 0 -1px 0 var(--sl-line);
+  }
+  .sl-document-tabs-list {
+    display: flex;
+    flex: 0 1 auto;
+    gap: var(--sl-space-3xs);
+    min-inline-size: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .sl-document-tabs-list::-webkit-scrollbar { display: none; }
+  .sl-document-tabs-overflow, .sl-document-tabs-add { flex: none; align-self: center; }
+  .sl-document-tab {
+    position: relative;
+    display: flex;
+    flex: none;
+    border: 1px solid transparent;
+    border-block-end: 0;
+    border-start-start-radius: var(--sl-radius-small);
+    border-start-end-radius: var(--sl-radius-small);
+    color: var(--sl-muted);
+    transition: color var(--sl-duration-fast), background-color var(--sl-duration-fast);
+  }
+  .sl-document-tab:not([data-selected], [data-disabled]):hover { background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-document-tab[data-selected] {
+    border-color: var(--sl-line);
+    background: var(--sl-bg);
+    box-shadow: inset 0 2px 0 var(--sl-accent);
+    color: var(--sl-text);
+  }
+  .sl-document-tab[data-disabled] { opacity: var(--sl-disabled-opacity); }
+  .sl-document-tab[data-dragging] { z-index: 1; background: var(--sl-surface-2); box-shadow: var(--sl-shadow-sm); color: var(--sl-text); }
+  .sl-document-tab-button {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    min-block-size: var(--sl-control-md);
+    padding-block: 0;
+    padding-inline: var(--sl-space-md);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--sl-font-size-md);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sl-document-tabs[data-size="sm"] .sl-document-tab-button {
+    min-block-size: var(--sl-control-sm);
+    padding-inline: var(--sl-space-sm);
+    font-size: var(--sl-font-size-sm);
+  }
+  /* Room at the inline end for the close control or the unsaved dot, which sit over the button. */
+  .sl-document-tab:is([data-closable], [data-dirty]) .sl-document-tab-button { padding-inline-end: calc(var(--sl-space-xs) * 2 + 18px); }
+  .sl-document-tab-button:focus-visible { outline: var(--sl-focus-ring); outline-offset: calc(-1 * var(--sl-focus-ring-width)); }
+  .sl-document-tab[data-selected] .sl-document-tab-button { font-weight: 500; }
+  .sl-document-tab[data-dragging] .sl-document-tab-button { cursor: grabbing; }
+  .sl-document-tab-icon { display: inline-flex; flex: none; color: var(--sl-muted); }
+  .sl-document-tab-label { max-inline-size: var(--sl-document-tab-max, 180px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* The close control shows on the selected tab, a hovered one and the
+     focused one; a dirty tab keeps its dot there until hovered. */
+  .sl-document-tab-close {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--sl-space-xs);
+    display: grid;
+    place-items: center;
+    inline-size: 18px;
+    block-size: 18px;
+    margin-block: auto;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--sl-radius-small) - 3px);
+    background: transparent;
+    color: var(--sl-muted);
+    visibility: hidden;
+  }
+  .sl-document-tab-close:hover { background: var(--sl-line); color: var(--sl-text); }
+  .sl-document-tab:is([data-selected], :hover, :focus-within) .sl-document-tab-close { visibility: visible; }
+  .sl-document-tab[data-dirty]:not(:hover) .sl-document-tab-close { visibility: hidden; }
+  .sl-document-tab-dirty, .sl-document-tabs-entry-dirty {
+    flex: none;
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 1.5px;
+    background: currentColor;
+    transform: var(--sl-slant);
+    pointer-events: none;
+  }
+  .sl-document-tab-dirty { position: absolute; inset-block: 0; inset-inline-end: calc(var(--sl-space-xs) + 5.5px); margin-block: auto; }
+  .sl-document-tab[data-closable]:hover .sl-document-tab-dirty { visibility: hidden; }
+  .sl-document-tabs-panel { flex: 1; min-block-size: 0; background: var(--sl-bg); }
+  .sl-document-tabs-panel:focus-visible { outline-offset: calc(-1 * var(--sl-focus-ring-width)); }
+  /* The open-tabs menu's entries: the label over its detail, the dot at the end. */
+  .sl-document-tabs-entry { display: flex; flex: 1; align-items: center; gap: var(--sl-space-sm); min-inline-size: 0; }
+  .sl-document-tabs-entry-icon { display: inline-flex; flex: none; color: var(--sl-muted); }
+  .sl-document-tabs-entry-text { display: flex; flex: 1; flex-direction: column; min-inline-size: 0; padding-block: var(--sl-space-2xs); }
+  .sl-document-tabs-entry-label, .sl-document-tabs-entry-detail { max-inline-size: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sl-document-tabs-entry-detail { font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  .sl-document-tabs-entry-dirty { color: var(--sl-muted); }
+  /* end DocumentTabs */
+
+  /* KeyHints */
+  /* The root is its own container (a named one, so a bar inside another
+     container still asks about itself): below 32rem the secondary tier steps
+     aside. A container takes its width from where it sits, not from its
+     content, so in a flex row give it room (flex: 1). */
+  .sl-key-hints {
+    --sl-key-hint-height: var(--sl-control-sm);
+    container: sl-key-hints / inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sl-space-3xs) var(--sl-space-lg);
+    min-inline-size: 0;
+    font-size: var(--sl-font-size-sm);
+    line-height: 1.4;
+  }
+  .sl-key-hints[data-size="md"] { --sl-key-hint-height: var(--sl-control-md); font-size: var(--sl-font-size-md); }
+  .sl-key-hints-tier { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-3xs) var(--sl-space-xs); min-inline-size: 0; }
+  /* The secondary tier recedes: muted, at the inline end. */
+  .sl-key-hints-tier[data-tier="secondary"] { margin-inline-start: auto; }
+  .sl-key-hint {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--sl-space-2xs);
+    min-block-size: var(--sl-key-hint-height);
+    padding-block: 0;
+    padding-inline: var(--sl-space-2xs) var(--sl-space-xs);
+    border: 1px solid transparent;
+    border-radius: var(--sl-radius-small);
+    background: transparent;
+    color: var(--sl-text);
+    white-space: nowrap;
+    transition: background-color var(--sl-duration-fast), border-color var(--sl-duration-fast);
+  }
+  .sl-key-hint[data-tier="secondary"], .sl-key-hint[data-disabled] { color: var(--sl-muted); }
+  .sl-key-hint:where(button):hover:not(:disabled) { border-color: var(--sl-line); background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-key-hint:where(button):active:not(:disabled) { border-color: var(--sl-line-strong); }
+  .sl-key-hint:disabled { opacity: var(--sl-disabled-opacity); }
+  @container sl-key-hints (max-width: 32rem) {
+    .sl-key-hints-tier[data-tier="secondary"] { display: none; }
+  }
+  /* The caps for one shortcut, shared with ShortcutSheet: alternatives side by side, split by a muted slash. */
+  .sl-key-combos { display: inline-flex; flex: none; align-items: center; gap: var(--sl-space-3xs); }
+  .sl-key-combo { display: inline-flex; align-items: center; gap: 2px; font: inherit; }
+  .sl-key-combo-or { color: var(--sl-muted); font-size: var(--sl-font-size-xs); }
+  /* end KeyHints */
+
+  /* ShortcutSheet */
+  /* A wider Dialog, held near the top of the viewport rather than centred, so
+     the search stays put while the list shrinks under it. */
+  .sl-shortcut-sheet { --sl-dialog-width: 560px; margin-block: min(12vh, 6rem) auto; }
+  .sl-dialog.sl-shortcut-sheet { max-height: calc(100dvh - min(12vh, 6rem) - var(--sl-space-xl)); }
+  .sl-shortcut-sheet-header { display: flex; flex: none; align-items: center; gap: var(--sl-space-sm); padding-inline-end: var(--sl-space-md); }
+  .sl-shortcut-sheet-title { flex: 1; min-inline-size: 0; }
+  .sl-shortcut-sheet-close { flex: none; }
+  .sl-shortcut-sheet-search { flex: none; padding-block: var(--sl-space-2xs) var(--sl-space-xs); padding-inline: var(--sl-space-lg); }
+  .sl-shortcut-sheet-body { display: grid; align-content: start; gap: var(--sl-space-lg); }
+  .sl-shortcut-group { display: grid; gap: var(--sl-space-2xs); }
+  .sl-shortcut-group-title {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    margin: 0;
+    color: var(--sl-muted);
+    font: 600 var(--sl-font-size-xs)/1.4 var(--sl-font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  /* The slanted pixel that marks each section. */
+  .sl-shortcut-group-title::before { content: ''; flex: none; inline-size: 6px; block-size: 6px; background: var(--sl-accent); transform: var(--sl-slant); }
+  .sl-shortcut-list { display: grid; margin: 0; }
+  .sl-shortcut-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sl-space-md);
+    padding-block: var(--sl-space-xs);
+    border-block-start: 1px solid var(--sl-line);
+  }
+  .sl-shortcut-row:first-child { border-block-start: 0; }
+  .sl-shortcut-term { display: grid; min-inline-size: 0; margin: 0; }
+  .sl-shortcut-label { color: var(--sl-text); }
+  .sl-shortcut-description { font-size: var(--sl-font-size-sm); }
+  .sl-shortcut-description, .sl-shortcut-row[data-disabled] .sl-shortcut-label { color: var(--sl-muted); }
+  .sl-shortcut-keys { flex: none; margin: 0; }
+  .sl-shortcut-sheet-empty { margin: 0; color: var(--sl-muted); }
+  /* end ShortcutSheet */
+}

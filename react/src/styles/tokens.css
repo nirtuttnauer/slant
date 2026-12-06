@@ -1,0 +1,179 @@
+/* Theme tokens. A theme is a token set on a .slant root; components read
+   only --sl-* variables, so switching data-theme restyles everything at once
+   (colour, radius, shadow, color-scheme). Sage is the base; a nested root with
+   a data-theme re-themes its subtree, and one without keeps its parent's.
+   The scales (space, control heights per density, type, motion, layers, the
+   focus ring) are the same in every theme. Everything between the markers is
+   generated from shared/kit-tokens.json by scripts/build_kit_tokens.mjs
+   (npm run build:tokens): edit the JSON, not it. The whole file sits in
+   @layer slant, so a host's unlayered --sl-* overrides always win. */
+
+@layer slant {
+/* @tokens:start */
+:where(.slant:not(.slant .slant)), .slant[data-theme="sage"] {
+  color-scheme: dark;
+  --sl-bg: #11151b;
+  --sl-surface: #171c23;
+  --sl-surface-2: #1f252e;
+  --sl-line: #2a313b;
+  --sl-line-strong: #3a424e;
+  --sl-text: #f1f3f5;
+  --sl-muted: #99a3b1;
+  --sl-accent: #abbba1;
+  --sl-accent-text: #11151b;
+  --sl-success: #8fd3a8;
+  --sl-warning: #f1c27d;
+  --sl-danger: #f0957a;
+  --sl-radius: 10px;
+  --sl-radius-small: 6px;
+  --sl-radius-large: 14px;
+  --sl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --sl-shadow-md: 0 16px 32px -16px rgb(0 0 0 / 0.5);
+  --sl-shadow-lg: 0 24px 48px -20px rgb(0 0 0 / 0.6);
+  --sl-chart-1: #3987e5;
+  --sl-chart-2: #d95926;
+  --sl-chart-3: #199e70;
+  --sl-chart-4: #c98500;
+  --sl-chart-5: #d55181;
+}
+.slant[data-theme="moon"] {
+  color-scheme: dark;
+  --sl-bg: #0e1220;
+  --sl-surface: #151a2b;
+  --sl-surface-2: #1d2338;
+  --sl-line: #283049;
+  --sl-line-strong: #39425f;
+  --sl-text: #eef1ff;
+  --sl-muted: #9aa3c4;
+  --sl-accent: #9db4ff;
+  --sl-accent-text: #0e1220;
+  --sl-success: #8fd3a8;
+  --sl-warning: #f1c27d;
+  --sl-danger: #f0957a;
+  --sl-radius: 14px;
+  --sl-radius-small: 8px;
+  --sl-radius-large: 20px;
+  --sl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --sl-shadow-md: 0 16px 32px -16px rgb(0 0 0 / 0.5);
+  --sl-shadow-lg: 0 24px 48px -20px rgb(0 0 0 / 0.6);
+  --sl-chart-1: #3987e5;
+  --sl-chart-2: #d95926;
+  --sl-chart-3: #199e70;
+  --sl-chart-4: #c98500;
+  --sl-chart-5: #d55181;
+}
+.slant[data-theme="ember"] {
+  color-scheme: dark;
+  --sl-bg: #1a1310;
+  --sl-surface: #221915;
+  --sl-surface-2: #2c211b;
+  --sl-line: #3a2c24;
+  --sl-line-strong: #4d3a2f;
+  --sl-text: #f7ede6;
+  --sl-muted: #bba596;
+  --sl-accent: #f1b38a;
+  --sl-accent-text: #1a1310;
+  --sl-success: #8fd3a8;
+  --sl-warning: #f1c27d;
+  --sl-danger: #f0957a;
+  --sl-radius: 4px;
+  --sl-radius-small: 2px;
+  --sl-radius-large: 6px;
+  --sl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --sl-shadow-md: 0 16px 32px -16px rgb(0 0 0 / 0.5);
+  --sl-shadow-lg: 0 24px 48px -20px rgb(0 0 0 / 0.6);
+  --sl-chart-1: #3987e5;
+  --sl-chart-2: #d95926;
+  --sl-chart-3: #199e70;
+  --sl-chart-4: #c98500;
+  --sl-chart-5: #d55181;
+}
+.slant[data-theme="paper"] {
+  color-scheme: light;
+  --sl-bg: #f4f4ef;
+  --sl-surface: #fcfcf9;
+  --sl-surface-2: #eeeee8;
+  --sl-line: #e2e2da;
+  --sl-line-strong: #cfd0c6;
+  --sl-text: #1b1f19;
+  --sl-muted: #5f645b;
+  --sl-accent: #4f6443;
+  --sl-accent-text: #fcfcf9;
+  --sl-success: #287a4c;
+  --sl-warning: #9c6210;
+  --sl-danger: #b5482c;
+  --sl-radius: 12px;
+  --sl-radius-small: 7px;
+  --sl-radius-large: 16px;
+  --sl-shadow-sm: 0 1px 2px rgb(27 31 25 / 0.08);
+  --sl-shadow-md: 0 16px 32px -16px rgb(27 31 25 / 0.2);
+  --sl-shadow-lg: 0 24px 48px -20px rgb(27 31 25 / 0.26);
+  --sl-chart-1: #2a78d6;
+  --sl-chart-2: #eb6834;
+  --sl-chart-3: #1baf7a;
+  --sl-chart-4: #eda100;
+  --sl-chart-5: #e87ba4;
+}
+.slant {
+  --sl-accent-soft: color-mix(in srgb, var(--sl-accent) 16%, var(--sl-surface));
+  --sl-success-soft: color-mix(in srgb, var(--sl-success) 16%, var(--sl-surface));
+  --sl-warning-soft: color-mix(in srgb, var(--sl-warning) 16%, var(--sl-surface));
+  --sl-danger-soft: color-mix(in srgb, var(--sl-danger) 16%, var(--sl-surface));
+  --sl-line-field: color-mix(in srgb, var(--sl-muted) 65%, var(--sl-line-strong));
+  --sl-space-3xs: 2px;
+  --sl-space-2xs: 4px;
+  --sl-space-xs: 6px;
+  --sl-space-sm: 8px;
+  --sl-space-md: 12px;
+  --sl-space-lg: 16px;
+  --sl-space-xl: 24px;
+  --sl-space-2xl: 32px;
+  --sl-font-size-xs: 11px;
+  --sl-font-size-sm: 12px;
+  --sl-font-size-md: 13px;
+  --sl-font-size-lg: 14px;
+  --sl-font-size-xl: 18px;
+  --sl-font-size-2xl: 22px;
+  --sl-duration-fast: 150ms;
+  --sl-duration-base: 200ms;
+  --sl-duration-slow: 300ms;
+  --sl-duration-slower: 600ms;
+  --sl-ease-out: cubic-bezier(.2, .7, .2, 1);
+  --sl-ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --sl-z-dropdown: 1000;
+  --sl-z-sticky: 1100;
+  --sl-z-overlay: 1200;
+  --sl-z-modal: 1300;
+  --sl-z-toast: 1400;
+  --sl-z-tooltip: 1500;
+  --sl-focus-ring-width: 2px;
+  --sl-focus-ring-offset: 2px;
+  --sl-focus-ring: var(--sl-focus-ring-width) solid var(--sl-accent);
+  --sl-disabled-opacity: 0.55;
+  --sl-radius-full: 999px;
+}
+:where(.slant:not(.slant .slant)), .slant[data-density="regular"], .slant [data-density="regular"] {
+  --sl-control-sm: 28px;
+  --sl-control-md: 34px;
+  --sl-control-lg: 40px;
+}
+.slant[data-density="compact"], .slant [data-density="compact"] {
+  --sl-control-sm: 26px;
+  --sl-control-md: 32px;
+  --sl-control-lg: 38px;
+}
+.slant[data-density="comfortable"], .slant [data-density="comfortable"] {
+  --sl-control-sm: 32px;
+  --sl-control-md: 40px;
+  --sl-control-lg: 46px;
+}
+/* @tokens:end */
+
+/* Typography and the signature shape, the same in every theme. */
+.slant {
+  --sl-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sl-font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  /* The slanted pixel: a 9° backslant, matching the TUTN logo. */
+  --sl-slant: skewX(9deg);
+}
+}

@@ -1,0 +1,26 @@
+/* Demo-only styling for the data recipes, plus the calendar and table
+   recipes in ../more. Everything else comes from Slant's components. */
+
+/* Sessions chart: the big total before "sessions today". */
+.rc-chart-total strong { margin-right: 4px; font: 600 20px/1 var(--sl-font-mono); color: var(--sl-text); }
+
+/* Checkpoint timeline: the task title with its mono id. */
+.rc-task { font-size: 14px; font-weight: 500; }
+.rc-task .sl-text[data-variant="mono"] { margin-right: 6px; }
+
+/* Meters: the square −/+ buttons and the storage note. */
+.sl-btn.rc-step { width: 34px; padding: 0; font: 500 16px/1 var(--sl-font-mono); }
+.sl-text.rc-step-note { margin-left: 4px; font-size: 11px; line-height: 1.4; }
+
+/* Date range: the summary line under the calendar. */
+.rc-calendar-foot { font-size: 13px; }
+
+/* Activity: the focus-hours unit, and the average-session block ruled off
+   like the stat card above it. */
+.rc-activity-unit { margin-inline-start: 3px; font: 500 var(--sl-font-size-sm)/1 var(--sl-font-mono); color: var(--sl-muted); }
+.rc-activity-pace { padding-block-start: 12px; border-block-start: 1px solid var(--sl-line); }
+/* Usage dashboard: the headline numbers, two or four to a row. */
+.rc-dash-stats { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); column-gap: 16px; }
+
+/* Run detail: the run's mono id before its name, at the regular weight. */
+.rc-run-name .sl-text[data-variant="mono"] { margin-inline-end: 2px; font-weight: 400; }

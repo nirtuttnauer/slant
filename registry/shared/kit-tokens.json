@@ -1,0 +1,221 @@
+{
+  "_generated": "Source of truth for Slant's themes. scripts/build_kit_tokens.mjs writes packages/slant/src/styles/tokens.css, packages/slant/src/theme.ts, swift/TUTNKit/Sources/TUTNKit/Theme/TUTNTheme.swift, public/kit/slant.css, and public/kit/tokens.json from it; `npm run check:tokens` fails when they drift.",
+  "version": 1,
+  "themes": {
+    "sage": {
+      "name": "Sage",
+      "scheme": "dark",
+      "color": {
+        "bg": "#11151b",
+        "surface": "#171c23",
+        "surface-2": "#1f252e",
+        "line": "#2a313b",
+        "line-strong": "#3a424e",
+        "text": "#f1f3f5",
+        "muted": "#99a3b1",
+        "accent": "#abbba1",
+        "accent-text": "#11151b",
+        "success": "#8fd3a8",
+        "warning": "#f1c27d",
+        "danger": "#f0957a"
+      },
+      "radius": {
+        "small": 6,
+        "medium": 10,
+        "large": 14
+      }
+    },
+    "moon": {
+      "name": "Moon",
+      "scheme": "dark",
+      "color": {
+        "bg": "#0e1220",
+        "surface": "#151a2b",
+        "surface-2": "#1d2338",
+        "line": "#283049",
+        "line-strong": "#39425f",
+        "text": "#eef1ff",
+        "muted": "#9aa3c4",
+        "accent": "#9db4ff",
+        "accent-text": "#0e1220",
+        "success": "#8fd3a8",
+        "warning": "#f1c27d",
+        "danger": "#f0957a"
+      },
+      "radius": {
+        "small": 8,
+        "medium": 14,
+        "large": 20
+      }
+    },
+    "ember": {
+      "name": "Ember",
+      "scheme": "dark",
+      "color": {
+        "bg": "#1a1310",
+        "surface": "#221915",
+        "surface-2": "#2c211b",
+        "line": "#3a2c24",
+        "line-strong": "#4d3a2f",
+        "text": "#f7ede6",
+        "muted": "#bba596",
+        "accent": "#f1b38a",
+        "accent-text": "#1a1310",
+        "success": "#8fd3a8",
+        "warning": "#f1c27d",
+        "danger": "#f0957a"
+      },
+      "radius": {
+        "small": 2,
+        "medium": 4,
+        "large": 6
+      }
+    },
+    "paper": {
+      "name": "Paper",
+      "scheme": "light",
+      "color": {
+        "bg": "#f4f4ef",
+        "surface": "#fcfcf9",
+        "surface-2": "#eeeee8",
+        "line": "#e2e2da",
+        "line-strong": "#cfd0c6",
+        "text": "#1b1f19",
+        "muted": "#5f645b",
+        "accent": "#4f6443",
+        "accent-text": "#fcfcf9",
+        "success": "#287a4c",
+        "warning": "#9c6210",
+        "danger": "#b5482c"
+      },
+      "radius": {
+        "small": 7,
+        "medium": 12,
+        "large": 16
+      }
+    }
+  },
+  "scale": {
+    "_note": "Theme-independent scales. Sizes are pixels, durations milliseconds. control is the height of buttons, inputs and other controls per density; regular is the default.",
+    "space": {
+      "3xs": 2,
+      "2xs": 4,
+      "xs": 6,
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "xl": 24,
+      "2xl": 32
+    },
+    "control": {
+      "compact": {
+        "sm": 26,
+        "md": 32,
+        "lg": 38
+      },
+      "regular": {
+        "sm": 28,
+        "md": 34,
+        "lg": 40
+      },
+      "comfortable": {
+        "sm": 32,
+        "md": 40,
+        "lg": 46
+      }
+    },
+    "font-size": {
+      "xs": 11,
+      "sm": 12,
+      "md": 13,
+      "lg": 14,
+      "xl": 18,
+      "2xl": 22
+    },
+    "duration": {
+      "fast": 150,
+      "base": 200,
+      "slow": 300,
+      "slower": 600
+    },
+    "ease": {
+      "out": "cubic-bezier(.2, .7, .2, 1)",
+      "in-out": "cubic-bezier(.4, 0, .2, 1)"
+    },
+    "z": {
+      "dropdown": 1000,
+      "sticky": 1100,
+      "overlay": 1200,
+      "modal": 1300,
+      "toast": 1400,
+      "tooltip": 1500
+    },
+    "focus": {
+      "width": 2,
+      "offset": 2
+    },
+    "disabled-opacity": 0.55,
+    "radius-full": 999,
+    "soft-mix": 16,
+    "field-mix": 65
+  },
+  "shadow": {
+    "_note": "Shadow colour and strength per colour scheme: lighter on Paper. sm sits under raised controls, md under menus and popovers, lg under dialogs.",
+    "dark": {
+      "color": "#000000",
+      "opacity": {
+        "sm": 0.3,
+        "md": 0.5,
+        "lg": 0.6
+      }
+    },
+    "light": {
+      "color": "#1b1f19",
+      "opacity": {
+        "sm": 0.08,
+        "md": 0.2,
+        "lg": 0.26
+      }
+    }
+  },
+  "chart": {
+    "_note": "The categorical series colours, --sl-chart-1 to --sl-chart-5, per colour scheme, assigned to chart series in this order and never cycled. Checked with the dataviz palette validator against every theme surface: lightness band, chroma floor, adjacent colour-blind separation of at least 8 and normal-vision separation of at least 15. Three light slots sit under 3:1 on Paper, so every chart also has a legend, a summary and a data table.",
+    "dark": [
+      "#3987e5",
+      "#d95926",
+      "#199e70",
+      "#c98500",
+      "#d55181"
+    ],
+    "light": [
+      "#2a78d6",
+      "#eb6834",
+      "#1baf7a",
+      "#eda100",
+      "#e87ba4"
+    ]
+  },
+  "contrast": {
+    "_note": "Minimum WCAG contrast ratios the gate enforces per theme. Text and state colours are checked on bg too: badges, chips and pages sit on it. line-field, a text field's edge mixed field-mix of the way from line-strong to muted, holds 3:1 on every ground a field sits on (WCAG 1.4.11).",
+    "text/surface": 4.5,
+    "muted/surface": 4.5,
+    "accent-text/accent": 4.5,
+    "success/surface": 4.5,
+    "warning/surface": 4.5,
+    "danger/surface": 4.5,
+    "accent/accent-soft": 4.5,
+    "text/success-soft": 4.5,
+    "text/warning-soft": 4.5,
+    "text/danger-soft": 4.5,
+    "accent-text/success": 4.5,
+    "accent-text/warning": 4.5,
+    "accent-text/danger": 4.5,
+    "muted/bg": 4.5,
+    "success/bg": 4.5,
+    "warning/bg": 4.5,
+    "danger/bg": 4.5,
+    "line-field/bg": 3,
+    "line-field/surface": 3,
+    "line-field/surface-2": 3
+  }
+}

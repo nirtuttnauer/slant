@@ -1,0 +1,256 @@
+/* Charts: the chart core that BarChart (data.css) and the charts below share,
+   then LineChart, AreaChart, PieChart and Heatmap. Marks take their colour
+   from --sl-chart-1 … --sl-chart-5 (series) or the accent (one series);
+   text never wears a series colour. */
+
+@layer slant {
+  /* Chart core */
+  .sl-chart { display: grid; gap: var(--sl-space-sm); min-width: 0; }
+  .sl-chart-frame { position: relative; }
+  .sl-chart-plot { position: relative; border-radius: var(--sl-radius-small); }
+  /* The drawing is physical: SVG never mirrors, so text anchors stay put under RTL. */
+  .sl-chart-svg { display: block; width: 100%; overflow: visible; direction: ltr; }
+  /* A mark's hover target: its whole band or column, wider than the mark. */
+  .sl-chart-hit { fill: transparent; }
+  .sl-chart-gridline { stroke: var(--sl-line); stroke-width: 1px; shape-rendering: crispEdges; }
+  .sl-chart-gridline[data-zero] { stroke: var(--sl-line-strong); }
+  .sl-chart-value-tick, .sl-chart-tick { fill: var(--sl-muted); font: 10px/1 var(--sl-font-mono); font-variant-numeric: tabular-nums; }
+  .sl-chart-tooltip {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+    padding: 3px 7px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-text);
+    font: 500 var(--sl-font-size-xs)/1.4 var(--sl-font-mono);
+    white-space: nowrap;
+    transform: translate(-50%, var(--sl-chart-tooltip-y, -100%));
+    pointer-events: none;
+  }
+  /* Physical, like the plot it points into: near a side it lines up with that
+     side, and near the top it hangs below the point instead of over the legend. */
+  .sl-chart-tooltip[data-align="start"] { transform: translate(-8px, var(--sl-chart-tooltip-y, -100%)); }
+  .sl-chart-tooltip[data-align="end"] { transform: translate(calc(-100% + 8px), var(--sl-chart-tooltip-y, -100%)); }
+  .sl-chart-tooltip[data-side="below"] { --sl-chart-tooltip-y: 14px; }
+  .sl-chart-tooltip-label, .sl-chart-tooltip-series { color: var(--sl-muted); }
+  .sl-chart-tooltip-rows { display: grid; flex-basis: 100%; gap: 1px; }
+  /* With rows, the title sits over them and the box is as wide as the widest
+     line (a wrapping flex box would be as wide as all of them side by side). */
+  .sl-chart-tooltip:has(> .sl-chart-tooltip-rows) { display: grid; justify-items: start; }
+  .sl-chart-tooltip-row { display: flex; align-items: center; gap: 6px; padding-inline: 3px; margin-inline: -3px; border-radius: 2px; }
+  .sl-chart-tooltip-row[data-active] { background: var(--sl-surface-2); }
+  .sl-chart-tooltip-value { font-weight: 600; }
+  /* A series' colour key: a short line for lines, a slanted pixel for bars, areas and slices. */
+  .sl-chart-key { flex: none; inline-size: 10px; block-size: 2px; border-radius: 1px; background: var(--sl-chart-key); }
+  .sl-chart-key[data-shape="rect"] { inline-size: 8px; block-size: 8px; border-radius: 2px; transform: var(--sl-slant); }
+  .sl-chart-legend { display: flex; flex-wrap: wrap; gap: var(--sl-space-2xs) var(--sl-space-lg); margin: 0; padding: 0; list-style: none; font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  .sl-chart-legend-item { display: inline-flex; align-items: center; gap: var(--sl-space-xs); }
+  .sl-chart-table { width: 100%; border-collapse: collapse; font-size: var(--sl-font-size-sm); }
+  .sl-chart-table-caption { padding-block-end: var(--sl-space-xs); color: var(--sl-muted); text-align: start; }
+  .sl-chart-table-head, .sl-chart-table-cell { padding: var(--sl-space-2xs) var(--sl-space-sm); border-block-end: 1px solid var(--sl-line); text-align: start; }
+  .sl-chart-table-head { font-weight: 500; color: var(--sl-muted); }
+  .sl-chart-table-cell { font-family: var(--sl-font-mono); font-variant-numeric: tabular-nums; }
+
+  /* LineChart: the lines, dots and crosshair, which AreaChart draws over its fills too.
+     Each series sets --sl-chart-mark (the accent for one series). Lines draw in over
+     pathLength="1" with sl-draw, the keyframes Sparkline defines in data.css. */
+  .sl-chart-line {
+    fill: none;
+    stroke: var(--sl-chart-mark, var(--sl-accent));
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: sl-draw var(--sl-duration-slower) var(--sl-ease-out);
+  }
+  /* A dot rings itself in the surface, so it reads where lines cross; the markers and
+     the end dot fade in as the line arrives (sl-chart-fade, in AreaChart's section). */
+  .sl-chart-dot { fill: var(--sl-chart-mark, var(--sl-accent)); stroke: var(--sl-chart-surface, var(--sl-bg)); stroke-width: 2px; }
+  .sl-chart-dot:not([data-shown]) { animation: sl-chart-fade var(--sl-duration-slow) var(--sl-ease-out) var(--sl-duration-slow) both; }
+  /* The keyboard cursor's dot swaps its surface ring for the text colour. */
+  .sl-chart-dot[data-cursor] { stroke: var(--sl-text); }
+  .sl-chart-crosshair { stroke: var(--sl-line-strong); stroke-width: 1px; shape-rendering: crispEdges; }
+
+  /* AreaChart: a soft fill of the series colour under each line, fading in. */
+  .sl-chart-area { fill: var(--sl-chart-mark, var(--sl-accent)); fill-opacity: .1; animation: sl-chart-fade var(--sl-duration-slower) var(--sl-ease-out) both; }
+  @keyframes sl-chart-fade { from { opacity: 0; } }
+
+  /* PieChart: a donut. The ring is physical like every chart; the body (the
+     donut, then its legend) is HTML and follows the reading direction. */
+  .sl-pie-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-md) var(--sl-space-xl); }
+  .sl-pie-frame { flex: none; }
+  .sl-pie-plot { border-radius: var(--sl-radius-full); }
+  .sl-pie-track { fill: var(--sl-line); }
+  /* The ring sweeps in through its mask; sl-draw is Sparkline's keyframe, in data.css. */
+  .sl-pie-sweep { animation: sl-draw var(--sl-duration-slower) var(--sl-ease-out); }
+  .sl-pie-slice {
+    fill: var(--sl-chart-mark);
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+    transition: opacity var(--sl-duration-fast) var(--sl-ease-out), transform var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  /* The shown slice lifts 3px at its rim (--sl-pie-lift is that scale, set by the component); the others fade. */
+  .sl-pie-slice[data-shown] { transform: scale(var(--sl-pie-lift, 1)); }
+  .sl-pie[data-showing] .sl-pie-slice:not([data-shown]) { opacity: .35; }
+  /* The readout in the hole: the total, or the shown slice. --sl-pie-hole is the hole's diameter. */
+  .sl-pie-center { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2px; text-align: center; pointer-events: none; }
+  .sl-pie-center-value {
+    font-family: var(--sl-font-mono);
+    font-size: min(var(--sl-font-size-xl), calc(var(--sl-pie-hole) * .17));
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    color: var(--sl-text);
+  }
+  .sl-pie-center-label { max-inline-size: calc(var(--sl-pie-hole) * .72); overflow: hidden; font-size: var(--sl-font-size-xs); line-height: 1.3; color: var(--sl-muted); text-overflow: ellipsis; white-space: nowrap; }
+  .sl-pie-center-share { font: 500 var(--sl-font-size-xs)/1.3 var(--sl-font-mono); font-variant-numeric: tabular-nums; color: var(--sl-muted); }
+  .sl-pie-legend { display: grid; flex: 1 1 9rem; gap: var(--sl-space-2xs); min-inline-size: 0; max-inline-size: 18rem; margin: 0; padding: 0; list-style: none; font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  .sl-pie-legend-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sl-space-xs); transition: color var(--sl-duration-fast) var(--sl-ease-out); }
+  .sl-pie-legend-item[data-shown] { color: var(--sl-text); }
+  .sl-pie-legend-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sl-pie-legend-share { font-family: var(--sl-font-mono); font-variant-numeric: tabular-nums; }
+
+  /* Heatmap: a column per week, a row per weekday, each day a slanted pixel.
+     Physical like every chart (direction: ltr on the plot), so the weeks run
+     left to right under RTL too; the plot scrolls sideways when they outrun
+     it. The month and weekday labels share the cells' 12px + 3px pitch. */
+  .sl-heatmap { --sl-heatmap-cell: 12px; --sl-heatmap-gap: 3px; }
+  .sl-heatmap-plot { overflow-x: auto; direction: ltr; padding: var(--sl-space-2xs); }
+  .sl-heatmap-layout { display: grid; grid-template-columns: auto auto; justify-content: start; gap: var(--sl-space-2xs) var(--sl-space-xs); inline-size: max-content; }
+  .sl-heatmap-months { display: grid; grid-column: 2; grid-auto-columns: var(--sl-heatmap-cell); column-gap: var(--sl-heatmap-gap); }
+  .sl-heatmap-weekdays { display: grid; grid-row: 2; grid-column: 1; grid-template-rows: repeat(7, var(--sl-heatmap-cell)); row-gap: var(--sl-heatmap-gap); }
+  .sl-heatmap-month, .sl-heatmap-weekday { overflow: hidden; color: var(--sl-muted); font: 10px/var(--sl-heatmap-cell) var(--sl-font-mono); white-space: nowrap; }
+  .sl-heatmap-grid {
+    display: grid;
+    grid-row: 2;
+    grid-column: 2;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, var(--sl-heatmap-cell));
+    grid-auto-columns: var(--sl-heatmap-cell);
+    gap: var(--sl-heatmap-gap);
+  }
+  /* The ramp: an empty day is the raised surface; level n of N mixes n/N of the
+     accent into it (--sl-heatmap-mix, set by the component). Mixing in oklab
+     moves lightness in a straight line, so the steps stay in order in every theme. */
+  .sl-heatmap-cell, .sl-heatmap-swatch {
+    inline-size: var(--sl-heatmap-cell);
+    block-size: var(--sl-heatmap-cell);
+    border: 1px solid color-mix(in oklab, var(--sl-text) 8%, transparent);
+    border-radius: 2px;
+    background: var(--sl-surface-2);
+    transform: var(--sl-slant);
+  }
+  .sl-heatmap-cell[data-level]:not([data-level="0"]), .sl-heatmap-swatch:not([data-level="0"]) {
+    background: color-mix(in oklab, var(--sl-accent) var(--sl-heatmap-mix), var(--sl-surface-2));
+  }
+  /* The days before the start and after the end hold their place, unseen. */
+  .sl-heatmap-cell[data-pad] { visibility: hidden; }
+  .sl-heatmap-cell[data-shown] { outline: 1.5px solid var(--sl-text); outline-offset: 1px; }
+  .sl-heatmap-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sl-space-2xs) var(--sl-space-lg); font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  .sl-heatmap-readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sl-space-xs); margin: 0; }
+  .sl-heatmap-readout-value { font-family: var(--sl-font-mono); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--sl-text); }
+  .sl-heatmap-key { display: inline-flex; align-items: center; gap: var(--sl-heatmap-gap); }
+  .sl-heatmap-key-label { margin-inline: var(--sl-space-3xs); }
+
+  /* LineChart numeric x, legend toggles and crosshair readout */
+  /* A legend whose entries show and hide series (LineChart, AreaChart and
+     ScatterChart with two or more): each name is a quiet toggle button. A
+     hidden series' key goes hollow and its name is struck through, so the
+     state never rests on colour; the last one showing stays put. */
+  .sl-chart-legend-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    margin-inline: calc(var(--sl-space-2xs) * -1);
+    padding: 1px var(--sl-space-2xs);
+    border: 0;
+    border-radius: var(--sl-radius-small);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: color var(--sl-duration-fast) var(--sl-ease-out), background var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-chart-legend-toggle:hover:not([aria-disabled="true"]) { background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-chart-legend-toggle[aria-pressed="false"] { text-decoration: line-through; }
+  .sl-chart-legend-toggle[aria-disabled="true"] { cursor: default; }
+  .sl-chart-key[data-hollow] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--sl-chart-key); }
+  .sl-chart-key[data-shape="line"][data-hollow] { block-size: 6px; border-radius: 3px; }
+  /* Axis titles, level, in rows of their own (x under the labels, y over the value ticks). */
+  .sl-chart-axis-title { fill: var(--sl-muted); font: 500 10px/1 var(--sl-font-sans); letter-spacing: .02em; }
+  /* The crosshair's level hairline, and its readouts on the axes in the tooltip's surface. */
+  .sl-chart-readout {
+    position: absolute;
+    z-index: 1;
+    padding: 1px 4px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-text);
+    font: 500 10px/1.4 var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  /* end LineChart numeric x, legend toggles and crosshair readout */
+
+  /* ScatterChart */
+  /* Each point a slanted pixel in its series' colour (the accent for one),
+     ringed in the surface so overlapping points stay apart; they fade in. The
+     shown point is drawn again on top, larger; the keyboard cursor's ring
+     takes the text colour. */
+  .sl-scatter-point {
+    fill: var(--sl-chart-mark, var(--sl-accent));
+    stroke: var(--sl-chart-surface, var(--sl-bg));
+    stroke-width: 1px;
+    transform: var(--sl-slant);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sl-chart-fade var(--sl-duration-slow) var(--sl-ease-out) both;
+  }
+  .sl-scatter-point[data-shown] { stroke-width: 2px; animation: none; }
+  .sl-scatter-point[data-cursor] { stroke: var(--sl-text); }
+  .sl-scatter-empty { fill: var(--sl-muted); font: var(--sl-font-size-sm) var(--sl-font-sans); }
+  /* end ScatterChart */
+
+  /* SpanTimeline */
+  /* Nested spans as bars on a time axis. The label column sits at the plot's
+     left and, like the rest of the drawing, never mirrors; the zoom row above
+     the plot follows the reading direction. Bars take --sl-span-color (a
+     categorical slot or a tone, set by the component) and grow in from their
+     start when their row appears. */
+  .sl-span-zoom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sl-space-2xs) var(--sl-space-sm); font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  .sl-span-zoom-range { font-family: var(--sl-font-mono); font-variant-numeric: tabular-nums; }
+  /* Horizontal drags zoom, so they never select text or scroll the page sideways; vertical ones still scroll. */
+  .sl-span-plot { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .sl-span-row-fill, .sl-span-hit { fill: transparent; }
+  .sl-span-row[data-shown] .sl-span-row-fill, .sl-span-row[data-cursor] .sl-span-row-fill { fill: var(--sl-surface-2); }
+  .sl-span-toggle, .sl-span-label-cell, .sl-span-mark { cursor: pointer; }
+  .sl-span-chevron { fill: none; stroke: var(--sl-muted); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; }
+  .sl-span-toggle:hover .sl-span-chevron { stroke: var(--sl-text); }
+  .sl-span-label { fill: var(--sl-text); font: 11px/1 var(--sl-font-mono); }
+  .sl-span-bar {
+    fill: var(--sl-span-color, var(--sl-chart-1));
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: sl-span-grow var(--sl-duration-slower) var(--sl-ease-out) both;
+  }
+  /* The keyboard cursor's bar is ringed in the text colour, so it shows on every bar colour. */
+  .sl-span-bar[data-cursor] { stroke: var(--sl-text); stroke-width: 1.5px; }
+  @keyframes sl-span-grow { from { transform: scaleX(0); } }
+  .sl-span-duration, .sl-span-marker-label { font: 10px/1 var(--sl-font-mono); font-variant-numeric: tabular-nums; }
+  .sl-span-duration { fill: var(--sl-muted); }
+  .sl-span-marker-group { pointer-events: none; }
+  .sl-span-marker { stroke: var(--sl-text); stroke-width: 1px; stroke-dasharray: 3 3; opacity: .7; shape-rendering: crispEdges; }
+  .sl-span-marker-label { fill: var(--sl-text); }
+  .sl-span-brush { fill: color-mix(in oklab, var(--sl-accent) 14%, transparent); stroke: var(--sl-accent); stroke-width: 1px; shape-rendering: crispEdges; pointer-events: none; }
+  .sl-span-table-name { padding-inline-start: calc(var(--sl-space-sm) + (var(--sl-span-level, 1) - 1) * 12px); }
+  .sl-span-table-detail { display: block; font-size: var(--sl-font-size-xs); font-weight: 400; }
+  /* end SpanTimeline */
+}

@@ -1,0 +1,77 @@
+/* DeviceFrame: a decorative shell around live content. */
+@layer slant {
+  .sl-device-frame {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    inline-size: 100%;
+    padding: 8px;
+    border: 1px solid var(--sl-line-strong);
+    background: var(--sl-surface-2);
+    color: var(--sl-text);
+  }
+  .sl-device-frame[data-variant="phone"] {
+    max-inline-size: 300px;
+    border-radius: 36px;
+  }
+  .sl-device-frame-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-inline-size: 0;
+    min-block-size: 36px;
+    padding: 4px 12px 10px;
+    pointer-events: none;
+    user-select: none;
+  }
+  .sl-device-frame[data-variant="phone"] .sl-device-frame-chrome {
+    flex-direction: column;
+    padding-block-start: 8px;
+  }
+  .sl-device-frame-speaker {
+    flex: none;
+    inline-size: 48px;
+    block-size: 5px;
+    border-radius: var(--sl-radius-full);
+    background: var(--sl-line-strong);
+  }
+  .sl-device-frame-title {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--sl-muted);
+    font-size: var(--sl-font-size-sm);
+    line-height: 1.4;
+  }
+  .sl-device-frame-viewport {
+    min-inline-size: 0;
+    block-size: var(--sl-device-frame-height, 30rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+    border-radius: 26px;
+    background: var(--sl-bg);
+    isolation: isolate;
+  }
+  .sl-device-frame[data-variant="browser"] {
+    border-radius: var(--sl-radius-large);
+  }
+  .sl-device-frame[data-variant="browser"] .sl-device-frame-chrome {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+  }
+  .sl-device-frame[data-variant="browser"] .sl-device-frame-title { text-align: center; }
+  .sl-device-frame-dots { display: flex; gap: 5px; }
+  .sl-device-frame-dots span {
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 50%;
+    background: var(--sl-muted);
+  }
+  .sl-device-frame[data-variant="browser"] .sl-device-frame-viewport {
+    block-size: var(--sl-device-frame-height, 22rem);
+    border-radius: var(--sl-radius);
+  }
+}

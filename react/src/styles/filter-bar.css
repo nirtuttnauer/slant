@@ -1,0 +1,59 @@
+@layer slant {
+  .sl-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    min-inline-size: 0;
+  }
+  .sl-filter-bar-condition {
+    flex-shrink: 1;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+  .sl-filter-bar-condition .sl-chip-label {
+    min-inline-size: 0;
+    padding-block: var(--sl-space-3xs);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .sl-filter-bar-key { color: var(--sl-muted); font-weight: 400; }
+  .sl-filter-bar-value { color: var(--sl-text); }
+  .sl-filter-bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  /* Saved views: the picker, the Modified badge and Reset and Update lead the
+     bar, held together and set off from the conditions by a hairline. The
+     hairline is the group's last item, so when the group wraps it stays
+     beside its last control instead of running down the whole group. */
+  .sl-filter-bar-view {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .sl-filter-bar-view:not(:last-child)::after {
+    content: '';
+    align-self: stretch;
+    inline-size: 1px;
+    background: var(--sl-line);
+  }
+  /* A Select fills its container; here it fits its view's name. */
+  .sl-filter-bar .sl-filter-bar-view-picker {
+    inline-size: auto;
+    min-inline-size: 8rem;
+    max-inline-size: 100%;
+  }
+  .sl-filter-bar-view-status { display: inline-flex; }
+  /* Empty, the live region stays in place without adding a gap. */
+  .sl-filter-bar-view-status:empty { margin-inline-start: calc(var(--sl-space-xs) * -1); }
+}

@@ -1,0 +1,499 @@
+/* Media and motion: NotFound, Planet, Soundwave, RollingNumber, TiltCard.
+   PixelField has its own partial (pixel-field.css), because the site's home
+   page draws one and loads it with the core styles. */
+
+@layer slant {
+  /* Gradient: theme-coloured light for hero and footer surfaces. */
+  .sl-gradient {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    inline-size: 100%;
+    block-size: var(--sl-gradient-height, 20rem);
+    background: var(--sl-bg);
+    pointer-events: none;
+  }
+  .sl-gradient-field { position: absolute; inset: 0; }
+  .sl-gradient-canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; }
+  .sl-gradient[data-ribbon-renderer="webgl"] .sl-gradient-canvas { opacity: 1; }
+  .sl-gradient[data-ribbon-renderer="webgl"] .sl-gradient-field { visibility: hidden; }
+  .sl-gradient[data-variant="columns"] .sl-gradient-field {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: end;
+  }
+  .sl-gradient-column {
+    position: relative;
+    block-size: 36%;
+    background: linear-gradient(to top,
+      color-mix(in srgb, var(--sl-gradient-color, var(--sl-accent)) 35%, var(--sl-gradient-highlight, var(--sl-text))) 0%,
+      var(--sl-gradient-color, var(--sl-accent)) 24%,
+      color-mix(in srgb, var(--sl-gradient-color, var(--sl-accent)) 65%, transparent) 52%,
+      transparent 100%);
+  }
+  .sl-gradient-column:nth-child(2), .sl-gradient-column:nth-child(6) { block-size: 56%; }
+  .sl-gradient-column:nth-child(3), .sl-gradient-column:nth-child(5) { block-size: 76%; }
+  .sl-gradient-column:nth-child(4) { block-size: 100%; }
+  .sl-gradient[data-guides] .sl-gradient-column + .sl-gradient-column::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    background: repeating-linear-gradient(to top, var(--sl-gradient-highlight, var(--sl-text)) 0 2px, transparent 2px 9px);
+    opacity: .4;
+  }
+  .sl-gradient[data-variant="glow"] .sl-gradient-field {
+    background: radial-gradient(ellipse at 50% 100%,
+      color-mix(in srgb, var(--sl-gradient-color, var(--sl-accent)) 30%, var(--sl-gradient-highlight, var(--sl-text))) 0%,
+      var(--sl-gradient-color, var(--sl-accent)) 20%,
+      color-mix(in srgb, var(--sl-gradient-color, var(--sl-accent)) 45%, transparent) 42%,
+      transparent 72%);
+  }
+  .sl-gradient[data-variant="horizon"] .sl-gradient-field {
+    background: radial-gradient(ellipse 80% 65% at 50% 105%,
+      var(--sl-gradient-highlight, var(--sl-text)) 0%,
+      var(--sl-gradient-color, var(--sl-accent)) 28%,
+      color-mix(in srgb, var(--sl-gradient-color, var(--sl-accent)) 28%, transparent) 58%,
+      transparent 100%);
+  }
+  .sl-gradient[data-variant="ribbon"] .sl-gradient-field {
+    background: linear-gradient(to bottom, var(--sl-gradient-color, var(--sl-accent)) 38%, var(--sl-gradient-highlight, var(--sl-text)) 84%);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-10%25' y='-20%25' width='120%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='6'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23b)' d='M-40 145C150 245 230 250 400 185S620 105 800 185S1050 245 1240 145V440H-40Z'/%3E%3C/svg%3E");
+    mask-size: 100% 100%;
+  }
+  /* The shaded edge follows the same curve, slightly below its warm lip. */
+  .sl-gradient[data-variant="ribbon"] .sl-gradient-field::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    translate: 0 7%;
+    background: var(--sl-gradient-secondary, var(--sl-muted));
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-10%25' y='-100%25' width='120%25' height='300%25'%3E%3CfeGaussianBlur stdDeviation='12'/%3E%3C/filter%3E%3Cpath fill='none' stroke='white' stroke-width='64' filter='url(%23b)' d='M-40 145C150 245 230 250 400 185S620 105 800 185S1050 245 1240 145'/%3E%3C/svg%3E");
+    mask-size: 100% 100%;
+  }
+  /* A tiny embedded tile moves with the light and needs no asset request. */
+  .sl-gradient[data-grain] .sl-gradient-field::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+    opacity: var(--sl-gradient-grain-opacity, .28);
+    mix-blend-mode: soft-light;
+    mask-image: linear-gradient(to top, #000 65%, transparent);
+  }
+
+  /* Basic fields move on the compositor. The ribbon's CSS is its still
+     fallback; its canvas renderer retains its own phase when paused. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sl-gradient-column {
+      transform-origin: 50% 100%;
+      animation: sl-gradient-rise var(--sl-gradient-duration, 12s) var(--sl-ease-in-out) infinite paused;
+    }
+    .sl-gradient-column:nth-child(2), .sl-gradient-column:nth-child(6) { animation-delay: calc(var(--sl-gradient-duration, 12s) * -.14); }
+    .sl-gradient-column:nth-child(3), .sl-gradient-column:nth-child(5) { animation-delay: calc(var(--sl-gradient-duration, 12s) * -.28); }
+    .sl-gradient-column:nth-child(4) { animation-delay: calc(var(--sl-gradient-duration, 12s) * -.42); }
+    .sl-gradient[data-variant="glow"] .sl-gradient-field {
+      transform-origin: 50% 100%;
+      animation: sl-gradient-drift var(--sl-gradient-duration, 12s) var(--sl-ease-in-out) infinite paused;
+    }
+    .sl-gradient[data-variant="horizon"] .sl-gradient-field {
+      transform-origin: 50% 100%;
+      animation: sl-gradient-breathe var(--sl-gradient-duration, 12s) var(--sl-ease-in-out) infinite paused;
+    }
+    .sl-gradient[data-grain]:where(:not([data-variant="ribbon"])) .sl-gradient-field::after {
+      animation: sl-gradient-grain 240ms steps(1, end) infinite paused;
+    }
+    .sl-gradient[data-running] .sl-gradient-column,
+    .sl-gradient[data-running] .sl-gradient-field,
+    .sl-gradient[data-running] .sl-gradient-field::before,
+    .sl-gradient[data-running] .sl-gradient-field::after { animation-play-state: running; }
+
+    @keyframes sl-gradient-rise {
+      0%, 100% { transform: scaleY(.72); opacity: .76; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes sl-gradient-drift {
+      0%, 100% { transform: translateX(-6%) scale(1.18, 1.04); opacity: .78; }
+      50% { transform: translateX(6%) scale(1.18, 1.14); opacity: 1; }
+    }
+    @keyframes sl-gradient-breathe {
+      0%, 100% { transform: scale(1.18, .84); opacity: .76; }
+      50% { transform: scale(1.04, 1.16); opacity: 1; }
+    }
+    @keyframes sl-gradient-grain {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-2px, 1px); }
+      50% { transform: translate(1px, -2px); }
+      75% { transform: translate(-1px, -1px); }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sl-gradient-canvas { display: none; }
+    .sl-gradient[data-ribbon-renderer="webgl"] .sl-gradient-field { visibility: visible; }
+  }
+
+  /* NotFound */
+  .sl-not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sl-space-md);
+    padding: var(--sl-space-2xl) var(--sl-space-lg);
+    text-align: center;
+    /* Pushed pixels can travel past the code's box: clip them at the sides,
+       so a phone never scrolls sideways. */
+    overflow-x: clip;
+  }
+  /* The code shrinks its pixels to fit the width it is given, up to
+     --sl-not-found-pixel-size. It reads left to right in every direction,
+     like the digits it draws. */
+  .sl-not-found-code {
+    display: flex;
+    justify-content: center;
+    inline-size: 100%;
+    margin-block-end: var(--sl-space-lg);
+    container-type: inline-size;
+    direction: ltr;
+  }
+  .sl-not-found-grid {
+    --sl-not-found-cell: min(var(--sl-not-found-pixel-size, 14px), 100cqi / (var(--sl-not-found-columns) * 1.3));
+    display: grid;
+    grid-template-columns: repeat(var(--sl-not-found-columns), var(--sl-not-found-cell));
+    grid-auto-rows: var(--sl-not-found-cell);
+    gap: calc(var(--sl-not-found-cell) * .3);
+  }
+  .sl-not-found-pixel { position: relative; }
+  .sl-not-found-pixel::before, .sl-not-found-pixel[data-lit]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 26%;
+    transform: var(--sl-slant);
+  }
+  /* Every cell keeps a faint socket, so a pixel the pointer moves leaves its place behind. */
+  .sl-not-found-pixel::before { background: color-mix(in srgb, var(--sl-text) 6%, transparent); }
+  .sl-not-found-pixel[data-lit]::after {
+    background: var(--sl-accent);
+    translate: var(--sl-push-x, 0px) var(--sl-push-y, 0px);
+    /* Settling home takes longer than stepping aside (see :hover below). */
+    transition: translate var(--sl-duration-slower) var(--sl-ease-out);
+    /* A soft band of light crosses the code on the diagonal every few seconds. */
+    animation: sl-not-found-shimmer 7s var(--sl-ease-in-out) infinite;
+    animation-delay: calc(var(--sl-wave, 0) * 45ms - 7s);
+  }
+  .sl-not-found:hover .sl-not-found-pixel[data-lit]::after { transition-duration: var(--sl-duration-slow); }
+  .sl-not-found:not([data-running]) .sl-not-found-pixel::after { animation-play-state: paused; }
+  /* Held at its start, every pixel sits in the long rest between bands. */
+  @keyframes sl-not-found-shimmer {
+    0%, 16%, 100% { background: var(--sl-accent); scale: 1; }
+    6% { background: color-mix(in srgb, var(--sl-accent) 62%, var(--sl-text)); scale: 1.12; }
+  }
+  .sl-not-found-title {
+    margin: 0;
+    font-size: var(--sl-font-size-2xl);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+    color: var(--sl-text);
+    text-wrap: balance;
+  }
+  .sl-not-found-description {
+    max-inline-size: 46ch;
+    margin: 0;
+    font-size: var(--sl-font-size-lg);
+    line-height: 1.55;
+    color: var(--sl-muted);
+    text-wrap: pretty;
+  }
+  .sl-not-found-action {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sl-space-sm);
+    margin-block-start: var(--sl-space-sm);
+  }
+
+  /* Planet */
+  /* The globe is its own disc: the surface, a hairline rim, and a slight
+     deepening toward the limb (--sl-bg is the deeper of the two in every
+     theme), with a faint accent halo for an atmosphere. The dots are a canvas
+     over it; the markers and the tooltip sit over that, placed by left and top
+     from the projection, since a globe never mirrors. */
+  .sl-planet {
+    position: relative;
+    inline-size: min(100%, var(--sl-planet-size, 320px));
+    aspect-ratio: 1;
+    border: 1px solid var(--sl-line);
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, var(--sl-surface) 38%, color-mix(in srgb, var(--sl-bg) 70%, var(--sl-surface)));
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--sl-accent) 6%, transparent), var(--sl-shadow-md);
+    cursor: grab;
+    /* On a touch screen a vertical swipe still scrolls the page; a sideways one turns the globe. */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sl-planet[data-dragging] { cursor: grabbing; }
+  .sl-planet:focus-visible { outline-offset: 4px; }
+  .sl-planet-dots { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border-radius: 50%; pointer-events: none; }
+  /* A marker is itself a slanted pixel: a ring in its tone around a solid
+     core, on a socket of the surface so it stands clear of the land dots. It
+     shrinks and fades a little toward the limb (--sl-planet-depth, 1 at the
+     centre to 0 at the edge, set from JS). */
+  .sl-planet-marker {
+    position: absolute;
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 30%;
+    background: none;
+    translate: -50% -50%;
+    scale: calc(.7 + .3 * var(--sl-planet-depth, 1));
+    transform: var(--sl-slant);
+    opacity: calc(.45 + .55 * var(--sl-planet-depth, 1));
+  }
+  .sl-planet-marker[hidden], .sl-planet-tooltip[hidden] { display: none; }
+  .sl-planet-marker::before, .sl-planet-marker::after { content: ''; position: absolute; inset: 0; margin: auto; border-radius: 26%; }
+  .sl-planet-marker::before {
+    inline-size: 16px;
+    block-size: 16px;
+    border: 1.5px solid var(--sl-tone);
+    background: color-mix(in srgb, var(--sl-tone) 14%, var(--sl-surface));
+    box-shadow: 0 0 0 2px var(--sl-surface);
+    transition: background var(--sl-duration-fast);
+  }
+  .sl-planet-marker::after { inline-size: 6px; block-size: 6px; background: var(--sl-tone); transition: inline-size var(--sl-duration-fast), block-size var(--sl-duration-fast); }
+  .sl-planet-marker:hover::before, .sl-planet-marker:focus-visible::before, .sl-planet-marker[aria-pressed="true"]::before {
+    background: color-mix(in srgb, var(--sl-tone) 30%, var(--sl-surface));
+  }
+  .sl-planet-marker[aria-pressed="true"]::after { inline-size: 8px; block-size: 8px; }
+  /* The selected marker's ring breathes, slowly, and holds when the globe does. */
+  .sl-planet-marker[aria-pressed="true"]::before { animation: sl-planet-breathe 2.8s var(--sl-ease-in-out) infinite; }
+  .sl-planet:not([data-running]) .sl-planet-marker::before { animation-play-state: paused; }
+  @keyframes sl-planet-breathe { 50% { transform: scale(1.22); } }
+  .sl-planet-tooltip {
+    position: absolute;
+    z-index: 1;
+    padding: 3px 8px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    box-shadow: var(--sl-shadow-sm);
+    font: 500 var(--sl-font-size-xs)/1.4 var(--sl-font-mono);
+    color: var(--sl-text);
+    white-space: nowrap;
+    translate: -50% calc(-100% - 16px);
+    pointer-events: none;
+  }
+
+  /* Soundwave */
+  .sl-soundwave { display: inline-flex; max-inline-size: 100%; vertical-align: middle; }
+  .sl-soundwave-svg { display: block; max-inline-size: 100%; block-size: auto; overflow: visible; }
+  .sl-soundwave-mark, .sl-soundwave-core { fill: var(--sl-tone, var(--sl-accent)); }
+  .sl-soundwave[data-variant="rings"] .sl-soundwave-mark { fill: none; stroke: var(--sl-tone, var(--sl-accent)); }
+  .sl-soundwave-hub { fill: none; stroke: var(--sl-tone, var(--sl-accent)); stroke-opacity: .4; }
+  .sl-soundwave-line { fill: none; stroke: var(--sl-tone, var(--sl-accent)); stroke-linecap: round; stroke-linejoin: round; }
+  .sl-soundwave-area { fill: color-mix(in srgb, var(--sl-tone, var(--sl-accent)) 16%, transparent); }
+  /* Frames ease into each other only while the wave runs, so a held frame, a
+     wave off screen and the reduced-motion frame never move. Browsers that
+     can't animate SVG geometry simply step from frame to frame. */
+  .sl-soundwave[data-running] :is(.sl-soundwave-mark, .sl-soundwave-line, .sl-soundwave-area) {
+    transition-property: x, y, width, height, rx, opacity, d;
+    transition-duration: var(--sl-duration-fast);
+    transition-timing-function: var(--sl-ease-out);
+  }
+
+  /* RollingNumber */
+  /* It takes the surrounding font, with digits of one width so nothing
+     shifts sideways while they roll. */
+  .sl-rolling-number { font-variant-numeric: tabular-nums; white-space: pre; }
+  /* Each digit is a window one line tall onto a strip of the digits (twice
+     over, so a roll can wrap). clip-path rather than overflow keeps the
+     window on the text's baseline; the hidden sizer gives it its width. */
+  .sl-rolling-number-digit, .sl-rolling-number-mark { display: inline-block; clip-path: inset(0 -.12em); }
+  .sl-rolling-number-digit { position: relative; }
+  .sl-rolling-number-sizer { visibility: hidden; }
+  .sl-rolling-number-strip {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateY(calc(var(--sl-digit, 0) * -5%));
+  }
+  .sl-rolling-number-strip > span { display: block; }
+
+  /* TiltCard */
+  /* A raised card at rest. While the pointer is over it, it turns in its own
+     perspective and lifts its layers into the same 3D space (preserve-3d,
+     which is why nothing here clips or isolates). Following the pointer is
+     quick; settling back is slow and soft. */
+  .sl-tilt-card {
+    position: relative;
+    padding: 18px;
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius-large);
+    background: var(--sl-surface);
+    box-shadow: var(--sl-shadow-md);
+    transform-style: preserve-3d;
+    transition:
+      transform var(--sl-duration-slower) var(--sl-ease-out),
+      box-shadow var(--sl-duration-slower) var(--sl-ease-out),
+      border-color var(--sl-duration-slow),
+      background var(--sl-duration-slow);
+  }
+  .sl-tilt-card[data-active] {
+    border-color: var(--sl-line-strong);
+    box-shadow: var(--sl-shadow-lg);
+    transform: perspective(900px) rotateX(var(--sl-tilt-x, 0deg)) rotateY(var(--sl-tilt-y, 0deg)) scale(var(--sl-tilt-scale, 1));
+    transition-duration: var(--sl-duration-base), var(--sl-duration-slow), var(--sl-duration-slow), var(--sl-duration-slow);
+  }
+  .sl-tilt-card-layer {
+    transform-style: preserve-3d;
+    transition: transform var(--sl-duration-slower) var(--sl-ease-out);
+  }
+  /* Forward by the depth, and a touch further against the lean than the
+     perspective alone would carry it. */
+  .sl-tilt-card[data-active] .sl-tilt-card-layer {
+    transform: translate3d(
+      calc(sin(var(--sl-tilt-y, 0deg)) * var(--sl-tilt-depth, 20px) * .6),
+      calc(sin(var(--sl-tilt-x, 0deg)) * var(--sl-tilt-depth, 20px) * -.6),
+      var(--sl-tilt-depth, 20px));
+    transition-duration: var(--sl-duration-base);
+  }
+  /* The light: a faint accent tint under the pointer, and the far side falling
+     off toward the page background, which is darker than the surface in every
+     theme. So the near side reads as lit on Paper too, where a brighter spot
+     would not show. */
+  .sl-tilt-card-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at var(--sl-glare-x, 50%) var(--sl-glare-y, 50%),
+      color-mix(in srgb, var(--sl-accent) 9%, transparent),
+      transparent 42%,
+      color-mix(in srgb, var(--sl-bg) 70%, transparent) 100%);
+    transition: opacity var(--sl-duration-slower) var(--sl-ease-out);
+  }
+  .sl-tilt-card[data-active] > .sl-tilt-card-glare { opacity: 1; transition-duration: var(--sl-duration-slow); }
+
+  /* Compare */
+  /* Both sides share one grid cell: the after side in flow (it sets the
+     height when no aspect ratio does), the before side over it, clipped at
+     --sl-compare-value from the inline start (the top when vertical). The
+     frame clips nothing itself, so the grip and its ring can overhang an
+     edge; each side clips its own content to the frame's radius. */
+  .sl-compare {
+    --sl-compare-grip: var(--sl-control-sm);
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-block-size: 0;
+    border-radius: var(--sl-radius);
+    background: var(--sl-surface-2);
+    isolation: isolate;
+    cursor: ew-resize;
+    /* A vertical swipe still scrolls the page on a touch screen; a sideways one moves the seam. */
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sl-compare[data-orientation="vertical"] { cursor: ns-resize; touch-action: pan-x; }
+  .sl-compare[data-disabled] { cursor: default; touch-action: auto; }
+  .sl-compare-layer {
+    position: relative;
+    display: grid;
+    grid-area: 1 / 1;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+  .sl-compare-layer[data-side="before"] {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    clip-path: inset(0 calc(100% - var(--sl-compare-value)) 0 0);
+  }
+  [dir="rtl"] .sl-compare[data-orientation="horizontal"] > .sl-compare-layer[data-side="before"] { clip-path: inset(0 0 0 calc(100% - var(--sl-compare-value))); }
+  .sl-compare[data-orientation="vertical"] > .sl-compare-layer[data-side="before"] { clip-path: inset(0 0 calc(100% - var(--sl-compare-value)) 0); }
+  /* The captions: small mono chips in the top corners (after's at the bottom
+     when vertical), on a veil of the page background. */
+  .sl-compare-caption {
+    position: absolute;
+    inset-block-start: var(--sl-space-sm);
+    inset-inline-start: var(--sl-space-sm);
+    padding: var(--sl-space-3xs) var(--sl-space-xs);
+    border-radius: var(--sl-radius-small);
+    background: color-mix(in srgb, var(--sl-bg) 84%, transparent);
+    color: var(--sl-text);
+    font: 500 var(--sl-font-size-xs)/1.4 var(--sl-font-mono);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .sl-compare-caption[data-side="after"] { inset-inline: auto var(--sl-space-sm); }
+  .sl-compare[data-orientation="vertical"] > .sl-compare-layer > .sl-compare-caption[data-side="after"] { inset-block: auto var(--sl-space-sm); }
+  /* The seam: a grip-wide strip centred on the line, with the hairline down
+     its middle; only the grip takes the pointer (the frame handles the press). */
+  .sl-compare-seam {
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-start: var(--sl-compare-value);
+    display: grid;
+    place-items: center;
+    inline-size: var(--sl-compare-grip);
+    margin-inline-start: calc(var(--sl-compare-grip) / -2);
+    pointer-events: none;
+  }
+  .sl-compare-seam::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(50% - 1px);
+    inline-size: 2px;
+    background: var(--sl-accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--sl-bg) 40%, transparent);
+  }
+  .sl-compare[data-orientation="vertical"] > .sl-compare-seam {
+    inset-block: var(--sl-compare-value) auto;
+    inset-inline: 0;
+    inline-size: auto;
+    block-size: var(--sl-compare-grip);
+    margin-inline-start: 0;
+    margin-block-start: calc(var(--sl-compare-grip) / -2);
+  }
+  .sl-compare[data-orientation="vertical"] > .sl-compare-seam::before { inset-block: calc(50% - 1px) auto; inset-inline: 0; inline-size: auto; block-size: 2px; }
+  /* The grip is a slanted pixel in the accent, with two notches cut in it
+     across the way it moves. */
+  .sl-compare-grip {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: var(--sl-compare-grip);
+    block-size: var(--sl-compare-grip);
+    border-radius: 26%;
+    background: var(--sl-accent);
+    color: var(--sl-accent-text);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--sl-bg) 40%, transparent), var(--sl-shadow-md);
+    transform: var(--sl-slant);
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    transition: scale var(--sl-duration-fast) var(--sl-ease-out), background-color var(--sl-duration-fast);
+  }
+  .sl-compare-grip::before { content: ""; inline-size: 8px; block-size: 40%; border-inline: 2px solid currentColor; }
+  .sl-compare[data-orientation="vertical"] > .sl-compare-seam > .sl-compare-grip::before { inline-size: 40%; block-size: 8px; border-inline: 0; border-block: 2px solid currentColor; }
+  .sl-compare[data-dragging] > .sl-compare-seam > .sl-compare-grip { scale: 1.08; cursor: grabbing; }
+  .sl-compare[data-dragging] { cursor: grabbing; }
+  .sl-compare[data-disabled] > .sl-compare-seam > .sl-compare-grip { background: var(--sl-line-strong); color: var(--sl-muted); box-shadow: none; cursor: default; }
+  .sl-compare[data-disabled] > .sl-compare-seam::before { background: var(--sl-line-strong); }
+}

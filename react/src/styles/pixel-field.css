@@ -1,0 +1,122 @@
+/* PixelField: a surface of slanted pixels with a light that follows the
+   pointer. Part of the media group, in its own partial because the site's home
+   page draws one and loads this file with the core styles (slant-core.css). */
+
+@layer slant {
+  /* PixelField */
+  /* The field fills its container's width. Each cell is square and its mark
+     fills the middle three quarters, so the gaps scale with the field. A mark
+     rests in the text colour mixed faintly into the background; --sl-lift
+     (0–1, written from the pointer) mixes in the accent and raises it: off
+     the plane in the plane variant, larger in the flat one. The cells never
+     move, only their marks, so the measured centres stay put. */
+  .sl-pixel-field {
+    --sl-pixel-field-rest: color-mix(in srgb, var(--sl-text) 15%, var(--sl-bg));
+    /* How far a lit mark rises (--sl-pixel-field-depth, 44px, can be set by
+       the host) and how much it grows; the variants pick one. Flat marks
+       also rest a little smaller, so the field facing you stays airy. */
+    --sl-pixel-field-rise: var(--sl-pixel-field-depth, 44px);
+    --sl-pixel-field-grow: 0;
+    --sl-pixel-field-size: 1;
+    --sl-pixel-field-wave-keys: sl-pixel-field-wave;
+    --sl-pixel-field-ripple-keys: sl-pixel-field-ripple;
+    /* The middle diagonal, where the reduced-motion resting frame draws its band. */
+    --sl-pixel-field-crest: calc((var(--sl-pixel-field-columns, 12) + var(--sl-pixel-field-rows, 12) - 2) / 2);
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    perspective: 1400px;
+  }
+  .sl-pixel-field[data-variant="flat"] {
+    --sl-pixel-field-rise: 0px;
+    --sl-pixel-field-grow: .26;
+    --sl-pixel-field-size: .86;
+    --sl-pixel-field-wave-keys: sl-pixel-field-breathe;
+    --sl-pixel-field-ripple-keys: sl-pixel-field-swell;
+  }
+  .sl-pixel-field-plane {
+    display: grid;
+    grid-template-columns: repeat(var(--sl-pixel-field-columns, 12), minmax(0, 1fr));
+    width: 100%;
+    transform-style: preserve-3d;
+  }
+  /* Tilted, a square plane's footprint is about 1.4× its width: 70% keeps it inside the field. */
+  .sl-pixel-field[data-variant="plane"] .sl-pixel-field-plane {
+    width: 70%;
+    transform: rotateX(56deg) rotateZ(-38deg);
+  }
+  .sl-pixel-field-cell {
+    --sl-lift: 0;
+    position: relative;
+    aspect-ratio: 1;
+    color: color-mix(in srgb, var(--sl-accent) calc(var(--sl-lift) * 100%), var(--sl-pixel-field-rest));
+    transform-style: preserve-3d;
+    transition: color var(--sl-duration-slow) var(--sl-ease-out);
+  }
+  /* The mark. A slow wave runs through the field along its diagonals: each
+     cell's phase is set back by its column plus its row (--sl-wave, written
+     once the field mounts; without it the animation is invalid, so the
+     server-rendered field holds still until then). */
+  .sl-pixel-field-cell::before,
+  .sl-pixel-field[data-shape="cross"] .sl-pixel-field-cell::after {
+    content: '';
+    position: absolute;
+    inset: 12.5%;
+    border-radius: 26%;
+    background: currentColor;
+    transform: var(--sl-slant);
+    translate: 0 0 calc(var(--sl-lift) * var(--sl-pixel-field-rise));
+    scale: calc(var(--sl-pixel-field-size) + var(--sl-lift) * var(--sl-pixel-field-grow));
+    transition: translate var(--sl-duration-slower) var(--sl-ease-out), scale var(--sl-duration-slower) var(--sl-ease-out);
+    animation: var(--sl-pixel-field-wave-keys) 5s var(--sl-ease-in-out) calc(var(--sl-wave) * -140ms) infinite;
+  }
+  /* A short stroke, and a small plus of two strokes, leaning back like the pixel. */
+  .sl-pixel-field[data-shape="line"] .sl-pixel-field-cell::before { inset-block: 8%; inset-inline: 42%; border-radius: var(--sl-radius-full); }
+  .sl-pixel-field[data-shape="cross"] .sl-pixel-field-cell::before { inset-block: 22%; inset-inline: 43%; border-radius: var(--sl-radius-full); }
+  .sl-pixel-field[data-shape="cross"] .sl-pixel-field-cell::after { inset-block: 43%; inset-inline: 22%; border-radius: var(--sl-radius-full); }
+  /* A press: every mark rises once and takes the accent, later the farther
+     it is from the press (--sl-ripple-delay), then rejoins the wave. */
+  .sl-pixel-field-cell[data-ripple]::before,
+  .sl-pixel-field[data-shape="cross"] .sl-pixel-field-cell[data-ripple]::after {
+    animation:
+      var(--sl-pixel-field-wave-keys) 5s var(--sl-ease-in-out) calc(var(--sl-wave) * -140ms) infinite,
+      var(--sl-pixel-field-ripple-keys) calc(var(--sl-duration-slower) * 1.4) var(--sl-ease-out) var(--sl-ripple-delay, 0ms);
+  }
+  /* Off screen, in a hidden tab, or with running={false}: hold still. */
+  .sl-pixel-field:not([data-running]) .sl-pixel-field-cell::before,
+  .sl-pixel-field:not([data-running]) .sl-pixel-field-cell::after { animation-play-state: paused; }
+
+  @keyframes sl-pixel-field-wave {
+    0%, 100% { transform: translateZ(0) var(--sl-slant); opacity: .62; }
+    50% { transform: translateZ(calc(var(--sl-pixel-field-depth, 44px) * .27)) var(--sl-slant); opacity: 1; }
+  }
+  @keyframes sl-pixel-field-breathe {
+    0%, 100% { transform: var(--sl-slant) scale(.8); opacity: .62; }
+    50% { transform: var(--sl-slant) scale(1); opacity: 1; }
+  }
+  /* Only the peak is written: the ripple leaves and rejoins the wave wherever it is. */
+  @keyframes sl-pixel-field-ripple {
+    35% { transform: translateZ(calc(var(--sl-pixel-field-depth, 44px) * .77)) var(--sl-slant); background: var(--sl-accent); opacity: 1; }
+  }
+  @keyframes sl-pixel-field-swell {
+    35% { transform: var(--sl-slant) scale(1.24); background: var(--sl-accent); opacity: 1; }
+  }
+
+  /* Reduced motion: no wave, no light, no ripple (base.css stops the
+     animations and transitions), and a composed resting frame instead: one
+     soft band of partly lit, slightly raised marks across the middle
+     diagonal, fading to the resting colour on either side. */
+  @media (prefers-reduced-motion: reduce) {
+    .sl-pixel-field-cell {
+      /* Before the field mounts, a cell has no --sl-wave; the fallback puts it far off the band, at rest. */
+      --sl-pixel-field-band: max(0, 1 - max(var(--sl-wave, -99) - var(--sl-pixel-field-crest), var(--sl-pixel-field-crest) - var(--sl-wave, -99)) / max(1, var(--sl-pixel-field-crest) * .32));
+      color: color-mix(in srgb, var(--sl-accent) calc(var(--sl-pixel-field-band) * 72%), var(--sl-pixel-field-rest));
+    }
+    .sl-pixel-field-cell::before,
+    .sl-pixel-field[data-shape="cross"] .sl-pixel-field-cell::after {
+      opacity: calc(.62 + var(--sl-pixel-field-band) * .38);
+      translate: 0 0 calc(var(--sl-pixel-field-band) * var(--sl-pixel-field-rise) * .3);
+      scale: calc(var(--sl-pixel-field-size) - var(--sl-pixel-field-grow) * .7 * (1 - var(--sl-pixel-field-band)));
+    }
+  }
+}

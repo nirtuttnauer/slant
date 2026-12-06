@@ -1,0 +1,103 @@
+@layer slant {
+  .sl-terminal {
+    min-inline-size: 0;
+    inline-size: 100%;
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius);
+    background: var(--sl-bg);
+    color: var(--sl-text);
+  }
+  .sl-terminal-header {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-sm);
+    min-block-size: 44px;
+    padding: var(--sl-space-xs) var(--sl-space-md);
+    border-block-end: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius) var(--sl-radius) 0 0;
+    background: var(--sl-surface);
+  }
+  .sl-terminal-pixel {
+    inline-size: 7px;
+    block-size: 7px;
+    flex: 0 0 7px;
+    border-radius: 2px;
+    background: var(--sl-accent);
+    transform: var(--sl-slant);
+  }
+  .sl-terminal-title {
+    min-inline-size: 0;
+    flex: 1;
+    color: var(--sl-muted);
+    font: 500 var(--sl-font-size-sm)/1.5 var(--sl-font-mono);
+    overflow-wrap: anywhere;
+  }
+  .sl-terminal-scroll {
+    max-block-size: var(--sl-terminal-max-height, 20rem);
+    border-radius: 0 0 var(--sl-radius) var(--sl-radius);
+    scrollbar-color: var(--sl-line-strong) transparent;
+    scrollbar-width: thin;
+  }
+  .sl-terminal-scroll:focus-visible { outline-offset: -3px; }
+  .sl-terminal-pre {
+    inline-size: max-content;
+    min-inline-size: 100%;
+    margin: 0;
+    padding: var(--sl-space-lg);
+    color: var(--sl-text);
+    font: var(--sl-font-size-md)/1.7 var(--sl-font-mono);
+    tab-size: 2;
+  }
+  .sl-terminal-pre code { font: inherit; }
+  .sl-terminal-pre ::selection { color: var(--sl-text); background: var(--sl-accent-soft); }
+  .sl-terminal-status { margin: 0; color: var(--sl-muted); font: var(--sl-font-size-sm)/1.5 var(--sl-font-sans); }
+  .sl-terminal-status:not(:empty) { padding: 0 var(--sl-space-lg) var(--sl-space-md); }
+  .sl-terminal-exit { flex-shrink: 0; }
+
+  /* The fold: a ghost button on its own row between the kept lines, a dashed
+     hairline for the lines it hides. It stays at the start of the viewport
+     while the output scrolls sideways, and is left out of a selection. */
+  .sl-terminal-pre .sl-terminal-fold {
+    position: sticky;
+    inset-inline-start: 0;
+    display: flex;
+    inline-size: fit-content;
+    margin-block: var(--sl-space-2xs);
+    border: 1px dashed var(--sl-line-strong);
+    color: var(--sl-muted);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .sl-terminal-pre .sl-terminal-fold:hover { border-color: var(--sl-muted); color: var(--sl-text); }
+
+  /* ANSI colour. Each of the eight is a token that holds 4.5:1 on --sl-bg in
+     every theme: black and white are the muted and body text, red, green,
+     yellow and blue the status and accent colours, magenta and cyan chart
+     colours mixed toward the text until they pass on Paper. A background is
+     the colour's soft tint with body text on it, whatever the foreground;
+     inverse draws the background colour on the foreground colour (body text
+     by default). Dim is the muted text on a run with no colour or background. */
+  .sl-terminal-ansi[data-fg="black"] { --sl-terminal-fg: var(--sl-muted); }
+  .sl-terminal-ansi[data-fg="red"] { --sl-terminal-fg: var(--sl-danger); }
+  .sl-terminal-ansi[data-fg="green"] { --sl-terminal-fg: var(--sl-success); }
+  .sl-terminal-ansi[data-fg="yellow"] { --sl-terminal-fg: var(--sl-warning); }
+  .sl-terminal-ansi[data-fg="blue"] { --sl-terminal-fg: var(--sl-accent); }
+  .sl-terminal-ansi[data-fg="magenta"] { --sl-terminal-fg: color-mix(in srgb, var(--sl-chart-5) 60%, var(--sl-text)); }
+  .sl-terminal-ansi[data-fg="cyan"] { --sl-terminal-fg: color-mix(in srgb, var(--sl-chart-1) 60%, var(--sl-text)); }
+  .sl-terminal-ansi[data-fg="white"] { --sl-terminal-fg: var(--sl-text); }
+  .sl-terminal-ansi[data-bg="black"] { --sl-terminal-bg: color-mix(in srgb, var(--sl-muted) 16%, var(--sl-surface)); }
+  .sl-terminal-ansi[data-bg="red"] { --sl-terminal-bg: var(--sl-danger-soft); }
+  .sl-terminal-ansi[data-bg="green"] { --sl-terminal-bg: var(--sl-success-soft); }
+  .sl-terminal-ansi[data-bg="yellow"] { --sl-terminal-bg: var(--sl-warning-soft); }
+  .sl-terminal-ansi[data-bg="blue"] { --sl-terminal-bg: var(--sl-accent-soft); }
+  .sl-terminal-ansi[data-bg="magenta"] { --sl-terminal-bg: color-mix(in srgb, var(--sl-chart-5) 16%, var(--sl-surface)); }
+  .sl-terminal-ansi[data-bg="cyan"] { --sl-terminal-bg: color-mix(in srgb, var(--sl-chart-1) 16%, var(--sl-surface)); }
+  .sl-terminal-ansi[data-bg="white"] { --sl-terminal-bg: color-mix(in srgb, var(--sl-text) 16%, var(--sl-surface)); }
+  .sl-terminal-ansi[data-fg] { color: var(--sl-terminal-fg); }
+  .sl-terminal-ansi[data-dim]:not([data-fg], [data-bg], [data-inverse]) { color: var(--sl-muted); }
+  .sl-terminal-ansi[data-bg] { background: var(--sl-terminal-bg); color: var(--sl-text); }
+  .sl-terminal-ansi[data-inverse] { background: var(--sl-terminal-fg, var(--sl-text)); color: var(--sl-bg); }
+  .sl-terminal-ansi[data-bold] { font-weight: 700; }
+  .sl-terminal-ansi[data-italic] { font-style: italic; }
+  .sl-terminal-ansi[data-underline] { text-decoration: underline; text-underline-offset: 0.2em; }
+}

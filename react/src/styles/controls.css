@@ -1,0 +1,592 @@
+/* Controls: Switch, Segmented, Slider, CodeInput, Chip, Alert, Progress, Disclosure, CommandBar,
+   ButtonGroup, ToggleButton, ToggleGroup, BarPicker. */
+
+@layer slant {
+  /* ButtonGroup (the attached buttons' corners are Button's, in primitives.css) */
+  .sl-btn-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-xs); }
+  .sl-btn-group[data-orientation="vertical"] { flex-direction: column; align-items: stretch; }
+  .sl-btn-group[data-attached] { flex-wrap: nowrap; gap: 0; }
+  /* ButtonGroup.Separator: a hairline across the group. In an attached bar it
+     sits on the border its neighbours share (they overlap it), raised so it
+     shows, and inside the bar's outer borders. */
+  .sl-btn-group-separator { flex: none; align-self: stretch; background: var(--sl-line-strong); }
+  .sl-btn-group-separator[aria-orientation="vertical"] { inline-size: 1px; margin-block: var(--sl-space-2xs); }
+  .sl-btn-group-separator[aria-orientation="horizontal"] { block-size: 1px; margin-inline: var(--sl-space-2xs); }
+  .sl-btn-group-separator[data-attached] { position: relative; z-index: 1; }
+  .sl-btn-group-separator[data-attached][aria-orientation="vertical"] { margin-block: 1px; margin-inline-start: -1px; }
+  .sl-btn-group-separator[data-attached][aria-orientation="horizontal"] { margin-inline: 1px; margin-block-start: -1px; }
+  /* Between solid buttons, a line of the fill's own text colour. */
+  .sl-btn-group-separator[data-variant="primary"] { background: color-mix(in srgb, var(--sl-accent-text) 45%, var(--sl-accent)); }
+  /* ButtonGroup.Text: a static cell in a button's box, for a count or a unit. */
+  .sl-btn-group-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--sl-control-md);
+    padding: 0 12px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-muted);
+    font-size: var(--sl-font-size-md);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .sl-btn-group-text[data-size="sm"] { min-height: var(--sl-control-sm); padding: 0 10px; font-size: var(--sl-font-size-sm); }
+  .sl-btn-group-text[data-size="lg"] { min-height: var(--sl-control-lg); padding: 0 var(--sl-space-lg); font-size: var(--sl-font-size-lg); }
+  /* In an attached bar, the same shared borders and outer corners as Button's. */
+  .sl-btn-group-text[data-attached="horizontal"]:not(:first-child) { margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
+  .sl-btn-group-text[data-attached="horizontal"]:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .sl-btn-group-text[data-attached="vertical"]:not(:first-child) { margin-block-start: -1px; border-start-start-radius: 0; border-start-end-radius: 0; }
+  .sl-btn-group-text[data-attached="vertical"]:not(:last-child) { border-end-start-radius: 0; border-end-end-radius: 0; }
+
+  /* ToggleButton: Button with a pressed state. Off reads quieter: muted text
+     (in the accent and neutral tones), and a secondary toggle sits on the
+     field background. On is Segmented's chosen look: the raised surface, an
+     inset hairline and full-strength text. A primary toggle fills with its
+     tone only while pressed. */
+  .sl-toggle:is([data-tone="accent"], [data-tone="neutral"]):not([data-pressed], [data-variant="primary"]) { color: var(--sl-muted); }
+  .sl-toggle:is([data-tone="accent"], [data-tone="neutral"]):not([data-pressed], [data-variant="primary"]):hover { color: var(--sl-text); }
+  .sl-toggle[data-variant="secondary"]:not([data-pressed]) { background: var(--sl-bg); }
+  .sl-toggle[data-pressed]:not([data-variant="primary"]) { background: var(--sl-surface-2); box-shadow: inset 0 0 0 1px var(--sl-line-strong); }
+  .sl-toggle[data-variant="primary"]:not([data-pressed]) { border-color: var(--sl-line-strong); background: var(--sl-bg); color: var(--sl-muted); }
+  .sl-toggle[data-variant="primary"]:not([data-pressed]):hover { border-color: var(--sl-muted); color: var(--sl-text); }
+  .sl-toggle {
+    transition: transform var(--sl-duration-fast), background var(--sl-duration-base), border-color var(--sl-duration-base), color var(--sl-duration-base),
+      box-shadow var(--sl-duration-base), border-radius var(--sl-duration-slow), opacity var(--sl-duration-base);
+  }
+
+  /* ToggleGroup: spaced like a ButtonGroup, or attached into one bar (the
+     items' shared corners are Button's, in primitives.css). */
+  .sl-toggle-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-2xs); }
+  .sl-toggle-group[data-orientation="vertical"] { flex-direction: column; align-items: stretch; }
+  .sl-toggle-group[data-attached] { flex-wrap: nowrap; gap: 0; }
+
+  /* Segmented */
+  .sl-segmented { display: flex; padding: 3px; border: 1px solid var(--sl-line); border-radius: var(--sl-radius-small); background: var(--sl-bg); }
+  .sl-segmented-option {
+    flex: 1;
+    min-height: calc(var(--sl-control-md) - 8px);
+    border: 0;
+    border-radius: calc(var(--sl-radius-small) - 2px);
+    background: transparent;
+    color: var(--sl-muted);
+    font-size: var(--sl-font-size-md);
+    font-weight: 500;
+    transition: background var(--sl-duration-base), color var(--sl-duration-base);
+  }
+  .sl-segmented-option[aria-checked="true"] { background: var(--sl-surface-2); color: var(--sl-text); box-shadow: inset 0 0 0 1px var(--sl-line-strong); }
+  .sl-segmented[data-size="sm"] { display: inline-flex; gap: 2px; }
+  .sl-segmented[data-size="sm"] .sl-segmented-option { flex: none; min-height: calc(var(--sl-control-sm) - 8px); padding: 0 10px; font: 500 var(--sl-font-size-sm)/1 var(--sl-font-mono); }
+  .sl-segmented[data-size="sm"] .sl-segmented-option[aria-checked="true"] { box-shadow: none; }
+  .sl-segmented-option:disabled { opacity: var(--sl-disabled-opacity); }
+
+  /* Progress */
+  .sl-progress { height: 4px; overflow: hidden; border-radius: 99px; background: var(--sl-surface-2); }
+  .sl-progress-fill { display: block; height: 100%; border-radius: inherit; background: var(--sl-tone, var(--sl-accent)); transition: width var(--sl-duration-base) linear; }
+  /* Indeterminate: a block of four slanted pixels sweeps from the inline start to
+     the end, faint at the tail and solid at the head. The block's own transform is
+     the rest frame that reduced motion keeps: a static partial fill, cut into
+     fading pixels, so it reads as working rather than as 30% done. */
+  .sl-progress[data-indeterminate] .sl-progress-fill {
+    display: flex;
+    gap: 2px;
+    width: 30%;
+    background: none;
+    animation: sl-progress-sweep calc(var(--sl-duration-slower) * 2) var(--sl-ease-in-out) infinite;
+  }
+  .sl-progress-cell { flex: 1; border-radius: 1px; background: var(--sl-tone, var(--sl-accent)); transform: var(--sl-slant); }
+  .sl-progress-cell:nth-child(1) { opacity: .3; }
+  .sl-progress-cell:nth-child(2) { opacity: .55; }
+  .sl-progress-cell:nth-child(3) { opacity: .8; }
+  /* The block starts at the inline start either way (it is in flow); the sweep
+     runs along the inline axis, so under RTL it travels right to left. */
+  [dir="rtl"] .sl-progress[data-indeterminate] .sl-progress-fill { --sl-progress-sweep: -1; }
+  /* From just past the start to just past the end: the block is 30% of the track. */
+  @keyframes sl-progress-sweep {
+    from { transform: translateX(calc(-100% * var(--sl-progress-sweep, 1))); }
+    to { transform: translateX(calc(340% * var(--sl-progress-sweep, 1))); }
+  }
+
+  /* Switch */
+  .sl-switch {
+    --sl-switch-width: 40px;
+    --sl-switch-height: 22px;
+    --sl-switch-knob: 14px;
+    position: relative;
+    flex-shrink: 0;
+    width: var(--sl-switch-width);
+    height: var(--sl-switch-height);
+    padding: 0;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: calc(var(--sl-radius-small) + 2px);
+    background: var(--sl-surface-2);
+    transition: background var(--sl-duration-base), border-color var(--sl-duration-base), border-radius var(--sl-duration-slow);
+  }
+  .sl-switch[data-size="sm"] { --sl-switch-width: 32px; --sl-switch-height: 18px; --sl-switch-knob: 10px; border-radius: var(--sl-radius-small); }
+  .sl-switch:disabled { opacity: var(--sl-disabled-opacity); }
+  /* The knob sits 3px in from the inside of the 1px border, at either end. */
+  .sl-switch-knob {
+    position: absolute;
+    inset-block-start: calc((var(--sl-switch-height) - 2px - var(--sl-switch-knob)) / 2);
+    inset-inline-start: 3px;
+    width: var(--sl-switch-knob);
+    height: var(--sl-switch-knob);
+    border-radius: 4px;
+    background: var(--sl-muted);
+    transform: var(--sl-slant);
+    transition: inset-inline-start var(--sl-duration-slow) var(--sl-ease-out), background var(--sl-duration-base);
+  }
+  .sl-switch[aria-checked="true"] { border-color: var(--sl-accent); background: var(--sl-accent); }
+  .sl-switch[aria-checked="true"] .sl-switch-knob { inset-inline-start: calc(var(--sl-switch-width) - 5px - var(--sl-switch-knob)); background: var(--sl-accent-text); }
+  .sl-switch[data-size="sm"] .sl-switch-knob { border-radius: 3px; }
+
+  /* Slider */
+  .sl-slider-head { display: flex; justify-content: space-between; gap: 12px; margin-block-end: 8px; font-size: var(--sl-font-size-md); color: var(--sl-muted); }
+  .sl-slider-value { font-family: var(--sl-font-mono); color: var(--sl-text); }
+  .sl-slider-input { --sl-slider-to: 90deg; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .sl-slider-input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--sl-slider-to), var(--sl-accent) var(--fill), var(--sl-line-strong) var(--fill)); }
+  .sl-slider-input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--sl-slider-to), var(--sl-accent) var(--fill), var(--sl-line-strong) var(--fill)); }
+  .sl-slider-input::-webkit-slider-thumb { width: 16px; height: 16px; margin-block-start: -6px; border: 0; border-radius: 4px; background: var(--sl-text); transform: var(--sl-slant); -webkit-appearance: none; appearance: none; }
+  .sl-slider-input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 4px; background: var(--sl-text); transform: var(--sl-slant); }
+
+  /* The fill runs from the inline start. :dir() would also catch an ltr subtree in an rtl page, but it needs Chrome 120 and Safari 16.4, past the baseline. */
+  [dir="rtl"] .sl-slider-input { --sl-slider-to: 270deg; }
+  /* Disabled dims the track and thumb; the label and readout keep their contrast. */
+  .sl-slider-input:disabled { opacity: var(--sl-disabled-opacity); cursor: default; }
+
+  /* Range: two range inputs stacked on one track. Only their thumbs take the
+     pointer. Behind them, ::before is the empty track, full width as a single
+     slider's, and ::after the fill between the thumbs, inset by half a thumb
+     at each end so its edges sit under the thumbs' centres. */
+  .sl-slider-range { --sl-slider-to: 90deg; position: relative; height: 22px; }
+  .sl-slider-range::before,
+  .sl-slider-range::after { content: ""; position: absolute; inset-block-start: 9px; height: 4px; border-radius: 2px; }
+  .sl-slider-range::before { inset-inline: 0; background: var(--sl-line-strong); }
+  .sl-slider-range::after {
+    inset-inline: 8px;
+    background: linear-gradient(var(--sl-slider-to), transparent var(--from), var(--sl-accent) var(--from), var(--sl-accent) var(--to), transparent var(--to));
+  }
+  [dir="rtl"] .sl-slider-range { --sl-slider-to: 270deg; }
+  .sl-slider-range .sl-slider-input { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .sl-slider-range .sl-slider-input[data-raised] { z-index: 2; }
+  .sl-slider-range .sl-slider-input::-webkit-slider-runnable-track { background: transparent; }
+  .sl-slider-range .sl-slider-input::-moz-range-track { background: transparent; }
+  .sl-slider-range .sl-slider-input::-webkit-slider-thumb { pointer-events: auto; }
+  .sl-slider-range .sl-slider-input::-moz-range-thumb { pointer-events: auto; }
+  /* Both inputs span the whole track, so the focus ring goes on the thumb that has focus. */
+  .sl-slider-range .sl-slider-input:focus-visible { outline: none; }
+  .sl-slider-range .sl-slider-input:focus-visible::-webkit-slider-thumb { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-slider-range .sl-slider-input:focus-visible::-moz-range-thumb { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+
+  /* Inset: a tall track with the name and value inside it. The fill holds a
+     second copy of the text in --sl-accent-text, as wide as the track, and
+     clips it to itself; the range input lies on top, see-through. */
+  .sl-slider-inset {
+    --sl-slider-span: 1;
+    position: relative;
+    display: block;
+    height: var(--sl-control-md);
+    overflow: hidden;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-surface-2);
+    font-size: var(--sl-font-size-md);
+  }
+  .sl-slider-inset:has(.sl-slider-input:focus-visible) { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-slider-fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--fill); overflow: hidden; background: var(--sl-accent); }
+  .sl-slider-text {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sl-space-md);
+    inline-size: 100%;
+    padding-inline: var(--sl-space-md);
+    color: var(--sl-text);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .sl-slider-fill .sl-slider-text { inline-size: calc(100% * var(--sl-slider-span)); color: var(--sl-accent-text); }
+  .sl-slider-name { overflow: hidden; font-weight: 500; text-overflow: ellipsis; }
+  .sl-slider-readout { flex-shrink: 0; font-family: var(--sl-font-mono); }
+  /* A zero-width thumb maps the pointer straight onto the track, as the fill is drawn. */
+  .sl-slider-inset .sl-slider-input { position: absolute; inset: 0; height: 100%; opacity: 0; }
+  .sl-slider-inset .sl-slider-input::-webkit-slider-runnable-track { height: 100%; background: none; }
+  .sl-slider-inset .sl-slider-input::-moz-range-track { height: 100%; background: none; }
+  .sl-slider-inset .sl-slider-input::-webkit-slider-thumb { width: 0; height: 100%; margin: 0; }
+  .sl-slider-inset .sl-slider-input::-moz-range-thumb { width: 0; height: 100%; }
+  .sl-slider[data-variant="inset"][data-disabled] .sl-slider-inset { opacity: var(--sl-disabled-opacity); }
+
+  /* Code input */
+  .sl-code { display: grid; grid-template-columns: repeat(var(--sl-code-length, 6), minmax(0, 1fr)); gap: 6px; }
+  .sl-code .sl-code-digit { height: calc(var(--sl-control-lg) + 4px); padding: 0; text-align: center; font: 500 var(--sl-font-size-xl)/1 var(--sl-font-mono); }
+  .sl-code .sl-code-digit:disabled { opacity: var(--sl-disabled-opacity); }
+
+  /* Chip */
+  .sl-chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 7px;
+    min-height: var(--sl-control-sm);
+    padding: 0 10px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-tone, var(--sl-muted));
+    font-size: var(--sl-font-size-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color var(--sl-duration-base), border-color var(--sl-duration-base), border-radius var(--sl-duration-slow), transform var(--sl-duration-fast);
+  }
+  .sl-chip:enabled:active { transform: scale(.96); }
+  .sl-chip:disabled, .sl-chip[data-disabled] { opacity: var(--sl-disabled-opacity); }
+  .sl-chip:disabled:active { transform: none; }
+  /* Selected: the accent's soft fill and border; the text stays --sl-text so it holds its contrast on Paper. */
+  .sl-chip[data-selected] { border-color: var(--sl-accent); background: var(--sl-accent-soft); color: var(--sl-text); }
+  /* Removable: the × sits just inside the end edge. With a main button, it
+     covers the chip from the start edge, and the chip draws its focus ring. */
+  .sl-chip[data-removable] { gap: var(--sl-space-3xs); padding-inline-end: 3px; }
+  .sl-chip:has(> .sl-chip-main) { padding-inline-start: 0; }
+  .sl-chip-main {
+    display: inline-flex;
+    align-items: center;
+    align-self: stretch;
+    gap: 7px;
+    padding: 0 var(--sl-space-3xs) 0 10px;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    transition: transform var(--sl-duration-fast);
+  }
+  .sl-chip-main:focus-visible { outline: none; }
+  .sl-chip:has(> .sl-chip-main:focus-visible) { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-chip-main:enabled:active { transform: scale(.96); }
+  .sl-chip-remove {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: calc(var(--sl-control-sm) - 8px);
+    height: calc(var(--sl-control-sm) - 8px);
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--sl-radius-small) - 2px);
+    background: transparent;
+    color: var(--sl-muted);
+    transition: background var(--sl-duration-base), color var(--sl-duration-base);
+  }
+  .sl-chip-remove:enabled:hover { background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-chip-pulse { animation: sl-chip-pulse 1.6s ease-in-out infinite; }
+  @keyframes sl-chip-pulse { 50% { opacity: .35; } }
+
+  /* Alert */
+  .sl-alert {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    transition: border-radius var(--sl-duration-slow);
+  }
+  .sl-alert-pixel { margin-block-start: 5px; }
+  .sl-alert-body { min-width: 0; }
+  .sl-alert-progress { height: 3px; margin-block-start: 10px; border-radius: 2px; background: var(--sl-line); }
+
+  /* Disclosure */
+  .sl-disclosure-heading { margin: 0; font: inherit; }
+  .sl-disclosure-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-lg);
+    font-weight: 500;
+    text-align: start;
+  }
+  .sl-disclosure-toggle:disabled { opacity: var(--sl-disabled-opacity); }
+  .sl-disclosure-toggle[aria-disabled="true"] { cursor: default; }
+  .sl-disclosure-icon { flex-shrink: 0; color: var(--sl-muted); transition: transform var(--sl-duration-slow) var(--sl-ease-out), color var(--sl-duration-base); }
+  .sl-disclosure[data-open] .sl-disclosure-icon { transform: rotate(45deg); color: var(--sl-accent); }
+  .sl-disclosure-panel { padding-block-end: 12px; font-size: var(--sl-font-size-md); line-height: 1.6; color: var(--sl-muted); }
+  .sl-disclosure[data-open] .sl-disclosure-panel { animation: sl-disclosure-open var(--sl-duration-slow) var(--sl-ease-out); }
+  @keyframes sl-disclosure-open { from { opacity: 0; transform: translateY(-4px); } }
+
+  /* Command bar */
+  .sl-command { display: flex; flex-direction: column; min-width: 0; }
+  .sl-command-search { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-block-end: 1px solid var(--sl-line-field); color: var(--sl-muted); }
+  .sl-command-search-icon { flex-shrink: 0; }
+  .sl-command-search .sl-command-input { flex: 1; min-width: 0; min-height: 48px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+  .sl-command-list { margin: 0; padding: 6px; list-style: none; }
+  .sl-command-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: var(--sl-radius-small);
+    font-size: var(--sl-font-size-lg);
+    cursor: pointer;
+    transition: border-radius var(--sl-duration-slow);
+  }
+  .sl-command-option[aria-selected="true"] { background: var(--sl-surface-2); }
+  .sl-command-option[aria-selected="true"] .sl-command-name::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-inline-end: 10px; border-radius: 1.5px; background: var(--sl-accent); transform: var(--sl-slant); vertical-align: 2px; }
+  .sl-command-option[aria-disabled="true"] { color: var(--sl-muted); cursor: default; }
+  /* A disabled command that is highlighted keeps its mark, in the muted colour. */
+  .sl-command-option[aria-disabled="true"] .sl-command-name::before { background: var(--sl-muted); }
+  /* A disabled command's reason: a smaller line under the name, starting
+     where the name's text does, past the mark when it is highlighted. */
+  .sl-command-text { display: grid; min-width: 0; padding-block: 4px; }
+  .sl-command-reason { font-size: var(--sl-font-size-sm); line-height: 1.4; }
+  .sl-command-option[aria-selected="true"] .sl-command-reason { padding-inline-start: 16px; }
+  .sl-command-status { margin: 0; padding: 10px 16px; border-block-start: 1px solid var(--sl-line); font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+
+  /* BarPicker: columns of slanted-pixel lights in a tray like Segmented's. Lit
+     lights fill from the bottom; the chosen column's take --sl-tone and glow,
+     brightest at the top, and the other columns show a muted mix of the tone.
+     A change pours upward: each light's transition waits one step longer. */
+  .sl-bar-picker {
+    --sl-bar-picker-light: 10px;
+    --sl-bar-picker-gap: 4px;
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+  }
+  .sl-bar-picker[data-size="sm"] { --sl-bar-picker-light: 7px; --sl-bar-picker-gap: 3px; display: inline-flex; }
+  .sl-bar-picker-option {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px 4px 8px;
+    border: 0;
+    border-radius: calc(var(--sl-radius-small) - 2px);
+    background: transparent;
+    color: var(--sl-muted);
+    transition: background var(--sl-duration-base), color var(--sl-duration-base), box-shadow var(--sl-duration-base);
+  }
+  .sl-bar-picker[data-size="sm"] .sl-bar-picker-option { flex: none; gap: 6px; min-width: var(--sl-control-sm); padding: 7px 5px 6px; }
+  .sl-bar-picker-option:enabled:hover:not([aria-checked="true"]) { background: color-mix(in srgb, var(--sl-surface-2) 55%, transparent); color: var(--sl-text); }
+  .sl-bar-picker-option[aria-checked="true"] { background: var(--sl-surface-2); color: var(--sl-text); box-shadow: inset 0 0 0 1px var(--sl-line-strong); }
+  .sl-bar-picker-option:disabled { opacity: var(--sl-disabled-opacity); }
+  .sl-bar-picker-lights { display: flex; flex-direction: column; gap: var(--sl-bar-picker-gap); }
+  .sl-bar-picker-light {
+    display: block;
+    width: var(--sl-bar-picker-light);
+    height: var(--sl-bar-picker-light);
+    border-radius: 26%;
+    background: var(--sl-line);
+    transform: var(--sl-slant);
+    transition: background var(--sl-duration-base) var(--sl-ease-out), box-shadow var(--sl-duration-slow) var(--sl-ease-out);
+    transition-delay: calc(var(--sl-bar-picker-step, 0) * 16ms);
+  }
+  .sl-bar-picker-light[data-lit] { background: color-mix(in srgb, var(--sl-tone) 30%, var(--sl-line-strong)); }
+  .sl-bar-picker-option:enabled:hover:not([aria-checked="true"]) .sl-bar-picker-light[data-lit] { background: color-mix(in srgb, var(--sl-tone) 55%, var(--sl-line-strong)); }
+  /* The chosen column: a faint tint in its dark lights, the tone and a soft glow in its lit ones. */
+  .sl-bar-picker-option[aria-checked="true"] .sl-bar-picker-light { background: color-mix(in srgb, var(--sl-tone) 12%, var(--sl-line)); }
+  .sl-bar-picker-option[aria-checked="true"] .sl-bar-picker-light[data-lit] { background: var(--sl-tone); box-shadow: 0 0 6px color-mix(in srgb, var(--sl-tone) 35%, transparent); }
+  /* Its top lit light (the first lit one, since the top light comes first) glows brightest. */
+  .sl-bar-picker-option[aria-checked="true"] .sl-bar-picker-light[data-lit]:first-child,
+  .sl-bar-picker-option[aria-checked="true"] .sl-bar-picker-light:not([data-lit]) + .sl-bar-picker-light[data-lit] { box-shadow: 0 0 10px 1px color-mix(in srgb, var(--sl-tone) 60%, transparent); }
+  .sl-bar-picker-label { max-width: 100%; overflow: hidden; font-size: var(--sl-font-size-sm); font-weight: 500; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+  .sl-bar-picker[data-size="sm"] .sl-bar-picker-label { font: 500 var(--sl-font-size-xs)/1.25 var(--sl-font-mono); }
+  /* HoldButton: a Button whose wait is a row of slanted pixels behind the
+     label, revealed from the inline start as the component writes
+     --sl-hold-progress (0–1) each frame. JS drives it, so it still fills
+     under reduced motion. The label keeps its contrast over the cells: they
+     are the tone's soft tint on secondary and ghost, and the tone pushed
+     away from --sl-tone-text on primary. */
+  .sl-hold {
+    --sl-hold-progress: 0;
+    --sl-hold-cell: var(--sl-tone-soft);
+    --sl-hold-to: 90deg;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Neutral's soft tint is the secondary button's own surface. */
+  .sl-hold[data-tone="neutral"] { --sl-hold-cell: var(--sl-line-strong); }
+  .sl-hold[data-variant="primary"] { --sl-hold-cell: color-mix(in oklab, var(--sl-tone) 70%, var(--sl-text)); }
+  [dir="rtl"] .sl-hold { --sl-hold-to: 270deg; }
+  /* The cells lean with the slant token; the box runs past both ends so the
+     skew leaves no gap at the corners, and the button's overflow trims it. */
+  .sl-hold-fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(var(--sl-space-xs) * -1);
+    z-index: -1;
+    background: repeating-linear-gradient(var(--sl-hold-to), var(--sl-hold-cell) 0 6px, transparent 6px 8px);
+    transform: var(--sl-slant);
+    clip-path: inset(0 calc((1 - var(--sl-hold-progress)) * 100%) 0 0);
+    pointer-events: none;
+  }
+  [dir="rtl"] .sl-hold-fill { clip-path: inset(0 0 0 calc((1 - var(--sl-hold-progress)) * 100%)); }
+  .sl-hold[data-confirmed] .sl-hold-fill { background: var(--sl-hold-cell); }
+  .sl-hold-label { display: inline-flex; align-items: center; gap: 6px; }
+  /* Forced colours drop the tints: the progress becomes a system-coloured bar along the bottom edge. */
+  @media (forced-colors: active) {
+    .sl-hold .sl-hold-fill, .sl-hold[data-confirmed] .sl-hold-fill { inset-block-start: auto; block-size: 3px; background: Highlight; forced-color-adjust: none; }
+  }
+  /* XYPad */
+  .sl-xy-pad {
+    --sl-xy-pad-size: 200px;
+    --sl-xy-pad-thumb: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sl-space-sm);
+    inline-size: var(--sl-xy-pad-size);
+    max-inline-size: 100%;
+  }
+  .sl-xy-pad[data-size="sm"] { --sl-xy-pad-size: 140px; --sl-xy-pad-thumb: 12px; }
+  .sl-xy-pad[data-size="lg"] { --sl-xy-pad-size: 260px; }
+  .sl-xy-pad[data-disabled] { opacity: var(--sl-disabled-opacity); }
+  /* The field. x runs from the inline start (so it mirrors under RTL) and y up
+     from the block end; --sl-xy-pad-x and --sl-xy-pad-y are the thumb's place as
+     percentages. The grid of quarters is drawn with physical gradients, which
+     is fine: it is symmetric, so it looks the same mirrored. */
+  .sl-xy-pad-field {
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius-small);
+    background-color: var(--sl-bg);
+    background-image:
+      linear-gradient(90deg, transparent calc(25% - 1px), var(--sl-line) 0 25%, transparent 0 calc(50% - 1px), var(--sl-line) 0 50%, transparent 0 calc(75% - 1px), var(--sl-line) 0 75%, transparent 0),
+      linear-gradient(180deg, transparent calc(25% - 1px), var(--sl-line) 0 25%, transparent 0 calc(50% - 1px), var(--sl-line) 0 50%, transparent 0 calc(75% - 1px), var(--sl-line) 0 75%, transparent 0);
+    cursor: crosshair;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: border-color var(--sl-duration-base);
+  }
+  .sl-xy-pad:not([data-disabled]) .sl-xy-pad-field:hover,
+  .sl-xy-pad-field[data-dragging] { border-color: var(--sl-line-strong); }
+  .sl-xy-pad[data-disabled] .sl-xy-pad-field { cursor: default; }
+  /* The two range inputs: focusable and named, but out of sight; the thumb
+     shows their focus. */
+  .sl-xy-pad-input {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  /* The crosshair: one hairline through the thumb along each axis, kept inside the border at the ends. */
+  .sl-xy-pad-line {
+    position: absolute;
+    background: var(--sl-line-strong);
+    pointer-events: none;
+    transition: inset-inline-start var(--sl-duration-fast) var(--sl-ease-out), inset-block-start var(--sl-duration-fast) var(--sl-ease-out), background var(--sl-duration-base);
+  }
+  .sl-xy-pad-line[data-axis="x"] { inset-block: 0; inset-inline-start: min(var(--sl-xy-pad-x), calc(100% - 1px)); inline-size: 1px; }
+  .sl-xy-pad-line[data-axis="y"] { inset-inline: 0; inset-block-start: min(calc(100% - var(--sl-xy-pad-y)), calc(100% - 1px)); block-size: 1px; }
+  /* The line of the axis being moved turns accent: the focused one, or both while dragging. */
+  .sl-xy-pad-input[data-axis="x"]:focus-visible ~ .sl-xy-pad-line[data-axis="x"],
+  .sl-xy-pad-input[data-axis="y"]:focus-visible ~ .sl-xy-pad-line[data-axis="y"],
+  .sl-xy-pad-field[data-dragging] .sl-xy-pad-line { background: var(--sl-accent); }
+  /* The thumb: a slanted pixel centred on the point, ringed in the page colour
+     so it stands off the crosshair; it carries the focus ring for both inputs. */
+  .sl-xy-pad-thumb {
+    position: absolute;
+    inset-inline-start: var(--sl-xy-pad-x);
+    inset-block-start: calc(100% - var(--sl-xy-pad-y));
+    inline-size: var(--sl-xy-pad-thumb);
+    block-size: var(--sl-xy-pad-thumb);
+    margin-inline-start: calc(var(--sl-xy-pad-thumb) / -2);
+    margin-block-start: calc(var(--sl-xy-pad-thumb) / -2);
+    border-radius: 3px;
+    background: var(--sl-accent);
+    box-shadow: 0 0 0 2px var(--sl-bg);
+    transform: var(--sl-slant);
+    pointer-events: none;
+    transition: inset-inline-start var(--sl-duration-fast) var(--sl-ease-out), inset-block-start var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-xy-pad-input:focus-visible ~ .sl-xy-pad-thumb { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  /* A drag follows the pointer exactly; only key steps glide. */
+  .sl-xy-pad-field[data-dragging] .sl-xy-pad-thumb,
+  .sl-xy-pad-field[data-dragging] .sl-xy-pad-line { transition: none; }
+  .sl-xy-pad-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sl-space-2xs);
+    font: var(--sl-font-size-sm)/1.4 var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-muted);
+  }
+  .sl-xy-pad-readout-value { color: var(--sl-text); }
+  .sl-xy-pad-readout-value + .sl-xy-pad-readout-separator { margin-inline: var(--sl-space-3xs); }
+  /* end XYPad */
+
+  /* CopyButton */
+  /* A Button whose icon turns to a check, popping in, and whose text turns
+     to Copied for a moment. Both labels sit in one grid cell, the one not on
+     show hidden, so the button keeps the wider one's width and nothing beside
+     it moves; the text starts at the icon. On a primary fill the check keeps
+     the button's text colour, elsewhere it takes the success colour. */
+  .sl-copy-button-icon { flex-shrink: 0; }
+  .sl-copy-button[data-copied] .sl-copy-button-icon { animation: sl-pop var(--sl-duration-base) var(--sl-ease-out); }
+  .sl-copy-button[data-copied]:not([data-variant="primary"]) .sl-copy-button-icon { color: var(--sl-success); }
+  .sl-copy-button-text { display: inline-grid; justify-items: start; }
+  .sl-copy-button-label { grid-area: 1 / 1; }
+  .sl-copy-button-label[aria-hidden="true"] { visibility: hidden; }
+  /* end CopyButton */
+
+  /* SplitButton */
+  /* The two halves are an attached ButtonGroup's buttons (corners and shared
+     border are Button's); the menu half is narrower than a square icon button. */
+  .sl-btn.sl-split-button-menu { padding-inline: var(--sl-space-xs); }
+  .sl-btn.sl-split-button-menu[data-size="sm"] { padding-inline: var(--sl-space-2xs); }
+  .sl-btn.sl-split-button-menu[data-size="lg"] { padding-inline: var(--sl-space-sm); }
+  /* Secondary halves already share a hairline border. Ghost and primary ones
+     have none that shows, so the menu half draws a seam on the shared edge,
+     raised over the action so the action's hover fill can't cover it. */
+  .sl-split-button-menu:is([data-variant="ghost"], [data-variant="primary"])::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset-block: var(--sl-space-xs);
+    inset-inline-start: -1px;
+    inline-size: 1px;
+    background: var(--sl-line-strong);
+    pointer-events: none;
+  }
+  .sl-split-button-menu[data-size="sm"]::before { inset-block: var(--sl-space-2xs); }
+  /* On a fill, a line of the fill's own text colour, as ButtonGroup.Separator draws. */
+  .sl-split-button-menu[data-variant="primary"]::before { background: color-mix(in srgb, var(--sl-tone-text) 45%, var(--sl-tone)); }
+  /* end SplitButton */
+}

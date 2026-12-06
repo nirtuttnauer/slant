@@ -1,0 +1,13 @@
+/* Demo-only rules for the Loader piece; everything else comes from Slant. */
+
+/* A Loader fills its parent, so the stage is a sized box on the page colour;
+   the piece page gives it more room. */
+.rc-loader-stage { height: 220px; overflow: hidden; border: 1px solid var(--sl-line); border-radius: var(--sl-radius-small); background: var(--sl-bg); }
+.kit-page-stage .rc-loader-stage { height: 320px; }
+
+/* Nine variants as a 3 × 3 grid of segments, so the switch fits a wall card.
+   The arrow keys still step through them in order. */
+.rc-loader-variants { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+
+/* Pause is a toggle: pressed reads as the chosen segment does. */
+.rc-loader-pause[aria-pressed="true"] { background: var(--sl-surface-2); color: var(--sl-text); box-shadow: inset 0 0 0 1px var(--sl-line-strong); }

@@ -1,0 +1,330 @@
+/* Feedback: Spinner, Skeleton, Shimmer, EmptyState, Countdown, ErrorSummary,
+   SaveStatus, Checklist. */
+
+@layer slant {
+  /* Spinner: a 2×2 of slanted pixels in the text colour (or the tone's), lit
+     in turn around the square, start to end along the top row and back along
+     the bottom, each fading as the light moves on. The grid is logical, so
+     RTL turns the other way. Each pixel's resting opacity is the frame shown
+     with motion off: the head full and the trail behind it fading, which
+     still reads as busy. The animation's first frame is that same frame. */
+  .sl-spinner {
+    --sl-spinner-size: 16px;
+    --sl-spinner-gap: 2px;
+    display: inline-grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: var(--sl-spinner-gap);
+    flex-shrink: 0;
+    inline-size: var(--sl-spinner-size);
+    block-size: var(--sl-spinner-size);
+    vertical-align: middle;
+  }
+  .sl-spinner[data-size="sm"] { --sl-spinner-size: 12px; }
+  .sl-spinner[data-size="lg"] { --sl-spinner-size: 22px; --sl-spinner-gap: 3px; }
+  .sl-spinner[data-tone] { color: var(--sl-tone); }
+  .sl-spinner-pixel {
+    border-radius: calc(var(--sl-spinner-size) / 8);
+    background: currentColor;
+    opacity: var(--sl-spinner-rest, 1);
+    transform: var(--sl-slant);
+    animation: sl-spinner 1s linear var(--sl-spinner-delay, 0s) infinite;
+  }
+  /* The order: start-top, end-top, end-bottom, start-bottom. */
+  .sl-spinner-pixel:nth-child(2) { --sl-spinner-rest: .25; --sl-spinner-delay: -.75s; }
+  .sl-spinner-pixel:nth-child(4) { --sl-spinner-rest: .5; --sl-spinner-delay: -.5s; }
+  .sl-spinner-pixel:nth-child(3) { --sl-spinner-rest: .75; --sl-spinner-delay: -.25s; }
+  @keyframes sl-spinner { 0% { opacity: 1; } 75%, 100% { opacity: .25; } }
+  /* Forced colours would paint the pixels' background as Canvas; keep them in
+     the (forced) text colour. */
+  @media (forced-colors: active) {
+    .sl-spinner-pixel { forced-color-adjust: none; }
+  }
+
+  /* Skeleton: placeholder shapes in --sl-line, always aria-hidden. Text is a
+     column of bars, each centred in a 1.5em line box, so N lines take the
+     room of N lines of body text; the last of several is shorter. A soft band
+     of ink sweeps across each shape from the inline start, and rests out of
+     sight with motion off. The transparent outline is what forced colours
+     paint, so the shapes stay visible there. */
+  .sl-skeleton { display: block; inline-size: var(--sl-skeleton-width, auto); }
+  .sl-skeleton[data-variant="text"] { display: grid; }
+  .sl-skeleton-line,
+  .sl-skeleton[data-variant="block"],
+  .sl-skeleton[data-variant="circle"] {
+    position: relative;
+    overflow: hidden;
+    background: var(--sl-line);
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+  .sl-skeleton-line {
+    --sl-skeleton-bar: var(--sl-skeleton-height, .8em);
+    block-size: var(--sl-skeleton-bar);
+    margin-block: max(0px, calc((1.5em - var(--sl-skeleton-bar)) / 2));
+    border-radius: var(--sl-radius-small);
+  }
+  .sl-skeleton-line:last-child:not(:first-child) { inline-size: 60%; }
+  .sl-skeleton[data-variant="block"] { block-size: var(--sl-skeleton-height, 64px); border-radius: var(--sl-radius); }
+  .sl-skeleton[data-variant="circle"] {
+    flex-shrink: 0;
+    inline-size: var(--sl-skeleton-width, 32px);
+    block-size: var(--sl-skeleton-height, auto);
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  .sl-skeleton[data-animate] .sl-skeleton-line::after,
+  .sl-skeleton[data-animate]:is([data-variant="block"], [data-variant="circle"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sl-text) 8%, transparent), transparent);
+    transform: translateX(-100%);
+    animation: sl-skeleton-sweep 1.6s var(--sl-ease-in-out) infinite;
+  }
+  [dir="rtl"] .sl-skeleton[data-animate] .sl-skeleton-line::after,
+  [dir="rtl"] .sl-skeleton[data-animate]:is([data-variant="block"], [data-variant="circle"])::after { animation-direction: reverse; }
+  @keyframes sl-skeleton-sweep { to { transform: translateX(100%); } }
+
+  /* Shimmer: muted text with a band of full text colour sweeping across it
+     from the inline start, painted through background-clip: text. `color`
+     stays --sl-muted, so contrast checks and fallbacks read a colour that
+     holds 4.5:1; only the fill is transparent. With motion reduced there is
+     no sweep, so the gradient goes and the text is plain muted, painted in
+     its own colour; forced colours drop the effect the same way. Inactive,
+     the span adds no style at all. */
+  .sl-shimmer[data-active] {
+    color: var(--sl-muted);
+    background-image: linear-gradient(90deg, var(--sl-muted) 40%, var(--sl-text) 50%, var(--sl-muted) 60%);
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: sl-shimmer var(--sl-shimmer-duration, 2000ms) linear infinite;
+  }
+  [dir="rtl"] .sl-shimmer[data-active] { animation-direction: reverse; }
+  @keyframes sl-shimmer { to { background-position: 0 0; } }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .sl-shimmer[data-active] { background: none; -webkit-text-fill-color: currentColor; }
+  }
+
+  /* EmptyState: a quiet, centred column. The default mark is a 3×2 grid of
+     slanted pixels in hairline colours: two filled, an empty slot, and the lit
+     pixel that belongs in it waiting above. A custom icon inherits the muted
+     colour. The title is in the text colour, the description muted, the
+     actions a centred row. The grid and the row are logical, so RTL mirrors
+     them. Forced colours keep the pixels in the text colour. */
+  .sl-empty-state {
+    --sl-empty-state-pixel: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    padding: var(--sl-space-2xl) var(--sl-space-xl);
+    text-align: center;
+  }
+  .sl-empty-state[data-size="sm"] { --sl-empty-state-pixel: 7px; gap: var(--sl-space-2xs); padding: var(--sl-space-lg) var(--sl-space-md); }
+  .sl-empty-state-icon { display: flex; justify-content: center; margin-block-end: var(--sl-space-sm); color: var(--sl-muted); }
+  .sl-empty-state[data-size="sm"] .sl-empty-state-icon { margin-block-end: var(--sl-space-2xs); }
+  .sl-empty-state-mark {
+    display: grid;
+    grid-template-columns: repeat(3, var(--sl-empty-state-pixel));
+    grid-template-rows: repeat(2, var(--sl-empty-state-pixel));
+    gap: calc(var(--sl-empty-state-pixel) * .3);
+  }
+  .sl-empty-state-pixel {
+    grid-row: 2;
+    border-radius: calc(var(--sl-empty-state-pixel) / 4);
+    background: var(--sl-line-strong);
+    transform: var(--sl-slant);
+  }
+  .sl-empty-state-pixel[data-lit] { grid-area: 1 / 3; background: var(--sl-accent); }
+  .sl-empty-state-pixel[data-hollow] { grid-column: 3; background: transparent; box-shadow: inset 0 0 0 1px var(--sl-line-strong); }
+  .sl-empty-state-title { margin: 0; font-size: var(--sl-font-size-lg); font-weight: 600; line-height: 1.4; color: var(--sl-text); }
+  .sl-empty-state[data-size="sm"] .sl-empty-state-title { font-size: var(--sl-font-size-md); }
+  .sl-empty-state-description { max-inline-size: 42ch; font-size: var(--sl-font-size-md); line-height: 1.5; color: var(--sl-muted); }
+  .sl-empty-state[data-size="sm"] .sl-empty-state-description { font-size: var(--sl-font-size-sm); }
+  .sl-empty-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sl-space-sm); margin-block-start: var(--sl-space-sm); }
+  .sl-empty-state[data-size="sm"] .sl-empty-state-actions { margin-block-start: var(--sl-space-2xs); }
+  @media (forced-colors: active) {
+    .sl-empty-state-pixel { forced-color-adjust: none; background: CanvasText; }
+    .sl-empty-state-pixel[data-hollow] { background: transparent; box-shadow: inset 0 0 0 1px CanvasText; }
+  }
+
+  /* Countdown: mono digits, two to a group, with a colon of two slanted
+     pixels between groups. The digits run left to right in every direction,
+     as times do in RTL scripts; the timer itself is inline content, so it
+     sits at the inline start. A group that changes re-enters with a short
+     drop, which motion-off leaves out. At zero (data-done) and while paused
+     the digits turn muted, which still holds 4.5:1; counting up, it is never
+     done, and turns muted only while paused. Forced colours keep the colon in
+     the text colour. */
+  .sl-countdown {
+    display: inline-flex;
+    align-items: center;
+    color: var(--sl-text);
+    font: 600 var(--sl-font-size-2xl)/1.1 var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+    white-space: nowrap;
+  }
+  .sl-countdown[data-size="sm"] { font-size: var(--sl-font-size-lg); font-weight: 500; line-height: 1.4; letter-spacing: 0; }
+  .sl-countdown[data-size="lg"] { font-size: calc(var(--sl-font-size-2xl) * 1.6); }
+  .sl-countdown:is([data-done], [data-paused]) { color: var(--sl-muted); }
+  .sl-countdown-digits { display: inline-flex; align-items: center; direction: ltr; }
+  .sl-countdown-group { display: inline-block; min-inline-size: 2ch; text-align: center; animation: sl-countdown-tick var(--sl-duration-base) var(--sl-ease-out); }
+  .sl-countdown-separator { display: inline-flex; flex-direction: column; gap: .2em; padding-inline: .16em; }
+  .sl-countdown-pixel {
+    inline-size: max(2px, .14em);
+    block-size: max(2px, .14em);
+    border-radius: 1px;
+    background: var(--sl-muted);
+    transform: var(--sl-slant);
+  }
+  @keyframes sl-countdown-tick { from { opacity: .4; transform: translateY(-.12em); } }
+  @media (forced-colors: active) {
+    .sl-countdown-pixel { forced-color-adjust: none; background: CanvasText; }
+  }
+
+  /* ErrorSummary: a panel in the danger tone, as Alert's danger tone looks: a
+     danger border on the danger -soft background, with every line of text in
+     --sl-text (on Paper, the danger colour itself would not hold 4.5:1 on its
+     soft tint). A slanted danger pixel leads the heading; the list and the
+     description line up with the heading's text; the links are underlined in
+     the danger colour, thicker on hover. Focus moved to it by keyboard shows
+     the ring around the panel. */
+  .sl-error-summary {
+    --sl-error-summary-indent: calc(8px + var(--sl-space-sm));
+    padding: var(--sl-space-md) var(--sl-space-lg);
+    border: 1px solid var(--sl-danger);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-danger-soft);
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-md);
+    line-height: 1.5;
+  }
+  .sl-error-summary-head { display: flex; align-items: center; gap: var(--sl-space-sm); }
+  .sl-error-summary-title { margin: 0; font-size: var(--sl-font-size-lg); font-weight: 600; line-height: 1.4; color: var(--sl-text); }
+  .sl-error-summary-description { margin-block-start: var(--sl-space-2xs); padding-inline-start: var(--sl-error-summary-indent); }
+  .sl-error-summary-list {
+    display: grid;
+    gap: var(--sl-space-2xs);
+    margin: var(--sl-space-xs) 0 0;
+    padding: 0;
+    padding-inline-start: var(--sl-error-summary-indent);
+    list-style: none;
+  }
+  .sl-error-summary-link {
+    color: var(--sl-text);
+    font-weight: 500;
+    text-decoration-line: underline;
+    text-decoration-color: var(--sl-danger);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+  .sl-error-summary-link:hover { text-decoration-thickness: 2px; }
+  .sl-error-summary-link:focus-visible { border-radius: 2px; }
+  /* end ErrorSummary */
+
+  /* SaveStatus: one line that never changes width. The mark sits in a fixed
+     square in the state's tone (a check, the Spinner, the accent pixel, a
+     warning or danger icon). The line is one grid cell holding every state's
+     label stacked, the others hidden, so it is as wide as the longest; the
+     time and the Retry keep their room in every state, Retry hidden outside
+     error and offline. The calm states read muted, the ones that need the
+     reader in --sl-text. The time follows a slanted pixel of a separator. */
+  .sl-save-status {
+    --sl-save-status-mark: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    min-block-size: var(--sl-control-sm);
+    border-radius: var(--sl-radius-small);
+    color: var(--sl-muted);
+    font-size: var(--sl-font-size-md);
+    line-height: 1.4;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .sl-save-status[data-size="sm"] { --sl-save-status-mark: 14px; gap: var(--sl-space-2xs); font-size: var(--sl-font-size-sm); }
+  .sl-save-status-mark {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: var(--sl-save-status-mark);
+    block-size: var(--sl-save-status-mark);
+    color: var(--sl-tone);
+  }
+  .sl-save-status-line { display: inline-grid; }
+  .sl-save-status-label { grid-area: 1 / 1; }
+  .sl-save-status-label:not([data-shown]) { visibility: hidden; }
+  .sl-save-status:is([data-state="unsaved"], [data-state="offline"], [data-state="conflict"], [data-state="error"]) .sl-save-status-line { color: var(--sl-text); }
+  .sl-save-status-time { display: inline-flex; align-items: center; gap: var(--sl-space-xs); font-variant-numeric: tabular-nums; }
+  .sl-save-status-separator {
+    flex-shrink: 0;
+    inline-size: 3px;
+    block-size: 3px;
+    border-radius: 1px;
+    background: currentColor;
+    transform: var(--sl-slant);
+  }
+  .sl-save-status-retry, .sl-save-status-action { display: inline-flex; align-items: center; }
+  .sl-save-status-retry:not([data-shown]) { visibility: hidden; }
+  @media (forced-colors: active) {
+    .sl-save-status-separator { forced-color-adjust: none; background: CanvasText; }
+  }
+  /* end SaveStatus */
+
+  /* Checklist: compact rows split by hairlines. The tones are only on the
+     marks (a check in success, an X in danger, a warning triangle, a muted
+     circle or Spinner for pending, a muted dash for skipped); every line of
+     text is --sl-text or --sl-muted, which hold their contrast in every
+     theme. A skipped check's label is muted. The action sits at the row's
+     inline end in its own column, made only when there is one. A group's
+     heading and count share a row over a hairline. */
+  .sl-checklist { display: flex; flex-direction: column; gap: var(--sl-space-md); color: var(--sl-text); font-size: var(--sl-font-size-md); line-height: 1.5; }
+  .sl-checklist-summary { margin: 0; color: var(--sl-muted); font-size: var(--sl-font-size-sm); font-variant-numeric: tabular-nums; }
+  .sl-checklist-group { display: flex; flex-direction: column; }
+  .sl-checklist-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sl-space-2xs) var(--sl-space-md);
+    padding-block-end: var(--sl-space-2xs);
+    border-block-end: 1px solid var(--sl-line);
+  }
+  .sl-checklist-group-label { margin: 0; color: var(--sl-text); font-size: var(--sl-font-size-md); font-weight: 600; line-height: 1.4; }
+  .sl-checklist-group-count { color: var(--sl-muted); font-size: var(--sl-font-size-sm); font-variant-numeric: tabular-nums; }
+  .sl-checklist-list { margin: 0; padding: 0; list-style: none; }
+  .sl-checklist-item {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--sl-space-sm);
+    padding-block: var(--sl-space-xs);
+  }
+  .sl-checklist-item + .sl-checklist-item { border-block-start: 1px solid var(--sl-line); }
+  .sl-checklist-mark { display: grid; place-items: center; inline-size: 16px; block-size: 1.5em; color: var(--sl-tone); }
+  .sl-checklist-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sl-space-3xs); min-inline-size: 0; }
+  .sl-checklist-label { font-weight: 500; overflow-wrap: anywhere; }
+  .sl-checklist-item[data-status="skipped"] .sl-checklist-label { color: var(--sl-muted); }
+  .sl-checklist-reason { color: var(--sl-muted); font-size: var(--sl-font-size-sm); overflow-wrap: anywhere; }
+  .sl-checklist-next { font-size: var(--sl-font-size-sm); overflow-wrap: anywhere; }
+  .sl-checklist-next-lead { font-weight: 600; }
+  .sl-checklist-evidence {
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-sm);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+    transition: text-decoration-color var(--sl-duration-base);
+  }
+  .sl-checklist-evidence:hover { text-decoration-color: currentColor; }
+  .sl-checklist-evidence:focus-visible { border-radius: 2px; }
+  .sl-checklist-action { display: flex; grid-column: 3; align-items: center; gap: var(--sl-space-xs); }
+  /* end Checklist */
+}

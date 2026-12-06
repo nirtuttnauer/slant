@@ -1,0 +1,49 @@
+/* Demo-only rules for the controls recipes; everything else comes from Slant. */
+
+/* The save button keeps its width while its label changes. */
+.rc-save { min-width: 168px; }
+/* The "show the warning again" button hugs its label instead of filling the stack column. */
+.rc-restore { justify-self: start; }
+/* A list row holding a disclosure: block, so the toggle spans the row. */
+.rc-faq-item { display: block; padding: 0; }
+
+/* Sign-up form: a column of fields, the plan's price at the end of its card,
+   the summary once the account exists, and Start over hugging its label. */
+.rc-sign-up { display: grid; gap: 14px; }
+.rc-sign-up-foot { display: grid; gap: 8px; }
+.rc-sign-up-again { justify-self: start; }
+.rc-sign-up-done { display: grid; gap: 2px; padding: 14px; border: 1px solid var(--sl-line); border-radius: var(--sl-radius-small); background: var(--sl-bg); }
+.rc-plan-price { font: 600 15px/1 var(--sl-font-mono); white-space: nowrap; }
+.rc-plan-period { font: 400 var(--sl-font-size-xs) var(--sl-font-sans); color: var(--sl-muted); }
+
+/* Filter bar: the empty state when no task matches. */
+.rc-filter-empty { margin: 0; padding: 20px 0; font-size: 13px; text-align: center; color: var(--sl-muted); border: 1px dashed var(--sl-line); border-radius: var(--sl-radius-small); }
+
+/* Schedule: date and start share a row, then duration and repeat, where the
+   card is wide enough for two; the booking once it is made, and Change
+   hugging its label. */
+.rc-schedule { display: grid; gap: 14px; }
+.rc-schedule-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); gap: 14px; align-items: start; }
+.rc-schedule-foot { display: grid; gap: 8px; }
+.rc-schedule-change { justify-self: start; }
+.rc-schedule-done { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--sl-line); border-radius: var(--sl-radius-small); background: var(--sl-bg); }
+.rc-schedule-done-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+
+/* Entry editor: the form is its own scroll area, so the action bar can stick
+   to its bottom edge on the surface under a hairline. The 4px of padding,
+   taken back by the margin, keeps focus rings inside the clip, and the scroll
+   padding keeps a focused field clear of the bar. Each link row is a label
+   beside its URL, the URL under it when the row is narrow. */
+.rc-entry { display: block; max-block-size: 560px; margin: -4px; padding: 4px 4px 0; overflow-y: auto; scroll-padding-block: 8px 112px; scrollbar-width: thin; scrollbar-color: var(--sl-line-strong) transparent; }
+.rc-entry-fields { display: grid; gap: 14px; padding-block-end: 16px; }
+.rc-entry-link { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.rc-entry-link-label { flex: 1 1 7rem; width: auto; }
+.rc-entry-link-url { flex: 2 1 11rem; min-inline-size: 0; }
+.rc-entry-bar { position: sticky; inset-block-end: 0; z-index: 1; margin-inline: -4px; padding: 10px 4px 6px; border-block-start: 1px solid var(--sl-line); background: var(--sl-surface); }
+.rc-entry-bar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.rc-entry-bar-state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-inline-size: 0; }
+.rc-entry-offline { display: inline-flex; align-items: center; gap: 6px; }
+.rc-entry-offline label { cursor: pointer; }
+.rc-entry-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+.rc-entry-note { margin: 0; }
+.rc-entry-note:not(:empty) { margin-block-start: 8px; }

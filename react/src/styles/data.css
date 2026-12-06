@@ -1,0 +1,501 @@
+/* Data: StatCard, Sparkline, BarChart, Timeline, FileList, Meter, PlanPicker, Table, Calendar, DayGrid, RangeMeter, Stat. */
+
+@layer slant {
+  /* StatCard */
+  .sl-stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-block-start: 1px solid var(--sl-line); list-style: none; }
+  .sl-stat-value { margin: 2px 0 6px; font: 600 var(--sl-font-size-2xl)/1.1 var(--sl-font-mono); letter-spacing: -.02em; }
+
+  /* Sparkline */
+  .sl-spark { display: block; overflow: visible; }
+  .sl-spark-line { fill: none; stroke: var(--sl-accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; animation: sl-draw var(--sl-duration-slower) var(--sl-ease-out); }
+  @keyframes sl-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+
+  /* BarChart: the bars. The frame, tooltip, axes and legend are the chart core (charts.css). */
+  .sl-chart-bar {
+    fill: var(--sl-chart-mark, var(--sl-line-strong));
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: sl-grow var(--sl-duration-slower) var(--sl-ease-out) both;
+    transition: fill var(--sl-duration-fast), opacity var(--sl-duration-fast);
+  }
+  /* One series lights the shown bar in the accent; several fade the other categories. */
+  .sl-chart[data-kind="bar"]:not([data-variant]) .sl-chart-group[data-shown] .sl-chart-bar { fill: var(--sl-accent); }
+  .sl-chart[data-kind="bar"][data-variant][data-showing] .sl-chart-group:not([data-shown]) .sl-chart-bar { opacity: .45; }
+  .sl-chart-bar[data-cursor] { stroke: var(--sl-text); stroke-width: 1px; }
+  @keyframes sl-grow { from { transform: scaleY(0); } }
+
+  /* Timeline */
+  .sl-timeline { margin: 0; padding: 0; list-style: none; }
+  .sl-timeline-item { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; padding: 0 0 14px; }
+  .sl-timeline-item:not(:last-child)::before { content: ''; position: absolute; inset-block: 14px 0; inset-inline-start: 6px; width: 1px; background: var(--sl-line-strong); }
+  .sl-timeline-node { width: 10px; height: 10px; margin-block-start: 4px; margin-inline-start: 1px; --sl-pop-transform: var(--sl-slant); border: 1.5px solid var(--sl-line-strong); border-radius: 2px; transform: var(--sl-slant); transition: background var(--sl-duration-slow), border-color var(--sl-duration-slow); }
+  .sl-timeline-item[data-done] .sl-timeline-node { border-color: var(--sl-accent); background: var(--sl-accent); }
+  .sl-timeline-item[data-fresh] .sl-timeline-node { animation: sl-pop var(--sl-duration-slower) var(--sl-ease-out); }
+  .sl-timeline-title { display: block; font-size: var(--sl-font-size-md); font-weight: 500; }
+  .sl-timeline-meta { display: block; font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  .sl-timeline-item:not([data-done]) .sl-timeline-title { color: var(--sl-muted); }
+  .sl-timeline-time { font: var(--sl-font-size-xs)/1.8 var(--sl-font-mono); color: var(--sl-muted); white-space: nowrap; }
+  /* Horizontal: equal columns that never scroll, the node on top, the connector
+     along the inline axis from one node to the next, the text under it. All
+     logical, so under RTL the steps run from the right. */
+  .sl-timeline[data-orientation="horizontal"] { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+  .sl-timeline[data-orientation="horizontal"] .sl-timeline-item { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; padding: 0; padding-inline-end: var(--sl-space-md); }
+  .sl-timeline[data-orientation="horizontal"] .sl-timeline-item:not(:last-child)::before { inset-block: 5px auto; inset-inline: 15px 3px; width: auto; height: 1px; }
+  .sl-timeline[data-orientation="horizontal"] .sl-timeline-node { margin-block-start: 0; }
+  .sl-timeline[data-orientation="horizontal"] .sl-timeline-body { overflow-wrap: anywhere; }
+  .sl-timeline[data-orientation="horizontal"] .sl-timeline-time { white-space: normal; }
+
+  /* FileList */
+  .sl-files { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .sl-file { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px; border: 1px solid transparent; border-radius: var(--sl-radius-small); transition: border-color var(--sl-duration-base); }
+  .sl-file[data-status="failed"] { border-color: color-mix(in srgb, var(--sl-danger) 45%, var(--sl-line)); }
+  .sl-file-type { display: grid; place-items: center; height: 38px; border: 1px solid var(--sl-line-strong); border-radius: var(--sl-radius-small); background: var(--sl-bg); font: 600 10px/1 var(--sl-font-mono); letter-spacing: .04em; color: var(--sl-muted); }
+  .sl-file-body { display: grid; gap: 4px; min-width: 0; }
+  .sl-file-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  /* The name takes the free space, so Retry and remove sit together at the end. */
+  .sl-file-name { overflow: hidden; margin-inline-end: auto; font-size: var(--sl-font-size-md); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+  /* The remove ×: a small ghost button, muted until hovered, its height
+     tucked into the row's so adding it doesn't push the status line down. */
+  .sl-file-remove { flex-shrink: 0; margin-block: calc(-1 * var(--sl-space-xs)); margin-inline-end: calc(-1 * var(--sl-space-2xs)); color: var(--sl-muted); }
+  .sl-file-remove:hover { color: var(--sl-text); }
+  .sl-file-meta { font: var(--sl-font-size-xs)/1.4 var(--sl-font-mono); color: var(--sl-muted); }
+  .sl-file[data-status="failed"] .sl-file-meta { color: var(--sl-danger); }
+
+  /* Meter */
+  .sl-meter[data-variant="bar"] { height: 4px; overflow: hidden; border-radius: 99px; background: var(--sl-surface-2); }
+  .sl-meter-fill { display: block; height: 100%; border-radius: inherit; background: var(--sl-tone, var(--sl-accent)); transition: width var(--sl-duration-base) linear; }
+  .sl-meter[data-variant="pixels"] { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; }
+  .sl-meter-cell { aspect-ratio: 1 / 1.6; border-radius: 2px; background: var(--sl-surface-2); transform: var(--sl-slant); transition: background var(--sl-duration-slow); }
+  .sl-meter-cell[data-lit] { background: var(--sl-tone, var(--sl-accent)); }
+
+  /* PlanPicker: RadioGroup's cards draw the plans; only the price is its own. */
+  .sl-plan-price { font: 600 15px/1 var(--sl-font-mono); white-space: nowrap; }
+  .sl-plan-period { font-size: var(--sl-font-size-xs); font-weight: 400; color: var(--sl-muted); }
+
+  /* Table */
+  .sl-table { overflow-x: auto; }
+  .sl-table-inner { width: 100%; border-collapse: collapse; font-size: var(--sl-font-size-md); }
+  .sl-table-header { padding: 0 0 8px; border-block-end: 1px solid var(--sl-line); text-align: start; }
+  .sl-table-header[data-numeric], .sl-table-cell[data-numeric] { text-align: end; }
+  .sl-table-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sl-muted);
+    font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  /* aria-sort is only on sortable headers, whose label is a button. */
+  .sl-table-header[aria-sort] .sl-table-sort:hover, .sl-table-header[aria-sort="ascending"] .sl-table-sort, .sl-table-header[aria-sort="descending"] .sl-table-sort { color: var(--sl-text); }
+  .sl-table-sort-icon { opacity: .5; }
+  .sl-table-header[aria-sort="ascending"] .sl-table-sort-icon, .sl-table-header[aria-sort="descending"] .sl-table-sort-icon { opacity: 1; color: var(--sl-accent); }
+  .sl-table-cell { padding: 8px 0; border-block-end: 1px solid var(--sl-line); }
+  .sl-table-row:last-child .sl-table-cell { border-block-end: 0; }
+  /* Selection: a narrow checkbox column, and the accent-soft background on a
+     selected row. Selectable tables pad their outer edges so that background
+     doesn't run into the text. */
+  .sl-table-select { inline-size: 0; padding-inline: var(--sl-space-sm); white-space: nowrap; vertical-align: middle; }
+  .sl-table[data-selectable] .sl-table-header:last-child, .sl-table[data-selectable] .sl-table-cell:last-child { padding-inline-end: var(--sl-space-sm); }
+  .sl-table-check { display: block; inline-size: 14px; block-size: 14px; accent-color: var(--sl-accent); cursor: pointer; }
+  .sl-table-check:disabled { cursor: default; opacity: var(--sl-disabled-opacity); }
+  .sl-table-row[data-selected] { background: var(--sl-accent-soft); color: var(--sl-text); }
+  /* Expandable rows: a narrow toggle column whose chevron turns down while the
+     row is open, and the detail row under it, one cell wide, sharing the row's
+     bottom line. */
+  .sl-table-expand-cell { inline-size: 0; padding-inline: 0 var(--sl-space-xs); white-space: nowrap; vertical-align: middle; }
+  .sl-table[data-selectable] .sl-table-expand-cell { padding-inline-start: 0; }
+  .sl-table-expand {
+    display: grid;
+    place-items: center;
+    inline-size: 20px;
+    block-size: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sl-radius-small);
+    background: transparent;
+    color: var(--sl-muted);
+    transition: color var(--sl-duration-fast), background var(--sl-duration-fast);
+  }
+  .sl-table-expand:hover, .sl-table-expand[aria-expanded="true"] { color: var(--sl-text); }
+  .sl-table-expand:hover { background: var(--sl-surface-2); }
+  .sl-table-expand-icon { transition: transform var(--sl-duration-fast) var(--sl-ease-out); }
+  .sl-table-expand[aria-expanded="true"] .sl-table-expand-icon { transform: rotate(90deg); }
+  [dir="rtl"] .sl-table-expand-icon { transform: scaleX(-1); }
+  [dir="rtl"] .sl-table-expand[aria-expanded="true"] .sl-table-expand-icon { transform: scaleX(-1) rotate(90deg); }
+  .sl-table-row[data-expanded] > .sl-table-cell { border-block-end: 0; }
+  .sl-table-detail-cell { padding: 0 0 var(--sl-space-md); border-block-end: 1px solid var(--sl-line); }
+  .sl-table-detail:last-child > .sl-table-detail-cell { border-block-end: 0; }
+  /* The details start under the first column: past the toggle (20px and its
+     gap) and, in a selectable table, the checkbox (14px and its padding). */
+  .sl-table-detail-cell { padding-inline: calc(20px + var(--sl-space-xs)) var(--sl-space-sm); }
+  .sl-table[data-selectable] .sl-table-detail-cell { padding-inline-start: calc(14px + 2 * var(--sl-space-sm) + 20px + var(--sl-space-xs)); }
+  /* Group bands: each band's heading row, its name with a slanted pixel and its
+     count after it, over a hairline. */
+  .sl-table-group-header { padding: var(--sl-space-lg) 0 var(--sl-space-xs); border-block-end: 1px solid var(--sl-line); font-size: var(--sl-font-size-md); font-weight: 600; text-align: start; }
+  .sl-table[data-selectable] .sl-table-group-header { padding-inline: var(--sl-space-sm); }
+  .sl-table-group-name::before { content: ''; display: inline-block; inline-size: 6px; block-size: 6px; margin-inline-end: var(--sl-space-xs); border-radius: 1px; background: var(--sl-line-strong); vertical-align: .1em; transform: var(--sl-slant); }
+  .sl-table-group-count { margin-inline-start: var(--sl-space-2xs); font: 400 var(--sl-font-size-xs)/1 var(--sl-font-mono); color: var(--sl-muted); }
+  /* Stacked records (layout="stack"). The wrapper is the container, and below
+     36rem every row becomes a record: the checkbox and the toggle on its top
+     line, then each cell as its column's label beside its value. The header
+     row turns into a wrapping strip of the sort buttons; the other headers
+     stay for screen readers only. Child combinators keep a table nested in a
+     detail row out of it. */
+  .sl-table[data-layout="stack"] { container: sl-table / inline-size; }
+  .sl-table-cell-label { display: none; }
+  @container sl-table (max-width: 36rem) {
+    .sl-table[data-layout="stack"] > .sl-table-inner,
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-head,
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body,
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > :is(.sl-table-detail, .sl-table-group-row),
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > * > :is(.sl-table-detail-cell, .sl-table-group-header) { display: block; }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-head > .sl-table-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sl-space-xs) var(--sl-space-md);
+      padding-block-end: var(--sl-space-sm);
+      border-block-end: 1px solid var(--sl-line);
+    }
+    .sl-table[data-layout="stack"][data-selectable] > .sl-table-inner > .sl-table-head > .sl-table-head-row { padding-inline: var(--sl-space-sm); }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-head > * > .sl-table-header { display: block; inline-size: auto; padding: 0; border: 0; }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-head > * > .sl-table-expand-cell { display: none; }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-head > * > .sl-table-header:not([aria-sort], .sl-table-select) {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > .sl-table-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--sl-space-xs);
+      padding-block: var(--sl-space-sm);
+      border-block-end: 1px solid var(--sl-line);
+    }
+    .sl-table[data-layout="stack"][data-selectable] > .sl-table-inner > .sl-table-body > .sl-table-row,
+    .sl-table[data-layout="stack"][data-selectable] > .sl-table-inner > .sl-table-body > * > .sl-table-group-header { padding-inline: var(--sl-space-sm); }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > .sl-table-row:is(:last-child, [data-expanded]) { border-block-end: 0; }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > .sl-table-row > .sl-table-cell {
+      display: grid;
+      flex: 1 0 100%;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      align-items: baseline;
+      column-gap: var(--sl-space-md);
+      padding: var(--sl-space-3xs) 0;
+      border: 0;
+      text-align: start;
+    }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > .sl-table-row > .sl-table-cell:is(.sl-table-select, .sl-table-expand-cell) {
+      display: block;
+      flex: none;
+      inline-size: auto;
+      padding: 0 0 var(--sl-space-2xs);
+    }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > .sl-table-row > .sl-table-expand-cell:empty { display: none; }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > .sl-table-row > .sl-table-cell > .sl-table-cell-label {
+      display: block;
+      font: 500 var(--sl-font-size-xs)/1.8 var(--sl-font-mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--sl-muted);
+      overflow-wrap: anywhere;
+    }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > .sl-table-row[data-selected] > .sl-table-cell > .sl-table-cell-label { color: var(--sl-text); }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > .sl-table-row > .sl-table-cell > .sl-table-cell-value { min-inline-size: 0; overflow-wrap: anywhere; }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > .sl-table-detail { border-block-end: 1px solid var(--sl-line); }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > .sl-table-detail:last-child { border-block-end: 0; }
+    .sl-table[data-layout="stack"] > .sl-table-inner > .sl-table-body > .sl-table-detail > .sl-table-detail-cell { padding-inline: 0; border: 0; }
+    .sl-table[data-layout="stack"][data-selectable] > .sl-table-inner > .sl-table-body > .sl-table-detail > .sl-table-detail-cell { padding-inline: var(--sl-space-sm); }
+  }
+
+  /* Calendar */
+  .sl-calendar-head { display: flex; align-items: center; justify-content: space-between; margin-block-end: var(--sl-space-sm); }
+  /* Previous sits at the inline start, so under RTL its chevron points right. */
+  [dir="rtl"] .sl-calendar .sl-calendar-chevron { transform: scaleX(-1); }
+  .sl-calendar-grid { display: grid; gap: var(--sl-space-3xs); }
+  .sl-calendar-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sl-space-3xs); }
+  .sl-calendar-weekday { padding: var(--sl-space-2xs) 0; font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono); text-align: center; color: var(--sl-muted); }
+  .sl-calendar-day {
+    width: 100%;
+    aspect-ratio: 1;
+    max-height: 36px;
+    border: 0;
+    border-radius: var(--sl-radius-small);
+    background: transparent;
+    color: var(--sl-text);
+    font: var(--sl-font-size-md)/1 var(--sl-font-mono);
+    transition: background var(--sl-duration-fast);
+  }
+  .sl-calendar-day:hover { background: var(--sl-surface-2); }
+  .sl-calendar-day[data-outside] { color: var(--sl-muted); }
+  .sl-calendar-day[data-today] { box-shadow: inset 0 0 0 1px var(--sl-line-strong); }
+  .sl-calendar-day[data-between] { border-radius: 0; background: var(--sl-accent-soft); }
+  .sl-calendar-day[data-edge] { background: var(--sl-accent); color: var(--sl-accent-text); }
+  /* Outside min and max, or isDateDisabled: dimmed, still focusable, never picked. */
+  .sl-calendar-day[aria-disabled="true"] { opacity: var(--sl-disabled-opacity); cursor: default; }
+  .sl-calendar-day[aria-disabled="true"]:not([data-edge], [data-between]):hover { background: transparent; }
+
+  /* StatCard target */
+  .sl-stat-target { display: grid; gap: var(--sl-space-xs); margin-block-start: var(--sl-space-sm); }
+  .sl-stat-target-bar { block-size: 4px; overflow: hidden; border-radius: var(--sl-radius-full); background: var(--sl-line); }
+  .sl-stat-target-fill { display: block; block-size: 100%; border-radius: inherit; background: var(--sl-accent); transition: inline-size var(--sl-duration-slow) var(--sl-ease-out), background var(--sl-duration-slow); }
+  .sl-stat-target[data-met] .sl-stat-target-fill { background: var(--sl-success); }
+  .sl-stat-target-caption { margin: 0; font: var(--sl-font-size-xs)/1.4 var(--sl-font-mono); color: var(--sl-muted); font-variant-numeric: tabular-nums; }
+
+  /* DayGrid */
+  .sl-day-grid { position: relative; min-width: 0; }
+  /* One track for the weekday names, then one per week. The rows and the month
+     line are subgrids, so every row shares the same columns. A long range
+     scrolls; the padding gives the focus ring room inside the scroller, and the
+     margin hands it back so the grid lines up with the text around it. */
+  .sl-day-grid-grid {
+    display: grid;
+    grid-template-columns: max-content repeat(var(--sl-day-grid-weeks, 1), minmax(10px, 16px));
+    gap: 3px;
+    margin: calc(-1 * var(--sl-space-xs));
+    padding: var(--sl-space-xs);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .sl-day-grid-months, .sl-day-grid-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+  /* Before subgrid (Chrome 117), each row repeats the tracks itself, with a
+     fixed track for the weekday names so the rows still line up. */
+  @supports not (grid-template-columns: subgrid) {
+    .sl-day-grid-grid, .sl-day-grid-months, .sl-day-grid-row { grid-template-columns: 3em repeat(var(--sl-day-grid-weeks, 1), minmax(10px, 16px)); }
+    .sl-day-grid-months, .sl-day-grid-row { column-gap: 3px; }
+  }
+  .sl-day-grid-months { min-block-size: 14px; }
+  .sl-day-grid-month, .sl-day-grid-weekday { font: 10px/1 var(--sl-font-mono); letter-spacing: .02em; color: var(--sl-muted); white-space: nowrap; }
+  .sl-day-grid-month { align-self: end; min-width: 0; }
+  .sl-day-grid-weekday { grid-column: 1; padding-inline-end: var(--sl-space-xs); text-align: end; }
+  .sl-day-grid-cell { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 26%; }
+  .sl-day-grid-cell[data-date] { cursor: pointer; }
+  /* The dot is a slanted pixel whose side follows the square root of the value
+     (so its area follows the value); a quiet day keeps a small, faint one. */
+  .sl-day-grid-dot {
+    inline-size: calc(36% + 44% * var(--sl-day-grid-level, 0));
+    aspect-ratio: 1;
+    border-radius: 26%;
+    background: var(--sl-tone, var(--sl-accent));
+    transform: var(--sl-slant);
+    transition: inline-size var(--sl-duration-slow) var(--sl-ease-out), background var(--sl-duration-base), transform var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-day-grid-cell[data-quiet] .sl-day-grid-dot { inline-size: 26%; background: var(--sl-line-strong); }
+  .sl-day-grid-cell[data-date]:hover .sl-day-grid-dot { transform: var(--sl-slant) scale(1.18); }
+  .sl-day-grid-cell[data-quiet]:hover .sl-day-grid-dot { background: var(--sl-muted); }
+  /* The selected day and the focus ring are slanted outlines, like the dots. */
+  .sl-day-grid-cell[aria-selected="true"]::before,
+  .sl-day-grid-cell:focus-visible::after { content: ''; position: absolute; border-radius: 30%; transform: var(--sl-slant); pointer-events: none; }
+  .sl-day-grid-cell[aria-selected="true"]::before { inset: -1.5px; border: 1.5px solid var(--sl-text); }
+  .sl-day-grid-cell:focus-visible { z-index: 1; outline: none; }
+  .sl-day-grid-cell:focus-visible::after { inset: -4.5px; border: var(--sl-focus-ring-width) solid var(--sl-accent); }
+  .sl-day-grid-summary { margin: var(--sl-space-md) 0 0; font-size: var(--sl-font-size-sm); line-height: 1.5; color: var(--sl-muted); }
+  /* Over the hovered or focused day; left and top are measured, so physical. */
+  .sl-day-grid-tip {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    gap: 6px;
+    padding: 3px 7px;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    box-shadow: var(--sl-shadow-sm);
+    font: 500 var(--sl-font-size-xs)/1.4 var(--sl-font-mono);
+    color: var(--sl-text);
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - 6px));
+  }
+  .sl-day-grid-tip[data-align="left"] { transform: translate(0, calc(-100% - 6px)); }
+  .sl-day-grid-tip[data-align="right"] { transform: translate(-100%, calc(-100% - 6px)); }
+  .sl-day-grid-tip-date { color: var(--sl-muted); }
+
+  /* RangeMeter */
+  .sl-range-meter { display: grid; gap: var(--sl-space-xs); min-inline-size: 0; }
+  /* The readout rides between two spacers that share the free space in the
+     ratio of the value (--sl-range-meter-at, 0–1), so it follows the peak, never
+     leaves the meter, and mirrors with the flex row under RTL. */
+  .sl-range-meter-head { display: flex; }
+  .sl-range-meter-head::before, .sl-range-meter-head::after { content: ''; transition: flex-grow var(--sl-duration-slow) var(--sl-ease-out); }
+  .sl-range-meter-head::before { flex-grow: var(--sl-range-meter-at, 0); }
+  .sl-range-meter-head::after { flex-grow: calc(1 - var(--sl-range-meter-at, 0)); }
+  .sl-range-meter-value {
+    flex: none;
+    padding: 1px 7px;
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-tone-soft);
+    /* A fifth of the way to the text colour, so it holds 4.5:1 on Paper too. */
+    color: color-mix(in srgb, var(--sl-tone) 80%, var(--sl-text));
+    font: 600 var(--sl-font-size-sm)/1.5 var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    /* "34 min" keeps its own order inside an RTL layout. */
+    unicode-bidi: plaintext;
+  }
+  .sl-range-meter-ruler { display: flex; align-items: flex-end; justify-content: space-between; block-size: 32px; padding-inline: 3px; }
+  /* A hairline leaning 9° from its foot, as the slanted pixel does. */
+  .sl-range-meter-tick {
+    flex: none;
+    inline-size: 2px;
+    border-radius: 1px;
+    background: var(--sl-line-strong);
+    transform: var(--sl-slant);
+    transform-origin: 50% 100%;
+    transition: height var(--sl-duration-slow) var(--sl-ease-out), background-color var(--sl-duration-slow);
+  }
+  .sl-range-meter-tick[data-lit] { background: var(--sl-tone); }
+
+  /* Stat */
+  .sl-figure { display: grid; align-content: start; gap: var(--sl-space-xs); min-inline-size: 0; margin: 0; list-style: none; }
+  .sl-figure-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sl-space-2xs) 3px; }
+  /* No leading, so the figure's baseline lines up with the badge's. */
+  .sl-figure-value { font: 600 calc(var(--sl-font-size-2xl) * 1.5)/1 var(--sl-font-mono); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--sl-text); }
+  .sl-figure-unit { font: 500 var(--sl-font-size-lg)/1 var(--sl-font-mono); color: var(--sl-muted); }
+  .sl-figure-badge { display: inline-flex; margin-inline-start: var(--sl-space-xs); }
+  .sl-figure[data-size="md"] .sl-figure-value { font-size: var(--sl-font-size-2xl); letter-spacing: -.02em; }
+  .sl-figure[data-size="md"] .sl-figure-unit { font-size: var(--sl-font-size-sm); }
+  .sl-figure[data-size="md"] .sl-figure-badge { margin-inline-start: var(--sl-space-2xs); }
+
+  /* RelativeTime */
+  /* Inline text in the font and colour around it. Tabular figures keep a
+     ticking "12 seconds ago" the same width from second to second, and the
+     phrase never breaks across lines. Its base direction comes from its own
+     words (plaintext), so a time in another script sits in a sentence without
+     reordering it. The radius rounds the focus ring. Stale: the warning
+     colour, a fifth of the way to the text colour so it holds 4.5:1 on
+     Paper's surfaces as well as the dark themes'. */
+  .sl-relative-time {
+    border-radius: var(--sl-radius-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    unicode-bidi: plaintext;
+  }
+  .sl-relative-time[tabindex] { cursor: default; }
+  .sl-relative-time[data-stale] { color: color-mix(in srgb, var(--sl-warning) 80%, var(--sl-text)); }
+  /* end RelativeTime */
+
+  /* BarChart horizontal, whiskers and negatives */
+  /* Every bar grows from zero: a negative one downward; lying down, rightward,
+     or leftward below zero. */
+  .sl-chart-bar[data-negative] { transform-origin: top; }
+  .sl-chart[data-orientation="horizontal"] .sl-chart-bar { transform-origin: left; animation-name: sl-bar-grow-x; }
+  .sl-chart[data-orientation="horizontal"] .sl-chart-bar[data-negative] { transform-origin: right; }
+  @keyframes sl-bar-grow-x { from { transform: scaleX(0); } }
+  /* Under bars that go both ways, the zero line is stronger than the grid. */
+  .sl-chart-zero { stroke: var(--sl-muted); stroke-width: 1px; shape-rendering: crispEdges; }
+  /* A whisker reads on every bar colour: the text colour, softened. It and the
+     value labels fade in as the bars arrive (sl-chart-fade is AreaChart's, in charts.css). */
+  .sl-chart-whisker {
+    fill: none;
+    stroke: var(--sl-text);
+    stroke-opacity: .7;
+    stroke-width: 1px;
+    animation: sl-chart-fade var(--sl-duration-slow) var(--sl-ease-out) var(--sl-duration-slow) both;
+  }
+  .sl-chart-value-label {
+    fill: var(--sl-text);
+    font: 500 10px/1 var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    animation: sl-chart-fade var(--sl-duration-slow) var(--sl-ease-out) var(--sl-duration-slow) both;
+  }
+  /* A horizontal chart's names sit over their rows' hover targets and let the pointer through. */
+  .sl-chart-row-label { pointer-events: none; }
+  /* end BarChart horizontal, whiskers and negatives */
+
+  /* Meter thresholds and estimated */
+  /* A threshold is a hairline across the bar, standing 3px past it on both
+     sides, at its share of the track (--sl-meter-at, set by the component). */
+  .sl-meter[data-variant="bar"][data-thresholds] { position: relative; overflow: visible; margin-block: 3px; }
+  .sl-meter-threshold {
+    position: absolute;
+    inset-block: -3px;
+    inset-inline-start: var(--sl-meter-at, 0%);
+    inline-size: 1px;
+    margin-inline-start: -.5px;
+    background: var(--sl-line-strong);
+  }
+  /* In pixels, the cell that starts at a threshold gets a hairline in the gap
+     before it; a threshold at the very end marks the last cell's far side. */
+  .sl-meter-cell[data-threshold-start], .sl-meter-cell[data-threshold-end] { position: relative; }
+  .sl-meter-cell[data-threshold-start]::before, .sl-meter-cell[data-threshold-end]::after {
+    content: '';
+    position: absolute;
+    inset-block: -3px;
+    inline-size: 1px;
+    background: var(--sl-line-strong);
+  }
+  .sl-meter-cell[data-threshold-start]::before { inset-inline-start: -2px; }
+  .sl-meter-cell[data-threshold-end]::after { inset-inline-end: -2px; }
+  /* Estimated: the fill (or each lit pixel) hatched in the tone over its soft tint. */
+  .sl-meter[data-estimated] .sl-meter-fill,
+  .sl-meter[data-estimated] .sl-meter-cell[data-lit] {
+    background: repeating-linear-gradient(-45deg, var(--sl-tone, var(--sl-accent)) 0 2px, var(--sl-tone-soft, var(--sl-accent-soft)) 2px 5px);
+  }
+  /* end Meter thresholds and estimated */
+
+  /* SegmentBar */
+  .sl-segment-bar { display: grid; gap: var(--sl-space-xs); min-inline-size: 0; }
+  .sl-segment-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sl-space-3xs) var(--sl-space-md);
+    font-size: var(--sl-font-size-sm);
+  }
+  .sl-segment-caption { font-weight: 500; color: var(--sl-text); }
+  .sl-segment-total { color: var(--sl-muted); }
+  .sl-segment-total-value, .sl-segment-value { font-family: var(--sl-font-mono); font-variant-numeric: tabular-nums; color: var(--sl-text); }
+  /* The segments sit side by side with a 2px gap of the surface between them,
+     and the track rounds the ends. Each one's flex-basis is its share; the gaps
+     shrink them all in proportion. What remains of a total is the empty track. */
+  .sl-segment-track { display: flex; gap: 2px; block-size: 10px; overflow: hidden; border-radius: 99px; }
+  .sl-segment-bar[data-size="sm"] .sl-segment-track { block-size: 6px; }
+  .sl-segment-bar[data-size="lg"] .sl-segment-track { block-size: 16px; }
+  .sl-segment {
+    flex-grow: 0;
+    flex-shrink: 1;
+    min-inline-size: 0;
+    background: var(--sl-segment-color, var(--sl-line-strong));
+    transition: flex-basis var(--sl-duration-slow) var(--sl-ease-out), opacity var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-segment-rest { flex: 1 1 0; min-inline-size: 0; background: var(--sl-surface-2); transition: background-color var(--sl-duration-fast) var(--sl-ease-out); }
+  .sl-segment[data-tone], .sl-segment-key[data-tone] { background: var(--sl-tone); }
+  /* Hovering a segment or its legend row lights both and fades the others. */
+  .sl-segment-bar[data-showing] .sl-segment:not([data-active]) { opacity: .4; }
+  .sl-segment-rest[data-active] { background: var(--sl-line-strong); }
+  .sl-segment-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sl-space-2xs) var(--sl-space-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--sl-font-size-sm);
+    color: var(--sl-muted);
+  }
+  .sl-segment-item { display: inline-flex; align-items: center; gap: var(--sl-space-xs); transition: color var(--sl-duration-fast) var(--sl-ease-out); }
+  .sl-segment-item[data-active] { color: var(--sl-text); }
+  .sl-segment-share { font-family: var(--sl-font-mono); font-variant-numeric: tabular-nums; }
+  /* The key: a slanted pixel in the segment's colour; the remainder's is the empty track, outlined. */
+  .sl-segment-key {
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 2px;
+    background: var(--sl-segment-color, var(--sl-line-strong));
+    transform: var(--sl-slant);
+  }
+  .sl-segment-key[data-remaining] { background: var(--sl-surface-2); box-shadow: inset 0 0 0 1px var(--sl-line-strong); }
+  /* end SegmentBar */
+}

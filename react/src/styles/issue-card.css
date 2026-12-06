@@ -1,0 +1,34 @@
+/* IssueCard: compact work items that retain readable metadata in narrow lanes. */
+@layer slant {
+  .sl-issue-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-inline-size: 0;
+    padding: 16px;
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius);
+    background: var(--sl-surface);
+    color: var(--sl-text);
+    overflow-wrap: anywhere;
+  }
+  .sl-issue-card-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .sl-issue-card-serial { margin-inline-end: auto; font-family: var(--sl-font-mono); font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  .sl-issue-card-priority { color: var(--sl-muted); font-size: var(--sl-font-size-sm); }
+  .sl-issue-card-title { font-size: var(--sl-font-size-lg); font-weight: 600; line-height: 1.5; }
+  .sl-issue-card-title a { color: inherit; text-decoration: none; }
+  .sl-issue-card-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .sl-issue-card-title :is(a, button):focus-visible { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); border-radius: 2px; }
+  .sl-issue-card-tags { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 0; padding: 0; }
+  .sl-issue-card-tags li { min-inline-size: 0; max-inline-size: 100%; }
+  :is(.sl-issue-card-header, .sl-issue-card-tags) .sl-badge { max-inline-size: 100%; white-space: normal; }
+  .sl-issue-card-progress { display: flex; flex-direction: column; gap: 7px; }
+  .sl-issue-card-progress-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--sl-muted); font-size: var(--sl-font-size-sm); }
+  .sl-issue-card-progress-label > :last-child { font-family: var(--sl-font-mono); font-variant-numeric: tabular-nums; }
+  .sl-issue-card-progress-track { block-size: 3px; background: var(--sl-line); overflow: hidden; }
+  .sl-issue-card-progress-track span { display: block; block-size: 100%; background: var(--sl-accent); }
+  .sl-issue-card-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .sl-issue-card-due { min-inline-size: 0; color: var(--sl-muted); font-size: var(--sl-font-size-sm); }
+  .sl-issue-card-assignee { display: flex; align-items: center; gap: 6px; min-inline-size: 0; font-size: var(--sl-font-size-sm); }
+  .sl-issue-card-extra { min-inline-size: 0; padding-block-start: 12px; border-block-start: 1px solid var(--sl-line); }
+}

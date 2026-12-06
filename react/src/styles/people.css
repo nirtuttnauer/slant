@@ -1,0 +1,193 @@
+/* People: Avatar, AvatarStack, PixelBuddy, AvatarEditor. */
+
+@layer slant {
+  /* Avatar */
+  .sl-avatar {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--sl-avatar-size, 34px);
+    height: var(--sl-avatar-size, 34px);
+    border: 2px solid var(--sl-surface);
+    border-radius: 50%;
+    background: var(--sl-surface-2);
+    font: 600 var(--sl-font-size-xs)/1 var(--sl-font-mono);
+    color: var(--sl-text);
+    animation: sl-pop var(--sl-duration-slow) var(--sl-ease-out);
+  }
+  .sl-avatar[data-tone="accent"] { background: var(--sl-accent-soft); color: var(--sl-accent); }
+  .sl-avatar[data-overflow] { color: var(--sl-muted); }
+  /* The photo sits over the initials, which show until it loads and stay if it
+     fails; once it has loaded they hide, so a transparent photo shows no letters. */
+  .sl-avatar-image { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+  .sl-avatar[data-loaded] .sl-avatar-initials { visibility: hidden; }
+  .sl-avatar-status {
+    position: absolute;
+    inset-inline-end: -1px;
+    inset-block-end: -1px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--sl-surface);
+    border-radius: 3px;
+    background: var(--sl-muted);
+    transform: var(--sl-slant);
+  }
+  .sl-avatar-status[data-status="online"] { background: var(--sl-success); }
+  .sl-avatar-status[data-status="away"] { background: var(--sl-warning); }
+
+  /* AvatarStack */
+  .sl-avatars { display: flex; margin: 0; padding: 0; padding-inline-start: 8px; list-style: none; }
+  .sl-avatars-item { display: flex; margin-inline-start: -8px; }
+
+  /* PixelBuddy */
+  /* The body's fill and ink are the identity palette's, set in the markup;
+     the ground and the motion come from the theme. Motion runs only
+     while the buddy carries data-running (on screen, tab visible, not held,
+     motion allowed), so a stopped buddy stands in its resting pose: on the
+     ground, eyes open. Each buddy starts its loops at its own --sl-buddy-phase. */
+  .sl-buddy { display: block; flex: none; overflow: visible; }
+  .sl-buddy-motion { transform-box: fill-box; transform-origin: 50% 85%; }
+  .sl-buddy-eyes, .sl-buddy-ground { transform-box: fill-box; transform-origin: center; }
+  .sl-buddy-ground { fill: var(--sl-line-strong, currentColor); opacity: .9; }
+  .sl-buddy[data-motion="working"][data-running] .sl-buddy-motion { animation: sl-buddy-float 2.4s var(--sl-ease-in-out) infinite calc(var(--sl-buddy-phase, 0) * -2.4s); }
+  .sl-buddy[data-motion="working"][data-running] .sl-buddy-ground { animation: sl-buddy-ground 2.4s var(--sl-ease-in-out) infinite calc(var(--sl-buddy-phase, 0) * -2.4s); }
+  .sl-buddy[data-motion="working"][data-running] .sl-buddy-eyes { animation: sl-buddy-blink 3.2s infinite calc(var(--sl-buddy-phase, 0) * -3.2s); }
+  /* Under a mouse, a running buddy hops with a squash and stretch and blinks once. */
+  @media (hover: hover) {
+    .sl-buddy[data-running]:hover .sl-buddy-motion { animation: sl-buddy-hop var(--sl-duration-slower) var(--sl-ease-out); }
+    .sl-buddy[data-running]:hover .sl-buddy-eyes { animation: sl-buddy-blink-once var(--sl-duration-slower); }
+  }
+  @keyframes sl-buddy-float { 50% { transform: translateY(-10%); } }
+  @keyframes sl-buddy-ground { 50% { transform: scaleX(.7); opacity: .45; } }
+  @keyframes sl-buddy-blink { 0%, 92%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
+  @keyframes sl-buddy-blink-once { 0%, 100% { transform: none; } 50% { transform: scaleY(.1); } }
+  @keyframes sl-buddy-hop {
+    0%, 100% { transform: none; }
+    18% { transform: translateY(3%) scale(1.12, .86); }
+    48% { transform: translateY(-18%) scale(.94, 1.08); }
+    78% { transform: translateY(0) scale(1.06, .94); }
+  }
+
+  /* AvatarEditor */
+  /* The preview beside the controls, wrapping above them when the row is
+     narrow (no media query: the controls claim the room first). */
+  .sl-avatar-editor { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--sl-space-xl); min-width: 0; }
+  .sl-avatar-editor-preview {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sl-space-md);
+    min-width: 0;
+    padding: var(--sl-space-xl) var(--sl-space-lg);
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius);
+    /* A recessed well with a faint dot grid: the pixel floor the buddy stands on. */
+    background: radial-gradient(circle, color-mix(in srgb, var(--sl-text) 10%, transparent) 1px, transparent 1.5px) 0 0 / 14px 14px, var(--sl-bg);
+    transition: border-radius var(--sl-duration-slow);
+  }
+  .sl-avatar-editor-stage { position: relative; padding-block-start: 14px; line-height: 0; }
+  .sl-avatar-editor-stage .sl-buddy { position: relative; }
+  /* The buddy's shadow, under its bottom edge. The lean puts that edge right of
+     centre whatever the text direction, so this one is placed physically. */
+  .sl-avatar-editor-stage::before {
+    content: '';
+    position: absolute;
+    bottom: 3%;
+    left: 22%;
+    width: 70%;
+    height: 7%;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--sl-text) 14%, transparent);
+    filter: blur(3px);
+  }
+  .sl-avatar-editor-name { max-width: 100%; font-size: var(--sl-font-size-lg); font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+  .sl-avatar-editor-controls { display: grid; flex: 999 1 300px; align-content: start; gap: var(--sl-space-lg); min-width: 0; }
+  .sl-avatar-editor-group { display: grid; gap: var(--sl-space-sm); min-width: 0; }
+  .sl-avatar-editor-group + .sl-avatar-editor-group { padding-block-start: var(--sl-space-lg); border-block-start: 1px solid var(--sl-line); }
+  .sl-avatar-editor-choices { display: flex; flex-wrap: wrap; gap: var(--sl-space-2xs); }
+  .sl-avatar-editor-choice {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sl-space-2xs);
+    min-inline-size: 58px;
+    padding: 7px 6px 6px;
+    border: 1px solid transparent;
+    border-radius: var(--sl-radius-small);
+    background: transparent;
+    color: var(--sl-muted);
+    font-size: var(--sl-font-size-xs);
+    line-height: 1.2;
+    transition: background var(--sl-duration-base), border-color var(--sl-duration-base), color var(--sl-duration-base), border-radius var(--sl-duration-slow);
+  }
+  .sl-avatar-editor-choice:hover { background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-avatar-editor-choice[aria-checked="true"] { border-color: var(--sl-accent); background: var(--sl-accent-soft); color: var(--sl-text); }
+  /* The checked mark on named options: a slanted pixel in the corner. */
+  .sl-avatar-editor-group:not([data-group="color"]) .sl-avatar-editor-choice[aria-checked="true"]::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 5px;
+    inset-inline-end: 5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--sl-accent);
+    transform: var(--sl-slant);
+  }
+  .sl-avatar-editor-group[data-group="color"] .sl-avatar-editor-choice { min-inline-size: 0; padding: 5px; }
+  .sl-avatar-editor-choice-label { white-space: nowrap; }
+  /* An option's buddy hops when the pointer reaches anywhere on the option. */
+  @media (hover: hover) {
+    .sl-avatar-editor-choice:hover .sl-buddy[data-running] .sl-buddy-motion { animation: sl-buddy-hop var(--sl-duration-slower) var(--sl-ease-out); }
+    .sl-avatar-editor-choice:hover .sl-buddy[data-running] .sl-buddy-eyes { animation: sl-buddy-blink-once var(--sl-duration-slower); }
+  }
+  .sl-avatar-editor-custom { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-sm) var(--sl-space-md); padding-block-start: var(--sl-space-2xs); }
+  .sl-avatar-editor-custom-label { display: inline-flex; align-items: center; gap: var(--sl-space-sm); font-size: var(--sl-font-size-sm); color: var(--sl-muted); cursor: pointer; }
+  .sl-avatar-editor-custom[data-active] .sl-avatar-editor-custom-label { color: var(--sl-text); }
+  /* The native colour input, drawn as a slanted swatch of the chosen fill. */
+  .sl-avatar-editor-color {
+    inline-size: 26px;
+    block-size: 26px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: 7px;
+    background: none;
+    transform: var(--sl-slant);
+    cursor: pointer;
+    appearance: none;
+  }
+  .sl-avatar-editor-color::-webkit-color-swatch-wrapper { padding: 0; }
+  .sl-avatar-editor-color::-webkit-color-swatch { border: 0; border-radius: 0; }
+  .sl-avatar-editor-color::-moz-color-swatch { border: 0; border-radius: 0; }
+  .sl-avatar-editor-custom[data-active] .sl-avatar-editor-color { border-color: var(--sl-accent); box-shadow: 0 0 0 1px var(--sl-accent); }
+  .sl-avatar-editor-hex { inline-size: 12ch; min-height: var(--sl-control-sm); padding-inline: 8px; font-size: var(--sl-font-size-sm); }
+  /* The "+N" bubble as a button: it opens the full list. */
+  .sl-avatars-more { padding: 0; transition: background var(--sl-duration-base), color var(--sl-duration-base); }
+  .sl-avatars-more:hover { color: var(--sl-text); }
+  .sl-avatars-more[aria-expanded="true"] { background: var(--sl-accent-soft); color: var(--sl-accent); }
+  /* The full list, right after the stack: one row per person. It sets a display,
+     so it restates [hidden] itself. */
+  .sl-avatars-panel { display: grid; gap: var(--sl-space-xs); margin: 0; margin-block-start: var(--sl-space-sm); padding: 0; list-style: none; animation: sl-in var(--sl-duration-slow) var(--sl-ease-out); }
+  .sl-avatars-panel[hidden] { display: none; }
+  .sl-avatars-panel-item { display: flex; align-items: center; gap: var(--sl-space-sm); min-width: 0; }
+  .sl-avatars-panel-name { overflow: hidden; font-size: var(--sl-font-size-md); text-overflow: ellipsis; white-space: nowrap; }
+  .sl-avatars-panel-status { flex-shrink: 0; font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+
+  /* Avatar tint and placeholder. A tint is a chart colour mixed softly into
+     the surface, with the initials in --sl-text, so they read in every theme.
+     Unassigned is a dashed hairline circle, unfilled, with a muted glyph. */
+  .sl-avatar[data-tint="1"] { --sl-avatar-tint: var(--sl-chart-1); }
+  .sl-avatar[data-tint="2"] { --sl-avatar-tint: var(--sl-chart-2); }
+  .sl-avatar[data-tint="3"] { --sl-avatar-tint: var(--sl-chart-3); }
+  .sl-avatar[data-tint="4"] { --sl-avatar-tint: var(--sl-chart-4); }
+  .sl-avatar[data-tint="5"] { --sl-avatar-tint: var(--sl-chart-5); }
+  .sl-avatar[data-tint] { background: color-mix(in srgb, var(--sl-avatar-tint) 24%, var(--sl-surface)); color: var(--sl-text); }
+  .sl-avatar[data-unassigned] { border: 1px dashed var(--sl-muted); background: transparent; color: var(--sl-muted); }
+  .sl-avatar-glyph { display: block; }
+  /* end Avatar tint and placeholder */
+}

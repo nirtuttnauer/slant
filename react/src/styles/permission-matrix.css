@@ -1,0 +1,14 @@
+@layer slant {
+  .sl-permission-matrix { max-inline-size: 100%; border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-surface); }
+  .sl-permission-matrix table { inline-size: 100%; border-collapse: collapse; text-align: start; font-size: var(--sl-font-size-md); }
+  .sl-permission-matrix caption { padding: var(--sl-space-lg); text-align: start; color: var(--sl-text); font-weight: 500; font-size: var(--sl-font-size-lg); }
+  .sl-permission-matrix th, .sl-permission-matrix td { padding: var(--sl-space-md) var(--sl-space-lg); border-block-start: 1px solid var(--sl-line); }
+  .sl-permission-matrix thead th { color: var(--sl-muted); background: var(--sl-surface-2); font-size: var(--sl-font-size-sm); font-weight: 400; }
+  .sl-permission-matrix tbody th { min-inline-size: 9rem; max-inline-size: 24rem; font-weight: 400; overflow-wrap: anywhere; }
+  .sl-permission-matrix thead th:not(:first-child), .sl-permission-matrix td { text-align: center; }
+  .sl-permission-matrix td { min-inline-size: 4rem; }
+  .sl-permission-matrix .sl-checkbox { display: inline-flex; vertical-align: middle; }
+  .sl-permission-state { position: relative; display: inline-flex; vertical-align: middle; color: var(--sl-muted); }
+  .sl-permission-state[data-allowed] { color: var(--sl-accent); }
+  .sl-permission-empty { margin: 0; padding: var(--sl-space-lg); color: var(--sl-muted); }
+}

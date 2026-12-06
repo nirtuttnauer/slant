@@ -1,0 +1,73 @@
+@layer slant {
+  .sl-funnel { min-inline-size: 0; }
+  .sl-funnel-steps {
+    display: grid;
+    grid-template-columns: repeat(var(--sl-funnel-columns), minmax(60px, 1fr));
+    gap: var(--sl-space-sm);
+    margin: 0;
+    padding: 0 0 var(--sl-space-xs);
+    list-style: none;
+  }
+  .sl-funnel-step {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1.5em var(--sl-funnel-height, 10rem) auto auto 1fr;
+    align-content: start;
+    min-inline-size: 0;
+    gap: 6px;
+  }
+  .sl-funnel-label {
+    grid-row: 3;
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-sm);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .sl-funnel-value {
+    grid-row: 4;
+    color: var(--sl-muted);
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-font-size-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .sl-funnel-change {
+    grid-row: 1;
+    color: var(--sl-muted);
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+  }
+  .sl-funnel-track {
+    grid-row: 2;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-surface-2);
+  }
+  .sl-funnel-fill {
+    position: absolute;
+    inset: 0;
+    transform: scaleY(var(--sl-funnel-fill));
+    transform-origin: center bottom;
+    background: var(--sl-muted);
+    opacity: .45;
+  }
+  .sl-funnel-step[data-drop] .sl-funnel-track { background: var(--sl-tone-soft); }
+  .sl-funnel-step[data-drop] .sl-funnel-fill { background: var(--sl-tone); opacity: 1; }
+  .sl-funnel-step[data-drop] .sl-funnel-change { color: var(--sl-tone); }
+  .sl-funnel-drop {
+    grid-row: 5;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    color: var(--sl-tone);
+    font-size: var(--sl-font-size-xs);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .sl-funnel-drop .sl-pixel { flex: none; }
+  .sl-funnel-empty { margin: 0; color: var(--sl-muted); font-size: var(--sl-font-size-sm); }
+}

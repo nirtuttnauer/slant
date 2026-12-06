@@ -1,0 +1,745 @@
+/* Editor: the pieces of an editing surface. Workbench frames a canvas (Flow)
+   with a Toolbar over it, an Inspector beside it and Tracks under it; LaneBoard
+   and CommandDock work inside it or alone. Each component keeps to its own
+   section, between its two markers. */
+@layer slant {
+  /* Workbench */
+  /* The root is the size container; the grid inside it is what responds, since
+     a container can't query itself. Grid areas follow the writing direction,
+     so the inspector mirrors under RTL with no extra rules. */
+  .sl-workbench { container-type: inline-size; min-inline-size: 0; color: var(--sl-text); }
+  .sl-workbench[data-variant="framed"] { overflow: hidden; border: 1px solid var(--sl-line); border-radius: var(--sl-radius-large); background: var(--sl-surface); }
+  .sl-workbench > .sl-workbench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--sl-workbench-inspector, 280px);
+    grid-template-rows: minmax(320px, 1fr) auto;
+    grid-template-areas: "canvas inspector" "tracks tracks";
+    block-size: 100%;
+  }
+  .sl-workbench[data-inspector-side="start"] > .sl-workbench-grid {
+    grid-template-columns: var(--sl-workbench-inspector, 280px) minmax(0, 1fr);
+    grid-template-areas: "inspector canvas" "tracks tracks";
+  }
+  .sl-workbench-canvas {
+    grid-area: canvas;
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-inline-size: 0;
+    min-block-size: 0;
+    background: var(--sl-bg);
+  }
+  /* The toolbar shares the canvas's cell and sits over it, sized to its content. */
+  .sl-workbench-toolbar {
+    grid-area: canvas;
+    z-index: 2;
+    align-self: start;
+    justify-self: center;
+    display: flex;
+    max-inline-size: calc(100% - 2 * var(--sl-space-sm));
+    margin: var(--sl-space-sm);
+  }
+  .sl-workbench-toolbar[data-placement="bottom"] { align-self: end; }
+  .sl-workbench-inspector {
+    grid-area: inspector;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: auto;
+    border-inline-start: 1px solid var(--sl-line);
+    background: var(--sl-surface);
+  }
+  .sl-workbench[data-inspector-side="start"] .sl-workbench-inspector { border-inline-start: 0; border-inline-end: 1px solid var(--sl-line); }
+  .sl-workbench-tracks { grid-area: tracks; min-inline-size: 0; border-block-start: 1px solid var(--sl-line); background: var(--sl-surface); }
+  /* Narrow: one column, canvas over inspector over tracks. */
+  @container (max-width: 640px) {
+    .sl-workbench[data-inspector-side] > .sl-workbench-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(280px, auto) auto auto;
+      grid-template-areas: "canvas" "inspector" "tracks";
+    }
+    .sl-workbench[data-inspector-side] .sl-workbench-inspector { border-inline: 0; border-block-start: 1px solid var(--sl-line); }
+  }
+  /* Resizable and wide: the regions sit in Splitter panes, whose handles draw
+     the hairlines, so the regions drop theirs. Each pane is a one-cell grid its
+     region fills; the stage is the canvas's cell, shared with the toolbar. */
+  .sl-workbench-split { block-size: 100%; }
+  .sl-workbench-pane { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .sl-workbench-stage { display: grid; grid-template: "canvas" minmax(0, 1fr) / minmax(0, 1fr); min-block-size: 0; }
+  .sl-workbench[data-layout="split"] :is(.sl-workbench-inspector, .sl-workbench-tracks) { grid-area: auto; border: 0; }
+  /* end Workbench */
+
+  /* Flow */
+  /* The canvas clips rather than scrolls (overflow: clip is no scroll
+     container), so focusing a node outside the view never scrolls it: the
+     viewport pans instead. The world inside it is physical, like an SVG: it
+     is placed by its top-left corner, nodes and edge labels by left and top,
+     the ports on the left and right where the edges attach, and none of it
+     mirrors under RTL. Only the controls' corner follows the direction. */
+  .sl-flow {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    min-inline-size: 0;
+    block-size: 360px;
+    background: var(--sl-bg);
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-md);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sl-flow[data-variant="framed"] { border: 1px solid var(--sl-line); border-radius: var(--sl-radius); }
+  .sl-flow[data-variant="plain"] { block-size: 100%; min-block-size: 200px; }
+  .sl-flow[data-panning] { cursor: grabbing; }
+  /* The ring sits inside, where a clipping region around the canvas can't cut it. */
+  .sl-flow:focus-visible { outline-offset: calc(var(--sl-focus-ring-width) * -1); }
+
+  /* The dot grid: tiny slanted pixels that move and scale with the view. */
+  .sl-flow-background { position: absolute; inset: 0; pointer-events: none; }
+  .sl-flow-grid-dot { fill: var(--sl-line); transform: var(--sl-slant); transform-box: fill-box; transform-origin: center; }
+
+  .sl-flow-world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+  .sl-flow-edges { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+  .sl-flow-labels, .sl-flow-nodes { position: absolute; top: 0; left: 0; }
+
+  /* Edges: a quiet line by default (the strong hairline taken halfway to
+     muted, which --sl-line-strong alone is too faint for on Paper), the
+     tone's colour with one. Animated dashes travel from `from` to `to` at a
+     constant pace (a travelling dash needs linear timing); under reduced
+     motion they stand still, dashed. */
+  .sl-flow-edge { color: color-mix(in srgb, var(--sl-muted) 50%, var(--sl-line-strong)); }
+  .sl-flow-edge[data-tone] { color: var(--sl-tone); }
+  .sl-flow-edge-path { fill: none; stroke: currentColor; stroke-width: 1.5px; stroke-linecap: round; }
+  .sl-flow-edge-arrow { fill: currentColor; stroke: currentColor; stroke-width: 1px; stroke-linejoin: round; }
+  .sl-flow-edge[data-dashed] > .sl-flow-edge-path, .sl-flow-edge[data-animated] > .sl-flow-edge-path { stroke-dasharray: 6 5; stroke-linecap: butt; }
+  .sl-flow-edge[data-animated] > .sl-flow-edge-path { animation: sl-flow-dash var(--sl-duration-slower) linear infinite; }
+  @keyframes sl-flow-dash { to { stroke-dashoffset: -11; } }
+  /* An edge's label: a small mono pill centred on the curve's middle. */
+  .sl-flow-edge-label {
+    position: absolute;
+    padding: 1px var(--sl-space-xs);
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-muted);
+    font: 500 var(--sl-font-size-xs)/1.4 var(--sl-font-mono);
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .sl-flow-edge-label[data-tone] { border-color: var(--sl-tone); }
+
+  /* Nodes: Slint panels. A tone marks the label with a slanted pixel; the
+     selected node sits on the selection pill. */
+  .sl-flow-node {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--sl-space-3xs);
+    inline-size: max-content;
+    min-inline-size: 120px;
+    max-inline-size: 240px;
+    min-block-size: var(--sl-control-lg);
+    padding: var(--sl-space-sm) var(--sl-space-md);
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius);
+    background: var(--sl-surface);
+    box-shadow: var(--sl-shadow-sm);
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-md);
+    line-height: 1.3;
+    text-align: start;
+    transition: border-color var(--sl-duration-fast) var(--sl-ease-out), background var(--sl-duration-fast) var(--sl-ease-out), box-shadow var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-flow-node:hover { border-color: var(--sl-line-strong); }
+  .sl-flow-node[data-movable] { cursor: grab; }
+  .sl-flow-node[data-dragging] { z-index: 1; cursor: grabbing; box-shadow: var(--sl-shadow-md); }
+  .sl-flow-node[aria-pressed="true"] { border-color: var(--sl-accent); background: var(--sl-accent-soft); box-shadow: inset 0 0 0 1px var(--sl-accent), var(--sl-shadow-sm); }
+  .sl-flow-node-head { display: flex; align-items: center; gap: var(--sl-space-xs); min-inline-size: 0; font-weight: 500; }
+  .sl-flow-node-pixel { flex: none; inline-size: 8px; block-size: 8px; border-radius: 2px; background: var(--sl-tone); transform: var(--sl-slant); }
+  .sl-flow-node-icon { display: inline-flex; flex: none; color: var(--sl-muted); }
+  .sl-flow-node[data-tone] .sl-flow-node-icon { color: var(--sl-tone); }
+  .sl-flow-node-label { min-inline-size: 0; overflow-wrap: anywhere; }
+  .sl-flow-node-description { color: var(--sl-muted); font-size: var(--sl-font-size-sm); overflow-wrap: anywhere; }
+  /* Ports: slanted pixels on the physical sides the edges attach to. */
+  .sl-flow-port {
+    position: absolute;
+    top: 50%;
+    inline-size: 8px;
+    block-size: 8px;
+    margin-block-start: -4px;
+    border: 1.5px solid var(--sl-line-strong);
+    border-radius: 2px;
+    background: var(--sl-bg);
+    transform: var(--sl-slant);
+    transition: border-color var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-flow-port[data-side="left"] { left: -4.5px; }
+  .sl-flow-port[data-side="right"] { right: -4.5px; }
+  .sl-flow-node[aria-pressed="true"] > .sl-flow-port { border-color: var(--sl-accent); }
+
+  /* The zoom cluster: a small Slint group in the inline-end bottom corner. */
+  .sl-flow-controls {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: var(--sl-space-sm);
+    inset-inline-end: var(--sl-space-sm);
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-surface);
+    box-shadow: var(--sl-shadow-sm);
+    cursor: default;
+  }
+  .sl-flow-control {
+    display: grid;
+    place-items: center;
+    inline-size: var(--sl-control-sm);
+    block-size: var(--sl-control-sm);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sl-muted);
+    transition: background var(--sl-duration-fast), color var(--sl-duration-fast);
+  }
+  .sl-flow-control + .sl-flow-control, .sl-flow-control + .sl-flow-zoom, .sl-flow-zoom + .sl-flow-control { border-inline-start: 1px solid var(--sl-line); }
+  .sl-flow-control:hover:not([aria-disabled="true"]) { background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-flow-control[aria-disabled="true"] { opacity: var(--sl-disabled-opacity); cursor: default; }
+  .sl-flow-control:focus-visible { outline-offset: calc(var(--sl-focus-ring-width) * -1); }
+  .sl-flow-zoom {
+    display: grid;
+    place-items: center;
+    min-inline-size: 48px;
+    padding-inline: var(--sl-space-xs);
+    color: var(--sl-text);
+    font: 500 var(--sl-font-size-xs)/1 var(--sl-font-mono);
+  }
+  /* end Flow */
+
+  /* Toolbar */
+  /* --sl-toolbar-item is an item's height, and its width when it holds only an icon. */
+  .sl-toolbar {
+    --sl-toolbar-item: var(--sl-control-md);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sl-space-3xs);
+    padding: var(--sl-space-2xs);
+    border: 1px solid var(--sl-line);
+    border-radius: calc(var(--sl-radius-small) + var(--sl-space-2xs));
+    background: var(--sl-surface);
+  }
+  .sl-toolbar[data-size="sm"] { --sl-toolbar-item: var(--sl-control-sm); }
+  .sl-toolbar[data-orientation="vertical"] { flex-direction: column; align-items: stretch; }
+  /* Floating, over a canvas: a shadow instead of the hairline. */
+  .sl-toolbar[data-variant="floating"] { border-color: transparent; box-shadow: var(--sl-shadow-md); }
+
+  .sl-toolbar-tools { position: relative; display: flex; gap: var(--sl-space-3xs); }
+  .sl-toolbar-tools[data-orientation="vertical"] { flex-direction: column; }
+  /* The selection pill. It comes first in the group, so the (positioned) tools
+     paint over it. Measured with offsetLeft/offsetTop, which are physical, so
+     its placement stays physical too. Hidden until it has a first position. */
+  .sl-toolbar-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--w);
+    height: var(--h);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--sl-accent);
+    transform: translate(var(--x), var(--y));
+    visibility: hidden;
+    pointer-events: none;
+  }
+  /* Slides only once it has a first position, so it doesn't sweep in on mount. */
+  .sl-toolbar-pill[data-ready] {
+    visibility: visible;
+    transition: transform var(--sl-duration-base) var(--sl-ease-out), width var(--sl-duration-base) var(--sl-ease-out), height var(--sl-duration-base) var(--sl-ease-out);
+  }
+
+  /* Items: square icon buttons on the control scale, ghost until hovered; one
+     with visible text grows to fit it. */
+  .sl-toolbar-item {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sl-space-xs);
+    min-inline-size: var(--sl-toolbar-item);
+    block-size: var(--sl-toolbar-item);
+    padding: 0;
+    border: 0;
+    border-radius: var(--sl-radius-small);
+    background: transparent;
+    color: var(--sl-muted);
+    font: 500 var(--sl-font-size-sm)/1 var(--sl-font-sans);
+    white-space: nowrap;
+    transition: background var(--sl-duration-fast) var(--sl-ease-out), color var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-toolbar-item[data-text] { padding-inline: var(--sl-space-sm); }
+  .sl-toolbar-item:hover:not(:disabled, [aria-checked="true"]) { background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-toolbar-item:disabled { opacity: var(--sl-disabled-opacity); }
+  .sl-toolbar-icon { display: inline-flex; flex: none; }
+  .sl-toolbar-tool[aria-checked="true"] { color: var(--sl-text); }
+  /* Until the pill has a first position (the server's HTML, the first frame),
+     the chosen tool draws its own. */
+  .sl-toolbar-tools:not(:has(> .sl-toolbar-pill[data-ready])) .sl-toolbar-tool[aria-checked="true"] {
+    background: var(--sl-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--sl-accent);
+  }
+  .sl-toolbar-button[aria-pressed="true"] { background: var(--sl-surface-2); color: var(--sl-text); box-shadow: inset 0 0 0 1px var(--sl-line-strong); }
+  .sl-toolbar-button[data-tone] .sl-toolbar-icon { color: var(--sl-tone); }
+  .sl-toolbar-button[data-tone]:hover:not(:disabled) { background: var(--sl-tone-soft); }
+
+  /* A hairline across the toolbar: upright in a row, flat in a column. */
+  .sl-toolbar-separator {
+    flex: none;
+    align-self: center;
+    inline-size: 1px;
+    block-size: calc(var(--sl-toolbar-item) - 2 * var(--sl-space-xs));
+    margin-inline: var(--sl-space-2xs);
+    background: var(--sl-line);
+  }
+  .sl-toolbar-separator[data-orientation="horizontal"] {
+    inline-size: calc(var(--sl-toolbar-item) - 2 * var(--sl-space-xs));
+    block-size: 1px;
+    margin-block: var(--sl-space-2xs);
+    margin-inline: 0;
+  }
+  /* end Toolbar */
+
+  /* Inspector */
+  /* Vertical Tabs underneath: the root, rail, tabs and pages are Tabs' own
+     elements carrying these classes as well. Tabs styles its vertical root and
+     rail with [data-orientation] at two classes' weight, so the rules for those
+     two match it with the same attribute and win by coming later (this file
+     follows navigation.css). The tablist's sliding bar stays: it runs down the
+     rail's inline-start edge, over the frame, beside the selected icon, and the
+     icon itself sits on the selection pill. */
+  .sl-inspector[data-orientation] { align-items: stretch; gap: 0; min-inline-size: 0; color: var(--sl-text); }
+  .sl-inspector[data-variant="framed"] { border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-surface); }
+  .sl-inspector-rail[data-orientation] {
+    gap: var(--sl-space-3xs);
+    padding: var(--sl-space-xs);
+    border-inline-start: 0;
+    border-inline-end: 1px solid var(--sl-line);
+  }
+  .sl-inspector-tab {
+    display: grid;
+    place-items: center;
+    inline-size: var(--sl-control-md);
+    block-size: var(--sl-control-md);
+    min-block-size: 0;
+    padding: 0;
+    border-radius: var(--sl-radius-small);
+    color: var(--sl-muted);
+    transition: background var(--sl-duration-fast), color var(--sl-duration-fast), box-shadow var(--sl-duration-fast);
+  }
+  .sl-inspector-tab[aria-selected="false"]:hover:not(:disabled) { background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-inspector-tab[aria-selected="true"] { background: var(--sl-accent-soft); color: var(--sl-text); box-shadow: inset 0 0 0 1px var(--sl-accent); }
+  /* A page scrolls inside the inspector when the root is given a height; its
+     focus ring is drawn inside, where the frame can't cover it. */
+  .sl-inspector-page { overflow: auto; outline-offset: calc(var(--sl-focus-ring-width) * -1); }
+  /* The title row is as tall as the rail's first icon with its padding on
+     both sides, so the title lines up with that icon. */
+  .sl-inspector-title {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    min-block-size: calc(var(--sl-control-md) + 2 * var(--sl-space-xs));
+    padding-inline: var(--sl-space-md);
+    border-block-end: 1px solid var(--sl-line);
+    font-size: var(--sl-font-size-md);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .sl-inspector-title::before { content: ''; flex: none; inline-size: 7px; block-size: 7px; border-radius: 1.5px; background: var(--sl-accent); transform: var(--sl-slant); }
+  .sl-inspector-section { padding: var(--sl-space-xs) var(--sl-space-md) var(--sl-space-md); }
+  .sl-inspector-section + .sl-inspector-section { border-block-start: 1px solid var(--sl-line); }
+  .sl-inspector-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sl-space-sm); min-block-size: var(--sl-control-sm); }
+  .sl-inspector-section-title { flex: 1; min-inline-size: 0; font-size: var(--sl-font-size-sm); font-weight: 600; line-height: 1.3; }
+  .sl-inspector-section-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-2xs);
+    inline-size: 100%;
+    min-block-size: var(--sl-control-sm);
+    padding: 0;
+    border: 0;
+    border-radius: var(--sl-radius-small);
+    background: transparent;
+    font-weight: inherit;
+    text-align: start;
+  }
+  .sl-inspector-chevron { flex: none; color: var(--sl-muted); transition: transform var(--sl-duration-base) var(--sl-ease-out), color var(--sl-duration-fast); }
+  .sl-inspector-section-toggle:hover > .sl-inspector-chevron { color: var(--sl-text); }
+  /* Closed, the chevron points along the line, toward the inline end. */
+  .sl-inspector-section-toggle[aria-expanded="false"] > .sl-inspector-chevron { transform: rotate(-90deg); }
+  [dir="rtl"] .sl-inspector-section-toggle[aria-expanded="false"] > .sl-inspector-chevron { transform: rotate(90deg); }
+  .sl-inspector-section-actions { display: flex; flex: none; align-items: center; gap: var(--sl-space-xs); }
+  .sl-inspector-section-body { display: grid; gap: var(--sl-space-xs); padding-block-start: var(--sl-space-xs); }
+  .sl-inspector-section-body[hidden], .sl-inspector-section-body:empty { display: none; }
+  /* Only after the user opens it (a page rises in as a whole on its own). */
+  .sl-inspector-section-body[data-animate] { animation: sl-in var(--sl-duration-slow) var(--sl-ease-out); }
+  /* Controls keep their own width in the second column; one that is 100%
+     wide (an Input) fills it, and two of those share it. */
+  .sl-inspector-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: var(--sl-space-3xs) var(--sl-space-sm);
+    min-block-size: var(--sl-control-sm);
+  }
+  .sl-inspector-row-label { min-inline-size: 0; font-size: var(--sl-font-size-sm); line-height: 1.3; color: var(--sl-muted); overflow-wrap: anywhere; }
+  .sl-inspector-row-control { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-xs); min-inline-size: 0; }
+  .sl-inspector-row-hint { grid-column: 2; font-size: var(--sl-font-size-xs); line-height: 1.4; color: var(--sl-muted); }
+  /* end Inspector */
+
+  /* Tracks */
+  /* A header column beside the lanes. Every row shares the column's width and
+     the lanes' padding, so the ruler, the clips, the gridlines and the
+     playhead's line all measure time across the same box. Positions are
+     percentages on inset-inline-start, so the timeline mirrors under RTL. */
+  .sl-tracks {
+    --sl-tracks-head: clamp(112px, 24%, 168px);
+    --sl-tracks-pad: var(--sl-space-md);
+    --sl-tracks-ruler: var(--sl-control-sm);
+    position: relative;
+    isolation: isolate;
+    min-inline-size: 0;
+    background: var(--sl-surface);
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-md);
+  }
+  .sl-tracks[data-variant="framed"] { overflow: hidden; border: 1px solid var(--sl-line); border-radius: var(--sl-radius); }
+  .sl-tracks-top, .sl-tracks-track { display: grid; grid-template-columns: var(--sl-tracks-head) minmax(0, 1fr); }
+  .sl-tracks-top { block-size: var(--sl-tracks-ruler); border-block-end: 1px solid var(--sl-line); }
+  .sl-tracks-track + .sl-tracks-track { border-block-start: 1px solid var(--sl-line); }
+
+  /* The readout in the corner: the time, then the length, in mono. */
+  .sl-tracks-time {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-2xs);
+    min-inline-size: 0;
+    padding-inline: var(--sl-space-md) var(--sl-space-sm);
+    border-inline-end: 1px solid var(--sl-line);
+    font: 500 var(--sl-font-size-xs)/1 var(--sl-font-mono);
+    white-space: nowrap;
+  }
+  .sl-tracks-total { color: var(--sl-muted); }
+  .sl-tracks-total::before { content: "/ "; }
+
+  /* The ruler: press or drag anywhere on it to scrub. */
+  .sl-tracks-ruler { min-inline-size: 0; padding-inline: var(--sl-tracks-pad); cursor: ew-resize; touch-action: none; user-select: none; }
+  .sl-tracks-scale, .sl-tracks-clips { position: relative; block-size: 100%; }
+  .sl-tracks-ticks { position: absolute; inset: 0; }
+  .sl-tracks-tick { position: absolute; inset-block: 5px 0; inline-size: 1px; background: var(--sl-line-strong); }
+  .sl-tracks-tick[data-minor] { inset-block-start: auto; block-size: 4px; }
+  .sl-tracks-tick-label {
+    position: absolute;
+    inset-block-start: 5px;
+    margin-inline-start: var(--sl-space-2xs);
+    color: var(--sl-muted);
+    font: 500 var(--sl-font-size-xs)/1 var(--sl-font-mono);
+    white-space: nowrap;
+  }
+  .sl-tracks-tick-label[data-end] { margin-inline: 0 var(--sl-space-2xs); }
+
+  /* The playhead's handle: a slanted pixel in the accent, over the line. */
+  .sl-tracks-playhead {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: 3px;
+    inline-size: 12px;
+    block-size: 12px;
+    margin-inline-start: -6px;
+    border-radius: 2px;
+    background: var(--sl-accent);
+    transform: var(--sl-slant);
+    cursor: ew-resize;
+  }
+
+  /* Gridlines (behind the clips) and the playhead's line (over them) share the
+     lanes' horizontal box: past the header column and the lane padding. */
+  .sl-tracks-gridlines, .sl-tracks-overlay {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(var(--sl-tracks-head) + var(--sl-tracks-pad)) var(--sl-tracks-pad);
+    pointer-events: none;
+  }
+  .sl-tracks-gridlines { inset-block-start: var(--sl-tracks-ruler); }
+  .sl-tracks-overlay { z-index: 1; }
+  .sl-tracks-gridline { position: absolute; inset-block: 0; inline-size: 1px; background: var(--sl-line); }
+  .sl-tracks-line { position: absolute; inset-block: calc(var(--sl-tracks-ruler) - 9px) 0; inline-size: 1px; margin-inline-start: -.5px; background: var(--sl-accent); }
+
+  /* A track's header: its tone pixel, icon and name. */
+  .sl-tracks-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    min-inline-size: 0;
+    padding-inline: var(--sl-space-md) var(--sl-space-sm);
+    border-inline-end: 1px solid var(--sl-line);
+  }
+  .sl-tracks-pixel { flex: none; inline-size: 8px; block-size: 8px; border-radius: 2px; background: var(--sl-tone); transform: var(--sl-slant); }
+  .sl-tracks-icon { display: inline-flex; flex: none; color: var(--sl-muted); }
+  .sl-tracks-name { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* A lane, on the darker ground, and its clips: soft tone fills with a tone hairline. */
+  .sl-tracks-lane { min-inline-size: 0; padding: var(--sl-space-xs) var(--sl-tracks-pad); background: var(--sl-bg); }
+  .sl-tracks-clips { block-size: var(--sl-control-sm); }
+  .sl-tracks-clip {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    min-inline-size: 0;
+    overflow: hidden;
+    padding-block: 0;
+    padding-inline: var(--sl-space-xs);
+    border: 1px solid color-mix(in srgb, var(--sl-tone) 55%, var(--sl-line));
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-tone-soft);
+    color: var(--sl-text);
+    font-size: var(--sl-font-size-sm);
+    font-weight: 500;
+    text-align: start;
+    transition: border-color var(--sl-duration-fast) var(--sl-ease-out), box-shadow var(--sl-duration-fast) var(--sl-ease-out);
+  }
+  .sl-tracks-clip:hover:not(:disabled) { border-color: var(--sl-tone); }
+  /* The selection: an accent hairline ring. */
+  .sl-tracks-clip[aria-pressed="true"] { border-color: var(--sl-accent); box-shadow: 0 0 0 1px var(--sl-accent); }
+  .sl-tracks-clip:disabled { opacity: var(--sl-disabled-opacity); }
+  .sl-tracks-clip-pixel { flex: none; inline-size: 6px; block-size: 6px; border-radius: 1.5px; background: var(--sl-tone); transform: var(--sl-slant); }
+  .sl-tracks-clip-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* end Tracks */
+
+  /* LaneBoard */
+  /* The board is the carried card's containing block; the lanes scroll
+     sideways inside it, so a card carried against the board escapes their clip. */
+  .sl-lane-board { position: relative; min-inline-size: 0; }
+  .sl-lane-board[data-dragging] { cursor: grabbing; user-select: none; }
+  .sl-lane-board-lanes { display: flex; align-items: flex-start; gap: var(--sl-space-md); overflow-x: auto; padding-block-end: var(--sl-space-3xs); scrollbar-width: thin; }
+  .sl-lane {
+    display: flex;
+    flex: 1 0 220px;
+    flex-direction: column;
+    min-inline-size: 220px;
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius);
+    background: var(--sl-surface);
+    transition: border-color var(--sl-duration-fast);
+  }
+  /* The lane a lifted card is in, or over. */
+  .sl-lane[data-over] { border-color: var(--sl-line-strong); }
+  .sl-lane-header { display: flex; align-items: center; gap: var(--sl-space-sm); min-block-size: var(--sl-control-md); padding-inline: var(--sl-space-md) var(--sl-space-sm); border-block-end: 1px solid var(--sl-line); }
+  .sl-lane-pixel, .sl-lane-card-pixel { flex: none; inline-size: 8px; block-size: 8px; border-radius: 2px; background: var(--sl-tone); transform: var(--sl-slant); }
+  .sl-lane-card-pixel { inline-size: 7px; block-size: 7px; border-radius: 1.5px; }
+  .sl-lane-title { flex: 1; min-inline-size: 0; overflow: hidden; font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono); letter-spacing: .1em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; color: var(--sl-muted); }
+  .sl-lane-count { flex: none; min-inline-size: 22px; padding: 3px 6px; border: 1px solid var(--sl-line); border-radius: var(--sl-radius-small); background: var(--sl-surface-2); font: 500 var(--sl-font-size-xs)/1 var(--sl-font-mono); text-align: center; color: var(--sl-muted); }
+  .sl-lane-list { display: flex; flex-direction: column; gap: var(--sl-space-xs); margin: 0; padding: var(--sl-space-sm); list-style: none; }
+  .sl-lane-item { display: block; }
+  .sl-lane-card {
+    position: relative;
+    display: grid;
+    gap: var(--sl-space-2xs);
+    padding: var(--sl-space-sm) var(--sl-space-md);
+    border: 1px solid var(--sl-line);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    font-size: var(--sl-font-size-md);
+    line-height: 1.4;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    transition: border-color var(--sl-duration-fast), background var(--sl-duration-fast), box-shadow var(--sl-duration-base), transform var(--sl-duration-base) var(--sl-ease-out);
+  }
+  .sl-lane-card:hover { border-color: var(--sl-line-strong); }
+  .sl-lane-card:focus-visible { border-color: var(--sl-line-strong); background: var(--sl-surface-2); }
+  /* The selection pill: a lifted card sits on the accent's soft fill with an
+     accent hairline, raised, with a slanted-pixel marker at its inline end. */
+  .sl-lane-card[data-lifted] { border-color: var(--sl-accent); background: var(--sl-accent-soft); box-shadow: var(--sl-shadow-md); }
+  .sl-lane-card[data-lifted]::after {
+    content: '';
+    position: absolute;
+    inset-block-start: var(--sl-space-sm);
+    inset-inline-end: var(--sl-space-sm);
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 1.5px;
+    background: var(--sl-accent);
+    transform: var(--sl-slant);
+  }
+  /* Carried by the pointer: out of its lane and tilted by the slant. top and
+     left are physical by nature here, since the pointer's coordinates are. */
+  .sl-lane-card[data-dragging] {
+    position: absolute;
+    z-index: var(--sl-z-dropdown);
+    top: var(--sl-lane-carry-y);
+    left: var(--sl-lane-carry-x);
+    inline-size: var(--sl-lane-carry-width);
+    transform: var(--sl-slant);
+    cursor: grabbing;
+    pointer-events: none;
+  }
+  .sl-lane-card[aria-disabled="true"] { opacity: var(--sl-disabled-opacity); cursor: default; }
+  .sl-lane-card[aria-disabled="true"]:hover { border-color: var(--sl-line); }
+  /* The slot a carried card would land in, at the card's height. */
+  .sl-lane-placeholder { border: 1px dashed var(--sl-line-strong); border-radius: var(--sl-radius-small); }
+  .sl-lane-card-head { display: flex; align-items: center; gap: var(--sl-space-xs); min-inline-size: 0; padding-inline-end: var(--sl-space-sm); }
+  .sl-lane-card-title { min-inline-size: 0; font-weight: 500; color: var(--sl-text); overflow-wrap: anywhere; }
+  .sl-lane-card-description { font-size: var(--sl-font-size-sm); color: var(--sl-muted); }
+  .sl-lane-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-xs) var(--sl-space-sm); font: var(--sl-font-size-xs)/1.5 var(--sl-font-mono); color: var(--sl-muted); }
+  .sl-lane-empty {
+    display: grid;
+    place-items: center;
+    min-block-size: calc(var(--sl-control-lg) + var(--sl-space-lg));
+    margin: var(--sl-space-sm);
+    border: 1px dashed var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    font-size: var(--sl-font-size-sm);
+    color: var(--sl-muted);
+  }
+  /* end LaneBoard */
+
+  /* CommandDock */
+  /* The root takes its slot's width. The surface inside starts at the closed
+     button's width (measured into --sl-command-dock-closed; fit-content until
+     then, and on the server) and grows to the root's width when it opens. The
+     icon, the row marks and the status line share one 16px column, so the
+     icon stays put as the button turns into the field. */
+  .sl-command-dock {
+    --sl-command-dock-control: var(--sl-control-md);
+    display: block;
+    min-inline-size: 0;
+    font: var(--sl-font-size-md)/1.4 var(--sl-font-sans);
+  }
+  .sl-command-dock[data-size="sm"] { --sl-command-dock-control: var(--sl-control-sm); }
+  .sl-command-dock-surface {
+    display: flex;
+    flex-direction: column;
+    inline-size: var(--sl-command-dock-closed, fit-content);
+    max-inline-size: 100%;
+    border: 1px solid var(--sl-line-strong);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-surface);
+    color: var(--sl-text);
+    transition: inline-size var(--sl-duration-slow) var(--sl-ease-out), border-color var(--sl-duration-base), border-radius var(--sl-duration-slow), box-shadow var(--sl-duration-base);
+  }
+  .sl-command-dock:not([data-open]) .sl-command-dock-surface:hover { border-color: var(--sl-muted); }
+  .sl-command-dock[data-open] .sl-command-dock-surface { inline-size: 100%; border-radius: var(--sl-radius); box-shadow: var(--sl-shadow-sm); }
+  /* The field's focus is the surface's: an accent hairline, doubled. */
+  .sl-command-dock-surface:has(.sl-command-dock-input:focus-visible) { border-color: var(--sl-accent); box-shadow: 0 0 0 1px var(--sl-accent); }
+
+  .sl-command-dock-trigger {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: var(--sl-space-sm);
+    inline-size: max-content;
+    min-block-size: calc(var(--sl-command-dock-control) - 2px);
+    padding-block: 0;
+    padding-inline: var(--sl-space-sm) var(--sl-space-md);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--sl-text);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .sl-command-dock-trigger[hidden], .sl-command-dock-panel[hidden] { display: none; }
+  .sl-command-dock-icon { display: inline-grid; flex-shrink: 0; place-items: center; inline-size: 16px; block-size: 16px; color: var(--sl-muted); transition: color var(--sl-duration-base); }
+  .sl-command-dock-trigger:hover .sl-command-dock-icon { color: var(--sl-text); }
+  /* The closed button's accent: a slanted pixel after the title. */
+  .sl-command-dock-pixel { flex-shrink: 0; inline-size: 6px; block-size: 6px; border-radius: 1.5px; background: var(--sl-accent); transform: var(--sl-slant); }
+
+  /* Open: the field, then the rows, then the status line, under hairlines. */
+  .sl-command-dock-panel { display: flex; flex-direction: column; min-inline-size: 0; animation: sl-in var(--sl-duration-base) var(--sl-ease-out); }
+  .sl-command-dock-field {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-sm);
+    min-block-size: calc(var(--sl-command-dock-control) - 2px);
+    padding-inline: var(--sl-space-sm) 3px;
+  }
+  .sl-command-dock-input {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: calc(var(--sl-command-dock-control) - 2px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sl-text);
+  }
+  .sl-command-dock-input::placeholder { color: var(--sl-muted); }
+  .sl-command-dock-input:focus-visible { outline: none; }
+  .sl-command-dock-send {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: calc(var(--sl-command-dock-control) - 8px);
+    block-size: calc(var(--sl-command-dock-control) - 8px);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: max(0px, calc(var(--sl-radius-small) - 2px));
+    background: var(--sl-accent);
+    color: var(--sl-accent-text);
+    transition: background var(--sl-duration-base), color var(--sl-duration-base), opacity var(--sl-duration-base);
+  }
+  .sl-command-dock-send:disabled { background: transparent; color: var(--sl-muted); opacity: var(--sl-disabled-opacity); }
+  .sl-command-dock-send:focus-visible { outline-offset: 1px; }
+  /* While answering, the button is Stop: a slanted pixel on the quiet surface. */
+  .sl-command-dock-send[data-stop] { border-color: var(--sl-line-strong); background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-command-dock-stop { inline-size: 8px; block-size: 8px; border-radius: 1.5px; background: currentColor; transform: var(--sl-slant); }
+
+  .sl-command-dock-rows { display: grid; gap: var(--sl-space-3xs); margin: 0; padding: var(--sl-space-2xs); border-block-start: 1px solid var(--sl-line); list-style: none; }
+  .sl-command-dock-rows:empty { display: none; }
+  /* Each row rises in as it arrives; reduced motion shows it at rest. */
+  .sl-command-dock-row { display: flex; min-inline-size: 0; animation: sl-in var(--sl-duration-base) var(--sl-ease-out); }
+  .sl-command-dock-action, .sl-command-dock-entry {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--sl-space-sm);
+    min-inline-size: 0;
+    min-block-size: calc(var(--sl-command-dock-control) - 2px);
+    padding: var(--sl-space-2xs);
+    border-radius: max(0px, calc(var(--sl-radius-small) - 2px));
+    color: var(--sl-text);
+    text-align: start;
+  }
+  .sl-command-dock-action { border: 0; background: transparent; transition: background var(--sl-duration-fast), box-shadow var(--sl-duration-fast); }
+  /* Plain rows are notes in the answer: quieter than the actions. */
+  .sl-command-dock-entry { color: var(--sl-muted); }
+  .sl-command-dock-entry .sl-command-dock-row-label { font-weight: 400; }
+  .sl-command-dock-action:hover { background: var(--sl-surface-2); }
+  /* The focused row sits on the selection pill. */
+  .sl-command-dock-action:focus-visible { outline: none; background: var(--sl-accent-soft); box-shadow: inset 0 0 0 1px var(--sl-accent); }
+  .sl-command-dock-mark { display: inline-grid; flex-shrink: 0; place-items: center; inline-size: 16px; block-size: 16px; color: var(--sl-tone); }
+  .sl-command-dock-mark-pixel { inline-size: 8px; block-size: 8px; border-radius: 2px; background: currentColor; transform: var(--sl-slant); }
+  .sl-command-dock-row-text { display: grid; flex: 1; gap: 1px; min-inline-size: 0; }
+  .sl-command-dock-row-label { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+  .sl-command-dock-row-description { overflow: hidden; font-size: var(--sl-font-size-sm); color: var(--sl-muted); text-overflow: ellipsis; white-space: nowrap; }
+
+  .sl-command-dock-status {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-space-sm);
+    min-block-size: var(--sl-control-sm);
+    margin: 0;
+    padding-inline: var(--sl-space-sm);
+    border-block-start: 1px solid var(--sl-line);
+    font: var(--sl-font-size-xs)/1.4 var(--sl-font-mono);
+    color: var(--sl-muted);
+  }
+  .sl-command-dock-dots { color: var(--sl-accent); }
+  .sl-command-dock-done { flex-shrink: 0; inline-size: 6px; block-size: 6px; margin-inline: 5px; border-radius: 1.5px; background: var(--sl-accent); transform: var(--sl-slant); }
+  /* end CommandDock */
+}

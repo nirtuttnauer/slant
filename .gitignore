@@ -1,0 +1,9 @@
+node_modules/
+dist/
+storybook-static/
+outputs/
+*.log
+*.tsbuildinfo
+.DS_Store
+swift/TUTNKit/.build/
+swift/TUTNKit/.swiftpm/

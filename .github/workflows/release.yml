@@ -1,0 +1,52 @@
+# Publishes @tutn/slant and @tutn/slant-mcp to npm when a GitHub release is
+# published with a tag like v0.20.0 that matches the packages' version.
+# Uses npm trusted publishing (OIDC): no npm token is stored in this repo.
+# Each package needs a trusted publisher on npmjs.com pointing at this
+# repository and this workflow file (release.yml).
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: Tag matches the package versions
+        if: github.event_name == 'release'
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          for pkg in react mcp; do
+            version=$(node -p "require('./$pkg/package.json').version")
+            if [ "$version" != "$tag" ]; then
+              echo "::error::$pkg/package.json is $version but the tag is $GITHUB_REF_NAME"; exit 1
+            fi
+          done
+      - name: Publish what is not on npm yet
+        run: |
+          for ws in @tutn/slant @tutn/slant-mcp; do
+            dir=$([ "$ws" = "@tutn/slant" ] && echo react || echo mcp)
+            version=$(node -p "require('./$dir/package.json').version")
+            if npm view "$ws@$version" version >/dev/null 2>&1; then
+              echo "$ws@$version is already on npm, skipping"
+            else
+              npm publish -w "$ws" --access public
+            fi
+          done

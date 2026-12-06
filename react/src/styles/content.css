@@ -1,0 +1,379 @@
+/* Content: Prose, MarkdownEditor, DiffView, FieldDiff, DescriptionList, JsonTree. */
+@layer slant {
+  /* Prose */
+  /* The one place Slant styles bare elements, since rendered markdown has no
+     classes. The element rules reach only inside a .slant root and have no
+     specificity (:where), so any class of your own wins. Their :not() guard
+     keeps them off Slant components in the prose: an element with an sl-*
+     class other than Prose's own sl-prose-*, and everything inside one, so a
+     CodeBlock, Kbd, Table or Separator keeps its own look. Spacing comes
+     between siblings, so the first and last blocks have no outer margin;
+     margins skip only what is inside a component, so a component's root
+     still takes its place in the flow. */
+  :where(.slant) .sl-prose {
+    --sl-prose-text: var(--sl-font-size-lg);
+    --sl-prose-small: var(--sl-font-size-md);
+    --sl-prose-h1: var(--sl-font-size-2xl);
+    --sl-prose-h2: var(--sl-font-size-xl);
+    --sl-prose-h3: calc((var(--sl-font-size-lg) + var(--sl-font-size-xl)) / 2);
+    --sl-prose-flow: var(--sl-space-lg);
+    --sl-prose-section: var(--sl-space-2xl);
+    --sl-prose-tight: var(--sl-space-sm);
+    --sl-prose-item: var(--sl-space-2xs);
+    font-size: var(--sl-prose-text);
+    line-height: 1.65;
+    color: var(--sl-text);
+    overflow-wrap: break-word;
+  }
+  :where(.slant) .sl-prose[data-size="sm"] {
+    --sl-prose-text: var(--sl-font-size-md);
+    --sl-prose-small: var(--sl-font-size-sm);
+    --sl-prose-h1: var(--sl-font-size-xl);
+    --sl-prose-h2: var(--sl-font-size-lg);
+    --sl-prose-h3: var(--sl-font-size-md);
+    --sl-prose-flow: var(--sl-space-sm);
+    --sl-prose-section: var(--sl-space-lg);
+    --sl-prose-tight: var(--sl-space-2xs);
+    --sl-prose-item: var(--sl-space-3xs);
+    line-height: 1.6;
+  }
+  :where(.slant) .sl-prose[data-size="lg"] {
+    --sl-prose-text: var(--sl-font-size-xl);
+    --sl-prose-small: var(--sl-font-size-lg);
+    --sl-prose-h1: calc(var(--sl-font-size-2xl) * 1.5);
+    --sl-prose-h2: calc(var(--sl-font-size-2xl) * 1.2);
+    --sl-prose-h3: var(--sl-font-size-2xl);
+    --sl-prose-flow: var(--sl-space-xl);
+    --sl-prose-section: calc(var(--sl-space-2xl) * 1.5);
+    --sl-prose-tight: var(--sl-space-md);
+    --sl-prose-item: var(--sl-space-xs);
+    line-height: 1.7;
+  }
+  :where(.slant) .sl-prose[data-measure] { max-inline-size: 70ch; }
+
+  /* Flow: no browser margins, then space between siblings at the top level
+     and inside items, quotes, details and figures; more above a heading,
+     less under one. */
+  :where(.slant .sl-prose) :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, dd, blockquote, figure, pre, hr):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { margin: 0; }
+  :where(.slant .sl-prose) > :where(* + *),
+  :where(.slant .sl-prose) :where(li, dd, blockquote, details, figure):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) > :where(* + :is(p, ul, ol, dl, pre, blockquote, figure, table, details, div, hr, h1, h2, h3, h4, h5, h6)) { margin-block-start: var(--sl-prose-flow); }
+  :where(.slant .sl-prose) :where(* + :is(h1, h2, h3, h4, h5, h6)):not(:where(.sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { margin-block-start: var(--sl-prose-section); }
+  :where(.slant .sl-prose) :where(:is(h1, h2, h3, h4, h5, h6) + *):not(:where(.sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { margin-block-start: var(--sl-prose-tight); }
+
+  /* Headings on the type scale. */
+  :where(.slant .sl-prose) :where(h1, h2, h3, h4, h5, h6):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { font-size: var(--sl-prose-text); font-weight: 600; line-height: 1.3; color: var(--sl-text); text-wrap: balance; }
+  :where(.slant .sl-prose) :where(h1):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { font-size: var(--sl-prose-h1); line-height: 1.2; letter-spacing: -.02em; }
+  :where(.slant .sl-prose) :where(h2):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { font-size: var(--sl-prose-h2); line-height: 1.25; letter-spacing: -.01em; }
+  :where(.slant .sl-prose) :where(h3):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { font-size: var(--sl-prose-h3); }
+  :where(.slant .sl-prose) :where(h6):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { font-size: var(--sl-prose-small); color: var(--sl-muted); }
+
+  /* Text: links in the accent, underlined, with the focus ring. */
+  :where(.slant .sl-prose) :where(a):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { border-radius: 2px; color: var(--sl-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  :where(.slant .sl-prose) :where(a:hover):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { text-decoration-thickness: 2px; }
+  :where(.slant .sl-prose) :where(a:focus-visible, summary:focus-visible):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  :where(.slant .sl-prose) :where(strong, b):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { font-weight: 600; color: var(--sl-text); }
+  :where(.slant .sl-prose) :where(del, s):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { color: var(--sl-muted); text-decoration: line-through; }
+  :where(.slant .sl-prose) :where(mark):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { padding-inline: .15em; border-radius: 2px; background: var(--sl-accent-soft); color: var(--sl-text); }
+  :where(.slant .sl-prose) :where(sub, sup):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { line-height: 0; }
+
+  /* Lists, indented at the inline start (so on the right under RTL), their
+     markers muted; nested lists change marker and sit close under their item. */
+  :where(.slant .sl-prose) :where(ul, ol):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { padding-inline-start: 1.5em; list-style-type: disc; }
+  :where(.slant .sl-prose) :where(ol):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { list-style-type: decimal; }
+  :where(.slant .sl-prose) :where(ul ul, ol ul):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { list-style-type: circle; }
+  :where(.slant .sl-prose) :where(ul ul ul, ol ul ul, ul ol ul, ol ol ul):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { list-style-type: square; }
+  :where(.slant .sl-prose) :where(ol ol, ul ol):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { list-style-type: lower-alpha; }
+  :where(.slant .sl-prose) :where(ol ol ol, ul ol ol, ol ul ol, ul ul ol):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { list-style-type: lower-roman; }
+  :where(.slant .sl-prose) :where(li):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *))::marker { color: var(--sl-muted); font-variant-numeric: tabular-nums; }
+  :where(.slant .sl-prose) :where(ul, ol):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) > :where(li + li) { margin-block-start: var(--sl-prose-item); }
+  /* A loose list (items holding paragraphs) spaces its items like blocks. */
+  :where(.slant .sl-prose) :where(ul, ol):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) > :where(li:has(> p) + li, li + li:has(> p)) { margin-block-start: var(--sl-prose-flow); }
+  :where(.slant .sl-prose) :where(li):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) > :where(ul, ol) { margin-block-start: var(--sl-prose-item); }
+  /* Task lists: the box hangs where the marker was. */
+  :where(.slant .sl-prose) :where(li:has(> input[type="checkbox"]:first-child, > p:first-child > input[type="checkbox"]:first-child)):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { list-style-type: none; }
+  :where(.slant) .sl-prose-check { inline-size: .95em; block-size: .95em; margin-block: 0; margin-inline: -1.35em .4em; vertical-align: -.1em; accent-color: var(--sl-accent); cursor: default; }
+
+  /* Quotes and definitions. */
+  :where(.slant .sl-prose) :where(blockquote):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { padding-inline-start: var(--sl-space-lg); border-inline-start: 1px solid var(--sl-line-strong); color: var(--sl-muted); }
+  :where(.slant .sl-prose) :where(dt):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { font-weight: 600; color: var(--sl-text); }
+  :where(.slant .sl-prose) :where(dd):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { padding-inline-start: var(--sl-space-lg); }
+  :where(.slant .sl-prose) :where(dt + dd):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { margin-block-start: var(--sl-space-3xs); }
+  :where(.slant .sl-prose) :where(dd + dt):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { margin-block-start: var(--sl-prose-tight); }
+
+  /* Code: inline in a hairline on the surface, blocks framed like CodeBlock
+     without its bar, both left to right. */
+  :where(.slant .sl-prose) :where(code:not(pre *), kbd, samp):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { padding: .1em .35em; border: 1px solid var(--sl-line); border-radius: var(--sl-radius-small); background: var(--sl-surface); color: var(--sl-text); font-family: var(--sl-font-mono); font-size: .875em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  :where(.slant .sl-prose) :where(pre):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { padding: var(--sl-space-md) var(--sl-space-lg); overflow-x: auto; border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-bg); color: var(--sl-text); font: var(--sl-prose-small)/1.65 var(--sl-font-mono); white-space: pre; tab-size: 2; scrollbar-width: thin; scrollbar-color: var(--sl-line-strong) transparent; }
+  :where(.slant .sl-prose) :where(pre code):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { font: inherit; }
+
+  /* Tables in Table's look: hairline rows, mono capital headers, and a
+     wrapper (from the element map) that scrolls them sideways. */
+  :where(.slant) .sl-prose-table { max-inline-size: 100%; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--sl-line-strong) transparent; }
+  :where(.slant .sl-prose) :where(table):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { inline-size: 100%; border-collapse: collapse; font-size: var(--sl-prose-small); line-height: 1.5; }
+  :where(.slant .sl-prose) :where(th, td):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { padding-block: var(--sl-space-sm); padding-inline: 0 var(--sl-space-lg); border-block-end: 1px solid var(--sl-line); text-align: start; vertical-align: top; }
+  :where(.slant .sl-prose) :where(th:last-child, td:last-child):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { padding-inline-end: 0; }
+  :where(.slant .sl-prose) :where(thead th):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { padding-block-start: 0; color: var(--sl-muted); font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono); letter-spacing: .08em; text-transform: uppercase; vertical-align: bottom; }
+  :where(.slant .sl-prose) :where(tbody th):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { font-weight: 600; color: var(--sl-text); }
+  :where(.slant .sl-prose) :where(tbody tr:last-child > *):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { border-block-end: 0; }
+  :where(.slant .sl-prose) :where(caption):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { caption-side: bottom; padding-block-start: var(--sl-space-sm); color: var(--sl-muted); text-align: start; }
+
+  /* Media, disclosures and rules. */
+  :where(.slant .sl-prose) :where(img, video):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { max-inline-size: 100%; block-size: auto; }
+  :where(.slant .sl-prose) :where(figcaption):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { margin-block-start: var(--sl-space-xs); color: var(--sl-muted); font-size: var(--sl-prose-small); }
+  :where(.slant .sl-prose) :where(details):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { padding: var(--sl-space-sm) var(--sl-space-md); border: 1px solid var(--sl-line); border-radius: var(--sl-radius-small); }
+  :where(.slant .sl-prose) :where(summary):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { border-radius: 2px; color: var(--sl-text); font-weight: 600; cursor: pointer; }
+  :where(.slant .sl-prose) :where(hr):not(:where([class^="sl-"]:not([class^="sl-prose"]), [class*=" sl-"]:not([class*=" sl-prose"]), .sl-prose [class^="sl-"]:not([class^="sl-prose"]) *, .sl-prose [class*=" sl-"]:not([class*=" sl-prose"]) *)) { block-size: 0; margin-block: var(--sl-prose-section); border: 0; border-block-start: 1px solid var(--sl-line); }
+  /* The map's rule is a Separator: its own class outranks .sl-separator's margin. */
+  :where(.slant) .sl-prose-hr { margin-block: var(--sl-prose-section, var(--sl-space-2xl)); }
+  :where(.slant) .sl-prose-hr:first-child { margin-block-start: 0; }
+  :where(.slant) .sl-prose-hr:last-child { margin-block-end: 0; }
+  :where(.slant .sl-prose) > :where(:first-child) { margin-block-start: 0; }
+  :where(.slant .sl-prose) > :where(:last-child) { margin-block-end: 0; }
+  /* end Prose */
+  /* MarkdownEditor */
+  /* One field drawn like .sl-input: the bar of tools and the Write/Preview
+     switch on top, a hairline under it, then the bare textarea or the
+     preview in its place. The frame takes the focus, invalid and read-only
+     looks; disabled parts dim themselves, so nothing dims twice. */
+  .sl-markdown-editor {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--sl-line-field);
+    border-radius: var(--sl-radius-small);
+    background: var(--sl-bg);
+    color: var(--sl-text);
+    transition: border-color var(--sl-duration-base), border-radius var(--sl-duration-slow);
+  }
+  .sl-markdown-editor:focus-within { border-color: var(--sl-accent); }
+  .sl-markdown-editor:has(> .sl-markdown-editor-field:focus-visible) { outline: var(--sl-focus-ring); outline-offset: var(--sl-focus-ring-offset); }
+  .sl-markdown-editor[data-invalid] { border-color: var(--sl-danger); }
+  .sl-markdown-editor[data-readonly]:not([data-disabled]) { background: var(--sl-surface-2); }
+  .sl-markdown-editor[data-disabled] { border-color: var(--sl-line); }
+  .sl-markdown-editor-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sl-space-xs);
+    padding: var(--sl-space-3xs);
+    border-block-end: 1px solid var(--sl-line);
+  }
+  .sl-markdown-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-3xs); min-width: 0; }
+  .sl-markdown-toolbar-separator {
+    flex: none;
+    inline-size: 1px;
+    block-size: calc(var(--sl-control-sm) - 2 * var(--sl-space-xs));
+    margin-inline: var(--sl-space-3xs);
+    background: var(--sl-line);
+  }
+  .sl-markdown-mode { margin-inline-start: auto; }
+  .sl-markdown-tip { display: inline-flex; align-items: center; gap: var(--sl-space-sm); }
+  .sl-markdown-tip-keys { display: inline-flex; gap: var(--sl-space-3xs); }
+  /* The field is bare inside the frame; hidden (in preview) it must not show,
+     though .sl-textarea sets a display. */
+  .sl-markdown-editor-field,
+  .sl-markdown-editor-field:read-only:not(:disabled) { flex: 1 1 auto; border: 0; border-radius: 0; background: transparent; }
+  .sl-markdown-editor-field:focus-visible { outline: 0; }
+  .sl-markdown-editor-field[hidden] { display: none; }
+  /* The preview sits where the field was, padded like it, at least its rows
+     tall until the field's own height is known. A focus ring inside it, as
+     it only takes focus while it scrolls. */
+  .sl-markdown-preview {
+    min-block-size: calc(var(--sl-markdown-editor-rows, 6) * 1.5em + 2 * var(--sl-space-xs));
+    padding: var(--sl-space-xs) var(--sl-space-md);
+    overflow: auto;
+    font-size: var(--sl-font-size-lg);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+  .sl-markdown-preview:focus-visible { outline-offset: calc(-1 * var(--sl-focus-ring-width)); }
+  .sl-markdown-preview-empty { margin: 0; color: var(--sl-muted); }
+  .sl-markdown-editor[data-size="sm"] :is(.sl-markdown-editor-field, .sl-markdown-preview) { padding: var(--sl-space-2xs) var(--sl-space-sm); font-size: var(--sl-font-size-md); }
+  .sl-markdown-editor[data-size="sm"] .sl-markdown-preview { min-block-size: calc(var(--sl-markdown-editor-rows, 6) * 1.5em + 2 * var(--sl-space-2xs)); }
+  .sl-markdown-editor[data-size="lg"] .sl-markdown-editor-bar { padding: var(--sl-space-2xs); }
+  .sl-markdown-editor[data-size="lg"] :is(.sl-markdown-editor-field, .sl-markdown-preview) { padding: var(--sl-space-sm) var(--sl-space-lg); }
+  .sl-markdown-editor[data-size="lg"] .sl-markdown-preview { min-block-size: calc(var(--sl-markdown-editor-rows, 6) * 1.5em + 2 * var(--sl-space-sm)); }
+  /* end MarkdownEditor */
+  /* DiffView */
+  /* A framed block like CodeBlock's: a bar (title, totals, header, change
+     buttons, layout) over a body that scrolls by itself. The rows sit in a
+     column as wide as the widest line, so each line's tint runs the full width
+     when the body scrolls sideways; the body is a size container, so a fold's
+     label and the content under a line can stick to its visible width. */
+  .sl-diff { display: flex; flex-direction: column; min-inline-size: 0; overflow: hidden; border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-bg); color: var(--sl-text); }
+  .sl-diff-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-xs) var(--sl-space-md); min-block-size: calc(var(--sl-control-sm) + 2 * var(--sl-space-xs)); padding: var(--sl-space-xs); padding-inline-start: var(--sl-space-md); border-block-end: 1px solid var(--sl-line); }
+  .sl-diff-title { min-inline-size: 0; overflow: hidden; font: var(--sl-font-size-sm)/1.4 var(--sl-font-mono); color: var(--sl-text); text-overflow: ellipsis; white-space: nowrap; }
+  .sl-diff-stats { display: inline-flex; flex: none; align-items: center; gap: var(--sl-space-sm); font: var(--sl-font-size-xs)/1.4 var(--sl-font-mono); font-variant-numeric: tabular-nums; }
+  .sl-diff-stat { display: inline-flex; align-items: center; gap: var(--sl-space-2xs); }
+  .sl-diff-stat::before { content: ''; inline-size: 6px; block-size: 6px; border-radius: 1.5px; background: currentColor; transform: var(--sl-slant); }
+  .sl-diff-stat[data-type="add"] { color: var(--sl-success); }
+  .sl-diff-stat[data-type="remove"] { color: var(--sl-danger); }
+  .sl-diff-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-xs); margin-inline-start: auto; }
+  .sl-diff-header, .sl-diff-nav { display: flex; align-items: center; gap: var(--sl-space-3xs); min-inline-size: 0; }
+  .sl-diff-body { flex: 1 1 auto; min-block-size: 0; overflow: auto; container-type: inline-size; font: var(--sl-font-size-sm)/1.65 var(--sl-font-mono); tab-size: 2; scrollbar-width: thin; scrollbar-color: var(--sl-line-strong) transparent; }
+  .sl-diff-body:focus-visible { outline-offset: calc(-1 * var(--sl-focus-ring-width)); }
+  .sl-diff-rows { display: flex; flex-direction: column; inline-size: max-content; min-inline-size: 100%; }
+  .sl-diff[data-wrap] .sl-diff-rows { inline-size: auto; }
+  /* A change block; the current one carries an accent rule at its start. */
+  .sl-diff-block { position: relative; display: flex; flex-direction: column; }
+  .sl-diff-block[data-current]::before { content: ''; position: absolute; z-index: 2; inset-block: 0; inset-inline-start: 0; inline-size: 3px; background: var(--sl-accent); pointer-events: none; }
+  /* A line: the gutter (action, numbers, sign) and the code. Split, a grid of
+     two equal sides, old and new, each its own gutter and code. */
+  .sl-diff-line { display: flex; white-space: pre; }
+  .sl-diff-line[data-split] { display: grid; grid-template-columns: 1fr 1fr; }
+  .sl-diff[data-wrap] .sl-diff-line[data-split] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sl-diff-line:focus-visible { outline-offset: calc(-1 * var(--sl-focus-ring-width)); }
+  .sl-diff-side { display: flex; min-inline-size: 0; }
+  .sl-diff-side[data-side="new"] { border-inline-start: 1px solid var(--sl-line); }
+  .sl-diff-side[data-empty] { background: var(--sl-surface); }
+  .sl-diff-line[data-type="add"], .sl-diff-side[data-type="add"] { background: var(--sl-success-soft); }
+  .sl-diff-line[data-type="remove"], .sl-diff-side[data-type="remove"] { background: var(--sl-danger-soft); }
+  /* The line's action: one line tall whatever it holds (a taller control
+     overhangs the row instead of growing it), shown on hover and focus. */
+  .sl-diff-action { position: relative; z-index: 1; display: flex; flex: none; align-items: center; justify-content: center; inline-size: var(--sl-control-sm); block-size: 1lh; white-space: normal; opacity: 0; transition: opacity var(--sl-duration-fast); }
+  .sl-diff-line:hover .sl-diff-action, .sl-diff-line:focus-within .sl-diff-action { opacity: 1; }
+  @media (hover: none) { .sl-diff-action { opacity: 1; } }
+  .sl-diff-number { flex: none; inline-size: calc(var(--sl-diff-digits, 2) * 1ch + 2 * var(--sl-space-sm)); padding-inline: var(--sl-space-sm); color: var(--sl-muted); text-align: end; font-variant-numeric: tabular-nums; -webkit-user-select: none; user-select: none; }
+  .sl-diff-sign { flex: none; inline-size: calc(1ch + var(--sl-space-sm)); color: var(--sl-text); text-align: center; -webkit-user-select: none; user-select: none; }
+  .sl-diff-code { flex: 1 0 auto; min-block-size: 1lh; padding-inline: var(--sl-space-xs) var(--sl-space-lg); }
+  .sl-diff[data-wrap] .sl-diff-code { flex: 1 1 0; min-inline-size: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sl-diff-said { -webkit-user-select: none; user-select: none; }
+  /* Changed words: a stronger tint of the line's own, the text unchanged. */
+  .sl-diff-mark { border-radius: 2px; color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  :is(.sl-diff-line, .sl-diff-side)[data-type="add"] .sl-diff-mark { background: color-mix(in srgb, var(--sl-success) 28%, var(--sl-surface)); }
+  :is(.sl-diff-line, .sl-diff-side)[data-type="remove"] .sl-diff-mark { background: color-mix(in srgb, var(--sl-danger) 28%, var(--sl-surface)); }
+  @media (forced-colors: active) { .sl-diff-mark { text-decoration: underline; } }
+  /* On a tinted line the token colours lean towards the text, so they keep
+     4.5:1 on the tint and on a marked word's stronger one, Paper included. */
+  :is(.sl-diff-line, .sl-diff-side):is([data-type="add"], [data-type="remove"]) .sl-code-token[data-token="comment"] { color: color-mix(in srgb, var(--sl-muted) 40%, var(--sl-text)); }
+  :is(.sl-diff-line, .sl-diff-side):is([data-type="add"], [data-type="remove"]) .sl-code-token[data-token="string"] { color: color-mix(in srgb, var(--sl-success) 60%, var(--sl-text)); }
+  :is(.sl-diff-line, .sl-diff-side):is([data-type="add"], [data-type="remove"]) .sl-code-token[data-token="keyword"] { color: color-mix(in srgb, var(--sl-accent) 60%, var(--sl-text)); }
+  :is(.sl-diff-line, .sl-diff-side):is([data-type="add"], [data-type="remove"]) .sl-code-token[data-token="attribute"] { color: color-mix(in srgb, var(--sl-warning) 60%, var(--sl-text)); }
+  :is(.sl-diff-line, .sl-diff-side):is([data-type="add"], [data-type="remove"]) .sl-code-token[data-token="number"] { color: color-mix(in srgb, var(--sl-danger) 60%, var(--sl-text)); }
+  /* Folded runs (a button) and the runs a hunk list leaves out (a count), on
+     the surface between hairlines. Their labels, and the content under a line,
+     are the body's visible width and stick to both its inline edges, so they
+     stay in view however far it scrolls sideways, in either direction. */
+  .sl-diff-fold-row, .sl-diff-gap { border-block: 1px solid var(--sl-line); background: var(--sl-surface); }
+  .sl-diff-fold-row:first-child, .sl-diff-gap:first-child { border-block-start: 0; }
+  .sl-diff-fold-row:last-child, .sl-diff-gap:last-child { border-block-end: 0; }
+  .sl-diff-fold, .sl-diff-gap-text { position: sticky; inset-inline: 0; display: block; inline-size: 100cqi; padding: var(--sl-space-3xs) var(--sl-space-md); color: var(--sl-muted); font: var(--sl-font-size-xs)/1.6 var(--sl-font-sans); text-align: start; white-space: normal; }
+  .sl-diff-fold { border: 0; background: transparent; transition: color var(--sl-duration-fast), background-color var(--sl-duration-fast); }
+  .sl-diff-fold:hover { background: var(--sl-surface-2); color: var(--sl-text); }
+  .sl-diff-fold:focus-visible { outline-offset: calc(-1 * var(--sl-focus-ring-width)); }
+  .sl-diff-empty { padding: var(--sl-space-md) var(--sl-space-lg); color: var(--sl-muted); font: var(--sl-font-size-sm)/1.5 var(--sl-font-sans); }
+  /* Content under a line, across the body's visible width, in the page's own type. */
+  .sl-diff-after { border-block: 1px solid var(--sl-line); background: var(--sl-bg); }
+  .sl-diff-after-content { position: sticky; inset-inline: 0; inline-size: 100cqi; padding: var(--sl-space-sm) var(--sl-space-md); font: var(--sl-font-size-md)/1.5 var(--sl-font-sans); white-space: normal; }
+  /* The code reads left to right under RTL too; words of the page's own
+     (folds, counts, "No changes", content under a line) follow the page. */
+  [dir="rtl"] .sl-diff-fold, [dir="rtl"] .sl-diff-gap-text, [dir="rtl"] .sl-diff-empty, [dir="rtl"] .sl-diff-after-content { direction: rtl; }
+  /* end DiffView */
+  /* FieldDiff */
+  /* A named size container, so a narrow one stacks each row into a block. */
+  .sl-field-diff { container: sl-field-diff / inline-size; position: relative; min-inline-size: 0; color: var(--sl-text); font-size: var(--sl-font-size-md); }
+  .sl-field-diff-bar { display: flex; align-items: center; justify-content: flex-end; gap: var(--sl-space-sm); margin-block-end: var(--sl-space-md); }
+  .sl-field-diff-toggle { color: var(--sl-muted); font-size: var(--sl-font-size-sm); cursor: pointer; user-select: none; }
+  .sl-field-diff-table { inline-size: 100%; border-collapse: collapse; }
+  .sl-field-diff-header {
+    padding: 0 var(--sl-space-sm) var(--sl-space-sm);
+    border-block-end: 1px solid var(--sl-line);
+    color: var(--sl-muted);
+    font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono);
+    letter-spacing: .08em;
+    text-align: start;
+    text-transform: uppercase;
+  }
+  .sl-field-diff-field, .sl-field-diff-cell, .sl-field-diff-change, .sl-field-diff-none {
+    padding: var(--sl-space-sm);
+    border-block-end: 1px solid var(--sl-line);
+    text-align: start;
+    vertical-align: top;
+  }
+  .sl-field-diff-header:first-child, .sl-field-diff-field, .sl-field-diff-none { padding-inline-start: 0; }
+  .sl-field-diff-row:last-child > * { border-block-end: 0; }
+  .sl-field-diff-field { inline-size: 22%; font-weight: 500; overflow-wrap: anywhere; }
+  .sl-field-diff-cell { inline-size: 39%; overflow-wrap: anywhere; }
+  /* The change column shrinks to its badge. */
+  .sl-field-diff-change, .sl-field-diff-header:last-child { inline-size: 0; padding-inline-end: 0; white-space: nowrap; }
+  .sl-field-diff-side { display: none; }
+  .sl-field-diff-value { inline-size: fit-content; max-inline-size: 100%; }
+  /* The side that changed sits on its soft tone, text at --sl-text (Paper's contrast). */
+  .sl-field-diff-value[data-marked] { margin-inline: calc(-1 * var(--sl-space-2xs)); padding-inline: var(--sl-space-2xs); border-radius: var(--sl-radius-small); color: var(--sl-text); }
+  .sl-field-diff-cell[data-side="before"] > .sl-field-diff-value[data-marked] { background: var(--sl-danger-soft); }
+  .sl-field-diff-cell[data-side="after"] > .sl-field-diff-value[data-marked] { background: var(--sl-success-soft); }
+  .sl-field-diff-empty, .sl-field-diff-none, .sl-field-diff-hidden { color: var(--sl-muted); }
+  .sl-field-diff-hidden { margin: var(--sl-space-sm) 0 0; font-size: var(--sl-font-size-sm); }
+  @container sl-field-diff (max-width: 30rem) {
+    .sl-field-diff-table, .sl-field-diff-table > tbody { display: block; }
+    /* The column headers stay for screen readers; each cell shows its side's label instead. */
+    .sl-field-diff-head { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .sl-field-diff-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--sl-space-xs) var(--sl-space-sm);
+      padding-block: var(--sl-space-md);
+      border-block-end: 1px solid var(--sl-line);
+    }
+    .sl-field-diff-row:first-child { padding-block-start: 0; }
+    .sl-field-diff-row:last-child { border-block-end: 0; }
+    .sl-field-diff-row > * { inline-size: auto; padding: 0; border-block-end: 0; }
+    .sl-field-diff-change { grid-row: 1; grid-column: 2; }
+    .sl-field-diff-cell, .sl-field-diff-none { grid-column: 1 / -1; }
+    .sl-field-diff-side { display: block; color: var(--sl-muted); font: 500 var(--sl-font-size-xs)/1.5 var(--sl-font-mono); letter-spacing: .08em; text-transform: uppercase; }
+  }
+  /* end FieldDiff */
+  /* DescriptionList */
+  .sl-description-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sl-space-sm) var(--sl-space-xl); margin: 0; color: var(--sl-text); font-size: var(--sl-font-size-md); line-height: 1.5; }
+  .sl-description-list[data-size="sm"] { row-gap: var(--sl-space-xs); font-size: var(--sl-font-size-sm); }
+  /* Two columns while each can be 15rem wide, else one. No container query, so
+     the list needs no size containment and sizes to its content anywhere. */
+  .sl-description-list[data-columns="2"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(15rem, calc(50% - var(--sl-space-xl) / 2 - 1px))), 1fr)); }
+  .sl-description-item, .sl-description-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--sl-space-3xs) var(--sl-space-md);
+    align-items: baseline;
+    min-inline-size: 0;
+  }
+  .sl-description-list[data-layout="stacked"] > :is(.sl-description-item, .sl-description-group) { grid-template-columns: minmax(0, 1fr); }
+  .sl-description-term { margin: 0; color: var(--sl-muted); overflow-wrap: anywhere; }
+  .sl-description-value { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sl-space-2xs); min-inline-size: 0; margin: 0; }
+  .sl-description-text { min-inline-size: 0; overflow-wrap: anywhere; }
+  .sl-description-item[data-mono] > .sl-description-value > .sl-description-text { font-family: var(--sl-font-mono); font-size: var(--sl-font-size-sm); }
+  .sl-description-list[data-size="sm"] > .sl-description-item[data-mono] > .sl-description-value > .sl-description-text { font-size: var(--sl-font-size-xs); }
+  .sl-description-item[data-empty] > .sl-description-value > .sl-description-text { color: var(--sl-muted); }
+  /* The copy button overhangs the line, so it doesn't make the row taller. */
+  .sl-description-copy { margin-block: calc(-1 * var(--sl-space-xs)); }
+  .sl-description-copy[data-copied] .sl-description-copy-icon { color: var(--sl-success); }
+  .sl-description-hint { flex-basis: 100%; color: var(--sl-muted); font-size: var(--sl-font-size-sm); }
+  .sl-description-list[data-size="sm"] .sl-description-hint { font-size: var(--sl-font-size-xs); }
+  /* A group's term heads its nested list, which sits on a hairline. */
+  .sl-description-group > .sl-description-value { display: block; }
+  .sl-description-list[data-nested] { padding-inline-start: var(--sl-space-md); border-inline-start: 1px solid var(--sl-line); }
+  /* end DescriptionList */
+  /* JsonTree */
+  /* Tree's rows in the mono face, framed on the theme's background like
+     CodeBlock, so the token colours on the values keep 4.5:1. Keys are plain
+     text, indexes and counts muted. A row is one line: long keys and values
+     end in an ellipsis. The ⋯ button sits at the row's end, shown on hover,
+     on the focused row and while its menu is open (always on touch). */
+  .sl-tree.sl-json-tree { padding: var(--sl-space-2xs); border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-bg); color: var(--sl-text); font-family: var(--sl-font-mono); font-size: var(--sl-font-size-sm); }
+  .sl-tree.sl-json-tree[data-size="md"] { font-size: var(--sl-font-size-md); }
+  .sl-json-row { display: flex; align-items: center; gap: var(--sl-space-xs); min-inline-size: 0; }
+  .sl-json-key { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 60%; overflow: hidden; color: var(--sl-text); text-overflow: ellipsis; white-space: nowrap; unicode-bidi: isolate; }
+  .sl-json-key[data-index] { color: var(--sl-muted); font-variant-numeric: tabular-nums; }
+  .sl-json-colon { flex: none; margin-inline-start: calc(-1 * var(--sl-space-xs)); color: var(--sl-muted); }
+  .sl-json-value { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: isolate; }
+  .sl-json-brackets { flex: none; color: var(--sl-muted); }
+  .sl-json-count { flex: none; color: var(--sl-muted); white-space: nowrap; unicode-bidi: isolate; }
+  .sl-json-actions { flex: none; margin-inline-start: auto; opacity: 0; transition: opacity var(--sl-duration-fast); }
+  .sl-json-tree .sl-tree-row:hover .sl-json-actions,
+  .sl-json-item:focus > .sl-tree-row .sl-json-actions,
+  .sl-json-actions[aria-expanded="true"] { opacity: 1; }
+  @media (hover: none) { .sl-json-actions { opacity: 1; } }
+  .sl-json-more > .sl-tree-row { color: var(--sl-accent); cursor: pointer; }
+  .sl-json-more > .sl-tree-row:hover .sl-json-more-label { text-decoration: underline; text-underline-offset: 2px; }
+  .sl-json-more-label { unicode-bidi: isolate; }
+  /* end JsonTree */
+}

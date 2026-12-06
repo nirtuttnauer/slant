@@ -1,0 +1,2 @@
+body { font-family: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif; font-size: 16px; line-height: 1.6; }
+.kit-page-stage { padding: 20px; border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-bg); }
