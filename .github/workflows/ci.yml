@@ -28,3 +28,10 @@ jobs:
       - run: npm run build:react
       - name: Pack dry run
         run: npm pack --dry-run -w @tutn/slant -w @tutn/slant-mcp
+      - name: Build the MCP Bundle
+        run: npm run build:mcpb -w @tutn/slant-mcp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slant-mcp.mcpb
+          path: mcp/dist/slant-mcp.mcpb
+          if-no-files-found: error

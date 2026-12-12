@@ -36,6 +36,8 @@ claude mcp add slant -- npx -y @tutn/slant-mcp
 
 Add `"--registry", "https://tutn.io/kit/registry.json"` to `args` (or `--registry https://tutn.io/kit/registry.json` after the Claude Code command) to answer from the hosted registry, which follows the site, instead of the copy bundled with the package.
 
+**Claude Desktop extension**: `npm run build:mcpb -w @tutn/slant-mcp` builds `mcp/dist/slant-mcp.mcpb`, an [MCP Bundle](https://github.com/modelcontextprotocol/mcpb) with its dependencies inside. Double-click it to install the server in Claude Desktop, which asks for an optional registry URL. CI builds it on every pull request and keeps it as a build artifact.
+
 **From a checkout**: after `npm ci` at the root of https://github.com/nirtuttnauer/slant, point the client at `node /path/to/slant/mcp/bin/slant-mcp.mjs` instead of `npx -y @tutn/slant-mcp`.
 
 ## Flags
