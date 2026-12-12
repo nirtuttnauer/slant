@@ -1,0 +1,88 @@
+{
+  "manifest_version": "0.3",
+  "name": "slant-mcp",
+  "display_name": "Slant",
+  "version": "0.19.1",
+  "description": "Slant, TUTN's slanted-pixel React UI kit, for coding agents: components, props, tokens, themes and recipes.",
+  "long_description": "Slant, TUTN's slanted-pixel React UI kit, for coding agents: components with their props, usage, accessibility and source, the conventions, tokens, themes, and Lab recipes with their SwiftUI twins. It runs locally on stdio, needs no account or key, and answers from the registry bundled with it, or from the hosted one at https://tutn.io/kit/registry.json.",
+  "author": {
+    "name": "Nir Tuttnauer",
+    "url": "https://tutn.io"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nirtuttnauer/slant"
+  },
+  "homepage": "https://tutn.io/lab/slant/docs",
+  "documentation": "https://tutn.io/lab/slant/docs/mcp",
+  "support": "https://github.com/nirtuttnauer/slant/issues",
+  "license": "MIT",
+  "keywords": [
+    "slant",
+    "react",
+    "ui-kit",
+    "design-system",
+    "components"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "bin/slant-mcp.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/bin/slant-mcp.mjs"
+      ],
+      "env": {
+        "SLANT_REGISTRY": "${user_config.registry}"
+      }
+    }
+  },
+  "user_config": {
+    "registry": {
+      "type": "string",
+      "title": "Registry",
+      "description": "A path or URL of registry.json to answer from, such as https://tutn.io/kit/registry.json. Leave it empty to use the copy bundled with the server.",
+      "required": false
+    }
+  },
+  "tools": [
+    {
+      "name": "list_components",
+      "description": "Every Slant component with its group, exports, one-line description and docs page. Pass `group` to narrow the list."
+    },
+    {
+      "name": "get_component",
+      "description": "One Slant component in full: the import, description, docs notes, props tables, usage example, keyboard and accessibility notes, related components, CSS classes and tokens, and its source code. `name` takes any export in any case (`useToast` finds Toast); `include` limits the sections."
+    },
+    {
+      "name": "search",
+      "description": "Search Slant's components, props, docs pages, Lab recipes and tokens by keyword. Returns the best matches, each with the tool call that reads it in full."
+    },
+    {
+      "name": "get_conventions",
+      "description": "The rules every Slant component follows: refs and attributes, the value/onValueChange state pairs, tone, variant and size, data arrays and compound parts, asChild, forms, and styles in @layer slant. Read it before writing Slant code."
+    },
+    {
+      "name": "get_tokens",
+      "description": "Slant's --sl-* CSS variables: colours and radii per theme, shadows, spacing, type sizes, control heights per density, motion, layers and the focus ring. Pass `theme` or `category` to narrow them."
+    },
+    {
+      "name": "get_themes",
+      "description": "The built-in themes with every colour, radius and shadow, how to add your own as a `.slant[data-theme=\"<id>\"]` CSS block, and a link to the theme builder."
+    },
+    {
+      "name": "get_recipe",
+      "description": "A Lab recipe: a working composition of Slant components with its SwiftUI twin, usage, keyboard and accessibility notes, and source. `name` matches the slug, id, title or Swift name; leave it out to list every recipe."
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=22"
+    }
+  }
+}
