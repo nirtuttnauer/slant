@@ -15,23 +15,18 @@ const inline = (text: string): ReactNode[] => text.split('`').map((part, index) 
 // MCP server: install it in an agent, what each tool answers, where the data
 // comes from, the registry files it reads, and what to ask.
 const page: DocPage = {
-  usage: 'claude mcp add slant -- node /path/to/slant/mcp/bin/slant-mcp.mjs',
+  usage: 'claude mcp add slant -- npx -y @tutn/slant-mcp',
   usageFile: 'Terminal',
   notes: <>
-    <p>The command above adds the server to Claude Code from a checkout of the repository. <code>@tutn/slant-mcp</code> is not on npm yet, so a checkout comes first: clone the repository, run <code>npm install</code> at its root, and put the checkout's path in place of <code>/path/to</code>. The server needs Node 22 or later.</p>
-    <pre className="docs-agents-code"><code>{`git clone https://github.com/nirtuttnauer/slant.git
-cd slant
-npm install`}</code></pre>
-    <p>Once the package is published, the checkout is no longer needed:</p>
-    <pre className="docs-agents-code"><code>claude mcp add slant -- npx -y @tutn/slant-mcp</code></pre>
+    <p>The command above adds the server to Claude Code. It runs <a href="https://www.npmjs.com/package/@tutn/slant-mcp"><code>@tutn/slant-mcp</code></a> from npm with <code>npx</code>, so there is nothing to clone. The server needs Node 22 or later.</p>
 
-    <h3>Cursor and VS Code</h3>
-    <p>Both read the server from a JSON file in the project. Cursor's is <code>.cursor/mcp.json</code>:</p>
+    <h3>Cursor, VS Code and Claude Desktop</h3>
+    <p>They read the server from a JSON file. Cursor's is <code>.cursor/mcp.json</code>, and Claude Desktop's is <code>claude_desktop_config.json</code>:</p>
     <pre className="docs-agents-code"><code>{`{
   "mcpServers": {
     "slant": {
-      "command": "node",
-      "args": ["/path/to/slant/mcp/bin/slant-mcp.mjs"]
+      "command": "npx",
+      "args": ["-y", "@tutn/slant-mcp"]
     }
   }
 }`}</code></pre>
@@ -40,11 +35,17 @@ npm install`}</code></pre>
   "servers": {
     "slant": {
       "type": "stdio",
-      "command": "node",
-      "args": ["/path/to/slant/mcp/bin/slant-mcp.mjs"]
+      "command": "npx",
+      "args": ["-y", "@tutn/slant-mcp"]
     }
   }
 }`}</code></pre>
+
+    <h3>From a checkout</h3>
+    <p>To run the server from the repository instead, for example while changing it, clone it and install at its root, then point the client at <code>node /path/to/slant/mcp/bin/slant-mcp.mjs</code> in place of <code>npx -y @tutn/slant-mcp</code>:</p>
+    <pre className="docs-agents-code"><code>{`git clone https://github.com/nirtuttnauer/slant.git
+cd slant
+npm install`}</code></pre>
 
     <h3>What it gives an agent</h3>
     <p>A stdio server named <code>slant</code>, with one tool per kind of question. Each answers with readable Markdown for the agent, and the same answer as structured JSON for anything that parses it. An unknown name is an error that suggests the closest matches.</p>
@@ -57,8 +58,8 @@ npm install`}</code></pre>
     <p>The table is read from the server card, <a href="/.well-known/mcp/server.json">/.well-known/mcp/server.json</a>, which also carries the install commands and the server's arguments.</p>
 
     <h3>Where the data comes from</h3>
-    <p>The server reads one file, <code>registry.json</code>, and finds everything else relative to it. By default that is the copy bundled with the server, in <code>mcp/data/</code>, so it works offline and answers for the version you have checked out. To read the hosted copy instead, which follows this site, pass <code>--registry</code>:</p>
-    <pre className="docs-agents-code"><code>claude mcp add slant -- node /path/to/slant/mcp/bin/slant-mcp.mjs --registry https://tutn.io/kit/registry.json</code></pre>
+    <p>The server reads one file, <code>registry.json</code>, and finds everything else relative to it. By default that is the copy bundled with the server, in <code>mcp/data/</code>, so it works offline and answers for the version you installed. To read the hosted copy instead, which follows this site, pass <code>--registry</code>:</p>
+    <pre className="docs-agents-code"><code>claude mcp add slant -- npx -y @tutn/slant-mcp --registry https://tutn.io/kit/registry.json</code></pre>
     <p><code>--registry</code> takes a URL or a path. Without it, the server reads the <code>SLANT_REGISTRY</code> environment variable, and without that, the bundled copy. If a remote registry fails to load, the server says so on stderr and falls back to the bundle.</p>
 
     <h3>The registry files</h3>
