@@ -8,33 +8,35 @@ Docs: https://tutn.io/lab/slant/docs/mcp. Server card: https://tutn.io/.well-kno
 
 ## Install
 
-Run it from a checkout of https://github.com/nirtuttnauer/slant (after `npm ci` at its root), or from npm once the package is published.
+Node 22 or later. Every client below runs the server with `npx`, so there is nothing to clone.
 
 **Claude Code**
-
-```bash
-claude mcp add slant -- node /path/to/slant/mcp/bin/slant-mcp.mjs
-```
-
-Add `--registry https://tutn.io/kit/registry.json` at the end for the hosted data. Once the package is published:
 
 ```bash
 claude mcp add slant -- npx -y @tutn/slant-mcp
 ```
 
+**Claude Desktop**: `claude_desktop_config.json`
+
+```json
+{ "mcpServers": { "slant": { "command": "npx", "args": ["-y", "@tutn/slant-mcp"] } } }
+```
+
 **Cursor**: `.cursor/mcp.json`
 
 ```json
-{ "mcpServers": { "slant": { "command": "node", "args": ["…/bin/slant-mcp.mjs"] } } }
+{ "mcpServers": { "slant": { "command": "npx", "args": ["-y", "@tutn/slant-mcp"] } } }
 ```
 
 **VS Code**: `.vscode/mcp.json`
 
 ```json
-{ "servers": { "slant": { "type": "stdio", "command": "node", "args": ["…/bin/slant-mcp.mjs"] } } }
+{ "servers": { "slant": { "type": "stdio", "command": "npx", "args": ["-y", "@tutn/slant-mcp"] } } }
 ```
 
-Node 22 or later.
+Add `"--registry", "https://tutn.io/kit/registry.json"` to `args` (or `--registry https://tutn.io/kit/registry.json` after the Claude Code command) to answer from the hosted registry, which follows the site, instead of the copy bundled with the package.
+
+**From a checkout**: after `npm ci` at the root of https://github.com/nirtuttnauer/slant, point the client at `node /path/to/slant/mcp/bin/slant-mcp.mjs` instead of `npx -y @tutn/slant-mcp`.
 
 ## Flags
 
