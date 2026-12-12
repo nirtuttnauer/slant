@@ -35,9 +35,13 @@
   "keywords": [
     "mcp",
     "model-context-protocol",
+    "mcp-server",
     "slant",
     "react",
-    "ui-kit"
+    "ui-kit",
+    "design-system",
+    "claude",
+    "cursor"
   ],
   "publishConfig": {
     "access": "public"
